@@ -5,6 +5,7 @@ titleLines:
   - なぜ|有効に|機能しないのか
 subtitle: 終わりなき親亡き後問題
 date: 2026-09-24
+themes: [oyanakiato, kenri, kouken]
 summary: 信託や保険で財産を遺しても、それを本人の暮らしに変える担い手が、制度上どこにもいない。そして、本人が何を望んでいるのかを、私たちはまだ知らない。親なき後の備えを、本人の側から問い直しました。
 author: 河原 一雅
 authorTitle: 法律事務所nest 弁護士

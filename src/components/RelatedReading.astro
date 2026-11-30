@@ -1,0 +1,122 @@
+---
+// トピック・寄稿の記事ページ末尾に出す「あわせて読む」。同じテーマ（frontmatter の themes）を持つ記事を、
+// コーナーをまたいで最大3本並べる。選び方は src/lib/themes.ts。該当がなければ何も出さない。
+import { getCollection } from 'astro:content';
+import { pickRelated, THEME_LABELS, type Theme, type ThemedEntry } from '../lib/themes';
+
+interface Props {
+  /** いま表示している記事の URL（自分自身を除くため） */
+  url: string;
+  themes: readonly Theme[];
+}
+const { url, themes } = Astro.props;
+
+const published = ({ data }: { data: { draft: boolean } }) => !data.draft;
+const [topics, columns, contributions] = await Promise.all([
+  getCollection('topics', published),
+  getCollection('postParentColumn', published),
+  getCollection('decisionSupport', published),
+]);
+const entries: ThemedEntry[] = [
+  ...topics.map((e) => ({ url: `/topics/${e.id}/`, corner: 'トピック', e })),
+  ...columns.map((e) => ({ url: `/post-parent/column/${e.id}/`, corner: '親なき後・寄稿', e })),
+  ...contributions.map((e) => ({ url: `/sudachi/decision-support/${e.id}/`, corner: '意思決定支援・寄稿', e })),
+].map(({ url, corner, e }) => ({ url, corner, title: e.data.title, date: e.data.date, themes: e.data.themes }));
+
+const related = pickRelated({ url, themes }, entries);
+---
+
+{
+  related.length > 0 && (
+    <aside class="related reveal" aria-label="あわせて読む">
+      <p class="related__label">あわせて読む</p>
+      <ul class="related__list">
+        {related.map((r) => (
+          <li class="related__item">
+            <a href={r.url} class="related__link">
+              <span class="related__meta">
+                <span class="related__corner">{r.corner}</span>
+                {r.themes
+                  .filter((t) => themes.includes(t))
+                  .map((t) => (
+                    <span class="related__theme">{THEME_LABELS[t]}</span>
+                  ))}
+              </span>
+              <span class="related__title">{r.title}</span>
+            </a>
+          </li>
+        ))}
+      </ul>
+    </aside>
+  )
+}
+
+<style>
+  .related {
+    margin-top: var(--space-7);
+    padding: var(--space-4) var(--space-5);
+    border: 1.5px solid var(--color-line);
+    border-left: 4px solid var(--color-green-700);
+    border-radius: 12px;
+    background: #fff;
+    text-align: left;
+  }
+
+  .related__label {
+    font-family: var(--font-hand);
+    font-size: 18px;
+    font-weight: 700;
+    color: var(--color-green-900);
+  }
+
+  .related__list {
+    list-style: none;
+    padding: 0;
+    margin-top: var(--space-3);
+  }
+
+  .related__item + .related__item {
+    border-top: 1px dashed var(--color-line);
+  }
+
+  .related__link {
+    display: block;
+    padding: var(--space-3) var(--space-2);
+    color: var(--color-ink);
+  }
+
+  .related__link:hover {
+    background-color: rgba(74, 140, 63, 0.05);
+    color: var(--color-ink);
+  }
+
+  .related__meta {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--space-2);
+    font-size: 12px;
+  }
+
+  .related__corner {
+    color: var(--color-green-700);
+    font-weight: 600;
+  }
+
+  .related__theme {
+    color: var(--color-ink-soft);
+  }
+
+  .related__theme::before {
+    content: '#';
+  }
+
+  .related__title {
+    display: block;
+    margin-top: 4px;
+    font-family: var(--font-hand);
+    font-size: 16px;
+    line-height: 1.6;
+    color: var(--color-green-900);
+  }
+</style>

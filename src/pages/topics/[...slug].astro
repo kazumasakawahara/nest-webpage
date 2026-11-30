@@ -1,6 +1,7 @@
 ---
 import { getCollection, render } from 'astro:content';
 import BaseLayout from '../../layouts/BaseLayout.astro';
+import RelatedReading from '../../components/RelatedReading.astro';
 
 export async function getStaticPaths() {
   const items = await getCollection('topics', ({ data }) => !data.draft);
@@ -42,6 +43,8 @@ const fmtDate = (d: Date) =>
       <div class="topic-article__body reveal">
         <Content />
       </div>
+
+      <RelatedReading url={`/topics/${item.id}/`} themes={item.data.themes} />
 
       <div class="topic-article__foot reveal">
         <a href="/topics/" class="btn btn--outline">一覧に戻る</a>

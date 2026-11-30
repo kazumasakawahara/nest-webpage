@@ -2,17 +2,21 @@
 import { getCollection, render } from 'astro:content';
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import AiTipsQuestionBox from '../../components/AiTipsQuestionBox.astro';
+import TipNeighbors from '../../components/TipNeighbors.astro';
+import { tipNeighbors } from '../../lib/ai-tips-order';
 
 export async function getStaticPaths() {
   // 開発サーバー（npm run dev）では下書きも URL 直打ちで確認できるようにする。本番ビルドには出ない
   const items = await getCollection('aiTips', ({ data }) => import.meta.env.DEV || !data.draft);
+  // 前後の記事は公開中の記事だけで数える（下書きは前後に出さない）
+  const published = items.filter((e) => !e.data.draft);
   return items.map((item) => ({
     params: { slug: item.id },
-    props: { item },
+    props: { item, neighbors: tipNeighbors(published, item) },
   }));
 }
 
-const { item } = Astro.props;
+const { item, neighbors } = Astro.props;
 const { Content } = await render(item);
 
 const fmtDate = (d: Date) =>
@@ -83,6 +87,8 @@ const features = (item.data.series ?? []).map((s) => featureLabels[s]).filter(Bo
       <div class="tip-article__body reveal">
         <Content />
       </div>
+
+      {neighbors && <TipNeighbors {...neighbors} />}
 
       <AiTipsQuestionBox />
 

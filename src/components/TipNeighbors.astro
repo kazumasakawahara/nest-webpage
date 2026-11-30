@@ -1,0 +1,111 @@
+---
+// 教えてAIさんの記事ページ末尾に出す「つづけて読む」。同じ特集（なければ同じ棚）の前後の記事へ案内する。
+// 並び順は src/lib/ai-tips-order.ts（一覧ページと同じ）。
+interface Tip {
+  id: string;
+  data: { title: string };
+}
+interface Props {
+  label: string;
+  prev?: Tip;
+  next?: Tip;
+}
+const { label, prev, next } = Astro.props;
+---
+
+<nav class="tip-neighbors reveal" aria-label="つづけて読む">
+  <p class="tip-neighbors__label">つづけて読む ― {label}</p>
+  <ul class="tip-neighbors__list">
+    {prev && (
+      <li>
+        <a href={`/ai-tips/${prev.id}/`} class="tip-neighbors__link">
+          <span class="tip-neighbors__dir"><span aria-hidden="true">←</span> ひとつ前</span>
+          <span class="tip-neighbors__title">{prev.data.title}</span>
+        </a>
+      </li>
+    )}
+    {next && (
+      <li class:list={{ 'tip-neighbors__next': true, 'tip-neighbors__next--alone': !prev }}>
+        <a href={`/ai-tips/${next.id}/`} class="tip-neighbors__link">
+          <span class="tip-neighbors__dir">つぎ <span aria-hidden="true">→</span></span>
+          <span class="tip-neighbors__title">{next.data.title}</span>
+        </a>
+      </li>
+    )}
+  </ul>
+</nav>
+
+<style>
+  .tip-neighbors {
+    margin-top: var(--space-7);
+    padding-top: var(--space-5);
+    border-top: 1px solid var(--color-line);
+  }
+
+  .tip-neighbors__label {
+    font-size: 13px;
+    font-weight: 600;
+    letter-spacing: 0.04em;
+    color: var(--color-green-700);
+  }
+
+  .tip-neighbors__list {
+    list-style: none;
+    padding: 0;
+    margin-top: var(--space-3);
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: var(--space-4);
+  }
+
+  .tip-neighbors__next {
+    text-align: right;
+  }
+
+  .tip-neighbors__next--alone {
+    grid-column: 2;
+  }
+
+  .tip-neighbors__link {
+    display: block;
+    height: 100%;
+    padding: var(--space-4);
+    border: 1.5px solid var(--color-line);
+    border-radius: 12px;
+    background: #fff;
+    color: var(--color-ink);
+    transition: border-color var(--dur-fast) var(--ease-out);
+  }
+
+  .tip-neighbors__link:hover {
+    border-color: var(--color-green-700);
+    color: var(--color-ink);
+  }
+
+  .tip-neighbors__dir {
+    display: block;
+    font-size: 12px;
+    color: var(--color-ink-soft);
+  }
+
+  .tip-neighbors__title {
+    display: block;
+    margin-top: 4px;
+    font-family: var(--font-hand);
+    font-size: 15px;
+    line-height: 1.6;
+    color: var(--color-green-900);
+  }
+
+  @media (max-width: 640px) {
+    .tip-neighbors__list {
+      grid-template-columns: 1fr;
+    }
+
+    .tip-neighbors__next,
+    .tip-neighbors__next--alone {
+      grid-column: auto;
+      text-align: left;
+    }
+  }
+</style>

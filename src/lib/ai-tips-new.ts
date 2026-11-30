@@ -37,7 +37,7 @@ export function latestTips<T extends TipLike>(items: T[], count: number = LATEST
 }
 
 // 特集の名前（一覧ページの特集ボックスの見出しの頭の部分）
-const FEATURE_NAMES: Record<string, string> = {
+export const FEATURE_NAMES: Record<string, string> = {
   dougu: '道具の入手',
   haiyu: 'AIは俳優',
   google: 'Googleの道具箱',
