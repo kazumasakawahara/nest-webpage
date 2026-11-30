@@ -2,6 +2,24 @@
 import { defineConfig } from 'astro/config';
 import cloudflare from '@astrojs/cloudflare';
 import sitemap from '@astrojs/sitemap';
+import { fileURLToPath } from 'node:url';
+import * as pagefind from 'pagefind';
+
+// Build-time site search index (Pagefind). Written to dist/client/pagefind/ after the pages are built.
+// Only <main data-pagefind-body> (BaseLayout) is indexed, so /apps/ and public/internal/ stay out.
+const pagefindIndex = {
+  name: 'pagefind-index',
+  hooks: {
+    'astro:build:done': async () => {
+      const site = fileURLToPath(new URL('./dist/client', import.meta.url));
+      const { index } = await pagefind.createIndex();
+      const { page_count } = await index.addDirectory({ path: site });
+      await index.writeFiles({ outputPath: `${site}/pagefind` });
+      await pagefind.close();
+      console.log(`[pagefind] indexed ${page_count} pages`);
+    },
+  },
+};
 
 // https://astro.build/config
 export default defineConfig({
@@ -16,6 +34,7 @@ export default defineConfig({
         // 会員ページ（noindex）と、静かな公開中のアプリはサイトマップに載せない
         !page.includes('/members/') && !page.includes('/apps/'),
     }),
+    pagefindIndex,
   ],
   server: {
     // プレビュー環境が割り当てる PORT を尊重（未指定なら Astro 既定の 4321）

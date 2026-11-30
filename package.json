@@ -28,6 +28,7 @@
     "@playwright/test": "^1.60.0",
     "@types/node": "^25.9.1",
     "@vitest/coverage-v8": "^4.1.7",
+    "pagefind": "^1.6.0",
     "vitest": "^4.1.7"
   }
 }

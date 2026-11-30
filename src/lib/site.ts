@@ -96,6 +96,7 @@ export const navGroups: NavGroup[] = [
 export const navFootLinks: { label: string; href: string }[] = [
   { label: 'お問い合わせ', href: '/contact/' },
   { label: 'アクセス', href: '/access/' },
+  { label: 'サイト内検索', href: '/search/' },
 ];
 
 /** すべての項目を一列に並べたもの（フッターのサイトマップ用） */
