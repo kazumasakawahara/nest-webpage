@@ -27,17 +27,6 @@ const {
   practiceItems,
 } = aiTipsShelves(all);
 
-// 迷ったら、この5本（はじめて来た人の入口。レベル分けではなく、おすすめの読みはじめ。並びは読む順）
-// 記事は元の棚にも並んだまま。差し替えるときはこの配列を書き換える
-const STARTER_IDS = [
-  '2026-07-20-not-scary-anatomy-of-fear',
-  '2026-07-20-not-difficult-just-talk',
-  '2026-07-28-ai-privacy-line',
-  '2026-07-10-notebooklm-slides',
-  '2026-09-11-onegai-1-html',
-];
-const starterItems = STARTER_IDS.map((id) => all.find((e) => e.id === id)).filter((e) => e !== undefined);
-
 // 便利ワザ編で最初から見せる本数。残りは「残り◯本を見る」で開く（JavaScript が無ければ全部見える）
 const WAZA_HEAD = 6;
 
@@ -67,25 +56,6 @@ const fmtDate = (d: Date) =>
 
   <section class="section">
     <div class="container container--narrow">
-      {starterItems.length > 0 && (
-        <div class="latest latest--starter reveal" id="starter">
-          <h2 class="latest__title">🚪 迷ったら、この{starterItems.length}本</h2>
-          <p class="latest__note">どこから読めばいいか迷ったら、まずはここから。上から順に読むと、つながります。</p>
-          <ol class="latest__list">
-            {starterItems.map((item) => (
-              <li class="latest__item">
-                <a href={`/ai-tips/${item.id}/`} class="latest__link">
-                  <span class="latest__meta">
-                    <span class="latest__shelf">{shelfLabel(item)}</span>
-                  </span>
-                  <span class="latest__name">{item.data.title}</span>
-                </a>
-              </li>
-            ))}
-          </ol>
-        </div>
-      )}
-
       {latestItems.length > 0 && (
         <div class="latest reveal" id="latest">
           <h2 class="latest__title">🆕 新着記事</h2>
@@ -109,7 +79,7 @@ const fmtDate = (d: Date) =>
 
       <h2 class="section__title">3つの棚から、どうぞ</h2>
       <p class="series-lead">
-        はじめての方は 🌱 あんしん編 を上から順に。慣れてきたら、💡 と 🤝 へ。
+        はじめての方は 🌱 あんしん編 を上から順に（{anshinItems[0] && <a href={`/ai-tips/${anshinItems[0].id}/`}>最初の1本を読む →</a>}）。慣れてきたら、💡 と 🤝 へ。
       </p>
       <ul class="picks reveal">
         <li class="picks__item">
@@ -627,22 +597,6 @@ const fmtDate = (d: Date) =>
     color: var(--color-ink-mute);
   }
 
-  /* === 迷ったら、この5本（新着欄と同じ箱。左の線を緑にして見分ける） === */
-  .latest--starter {
-    margin-bottom: var(--space-5);
-    border-left-color: var(--color-green-700);
-  }
-
-  .latest--starter .latest__list {
-    counter-reset: starter;
-  }
-
-  .latest--starter .latest__shelf::before {
-    counter-increment: starter;
-    content: counter(starter) '. ';
-    font-family: var(--font-mono);
-  }
-
   /* === 便利ワザ編：最初の数本だけ見せ、残りはボタンで開く（JavaScript が無ければ全部見える） === */
   :global(.js-enabled) .tips-list:not(.is-open) .tips-list__item--more {
     display: none;
@@ -676,7 +630,6 @@ const fmtDate = (d: Date) =>
   }
 
   /* === 3つの棚ナビ === */
-  #starter,
   #anshin, #waza, #aibou, #dougu, #haiyu, #google, #asobi, #genko, #kiroku {
     scroll-margin-top: 96px;
   }
