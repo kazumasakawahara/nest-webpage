@@ -1,0 +1,82 @@
+---
+// サイト内検索。索引はビルドの最後に Pagefind が dist/client/pagefind/ へ書き出す（astro.config.mjs）。
+// `astro dev` では索引が無いので検索欄は出ない。確かめるときは build してから preview する。
+import BaseLayout from '../layouts/BaseLayout.astro';
+import Hero from '../components/Hero.astro';
+---
+
+<BaseLayout
+  title="サイト内検索"
+  description="nest のホームページの記事やご案内を、ことばで探せます。"
+>
+  <Hero
+    eyebrow="SEARCH"
+    title="サイト内検索"
+    lead="お知らせ・トピック・教えてAIさん・寄稿など、このホームページの中をことばで探せます。"
+    size="md"
+    placeholderLabel="SEARCH"
+  />
+
+  <!-- 検索ページ自身は検索結果に出さない -->
+  <section class="section" data-pagefind-ignore="all">
+    <div class="container container--narrow">
+      <link href="/pagefind/pagefind-ui.css" rel="stylesheet" />
+      <div id="site-search" class="site-search"></div>
+      <noscript>
+        <p class="site-search__note">検索には JavaScript が必要です。</p>
+      </noscript>
+      <p class="site-search__note">
+        「成年後見」「グループホーム」「パスワード」のように、短いことばで探すと見つかりやすくなります。ことばを空白で区切ると、両方を含むページに絞れます。
+      </p>
+    </div>
+  </section>
+
+  <script is:inline src="/pagefind/pagefind-ui.js"></script>
+  <script is:inline>
+    (function () {
+      if (typeof PagefindUI === 'undefined') return;
+      var ui = new PagefindUI({
+        element: '#site-search',
+        showImages: false,
+        showSubResults: false,
+        pageSize: 10,
+        translations: { placeholder: 'ことばを入れてください' },
+      });
+      // /search/?q=ことば で開くと、そのことばで検索した状態から始まる
+      var q = new URLSearchParams(location.search).get('q');
+      if (q) ui.triggerSearch(q);
+    })();
+  </script>
+</BaseLayout>
+
+<style is:global>
+  .site-search {
+    --pagefind-ui-scale: 0.9;
+    --pagefind-ui-primary: var(--color-green-700);
+    --pagefind-ui-text: var(--color-ink);
+    --pagefind-ui-background: var(--color-paper);
+    --pagefind-ui-border: var(--color-line);
+    --pagefind-ui-tag: var(--color-sand);
+    --pagefind-ui-border-width: 1px;
+    --pagefind-ui-border-radius: var(--radius-md);
+    --pagefind-ui-font: var(--font-sans);
+    min-height: 64px;
+  }
+
+  .site-search .pagefind-ui__result-title {
+    font-family: var(--font-serif);
+  }
+
+  /* Pagefind の `.pagefind-ui--reset mark { all: revert }` より強くするため、クラスを重ねている */
+  .site-search .pagefind-ui mark {
+    background-color: var(--color-terra-100);
+    color: inherit;
+  }
+
+  .site-search__note {
+    margin-top: var(--space-5);
+    font-size: 14px;
+    line-height: 1.9;
+    color: var(--color-ink-mute);
+  }
+</style>

@@ -34,7 +34,7 @@ describe('navigation', () => {
     const grouped = navGroups.flatMap((g) => g.links.map((l) => l.href));
     expect(grouped).toContain('/jobs/');
     expect(grouped).not.toContain('/contact/');
-    expect(navFootLinks.map((l) => l.href)).toEqual(['/contact/', '/access/']);
+    expect(navFootLinks.map((l) => l.href)).toEqual(['/contact/', '/access/', '/search/']);
   });
 
   it('flattens every link, in order, for the footer sitemap', () => {
@@ -42,6 +42,7 @@ describe('navigation', () => {
       ...navGroups.flatMap((g) => g.links.map((l) => l.href)),
       '/contact/',
       '/access/',
+      '/search/',
     ]);
     expect(new Set(navLinks.map((l) => l.href)).size).toBe(navLinks.length);
   });
