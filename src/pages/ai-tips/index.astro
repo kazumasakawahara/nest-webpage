@@ -5,93 +5,27 @@ import Hero from '../../components/Hero.astro';
 import AiTipsQuestionBox from '../../components/AiTipsQuestionBox.astro';
 import AiTipsNewBadge from '../../components/AiTipsNewBadge.astro';
 import { latestTips, shelfLabel } from '../../lib/ai-tips-new';
+import { aiTipsShelves } from '../../lib/ai-tips-order';
 
 const all = await getCollection('aiTips', ({ data }) => !data.draft);
 
-const byDateDesc = (a: (typeof all)[number], b: (typeof all)[number]) =>
-  b.data.date.getTime() - a.data.date.getTime() || a.id.localeCompare(b.id);
-
-// あんしん編（読む順＝古い順。土台→守りの順に積み上がる）
-// 読む順は記事本文の「前回」のつながりに合わせて明示する（日付・ファイル名順だと①②が逆になる）
-const ANSHIN_ORDER = [
-  '2026-07-20-not-scary-anatomy-of-fear',
-  '2026-07-20-not-difficult-just-talk',
-  '2026-07-28-ai-confidently-wrong',
-  '2026-07-28-ai-privacy-line',
-  '2026-07-28-ai-scam-shield',
-  '2026-08-07-ai-free-vs-paid',
-];
-const anshinRank = (e: (typeof all)[number]) => {
-  const i = ANSHIN_ORDER.indexOf(e.id);
-  return i === -1 ? Number.MAX_SAFE_INTEGER : i;
-};
-const anshinItems = all
-  .filter((e) => e.data.kind === 'anshin')
-  .sort(
-    (a, b) =>
-      anshinRank(a) - anshinRank(b) ||
-      a.data.date.getTime() - b.data.date.getTime() ||
-      a.id.localeCompare(b.id),
-  );
-
-// 便利ワザ編（kind未指定。新しい順）
-const wazaItems = all.filter((e) => !e.data.kind).sort(byDateDesc);
-
-// 特集コーナーの所属判定：特集専属（kind===特集名）か、棚に残したままの併載（series に特集名）
-type Entry = (typeof all)[number];
-type FeatureId = 'dougu' | 'haiyu' | 'google' | 'asobi' | 'genko' | 'ronbun' | 'oshieru' | 'kiroku';
-const inFeature = (id: FeatureId) => (e: Entry) =>
-  e.data.kind === id || (e.data.series ?? []).includes(id);
-
-// 特集・道具の入手コーナー（ファイル名の連番順）
-const douguItems = all.filter(inFeature('dougu')).sort((a, b) => a.id.localeCompare(b.id));
-
-// 特集・AIは俳優（相手役 → 会議①②③。ファイル名の日付順＝読む順）
-const haiyuItems = all.filter(inFeature('haiyu')).sort((a, b) => a.id.localeCompare(b.id));
-
-// 特集・Googleの道具箱（読む順＝道具の順。日付順ではないので明示）
-const GOOGLE_ORDER = [
-  '2026-07-10-gemini-canvas',
-  '2026-07-10-notebooklm-slides',
-  '2026-07-12-notebooklm-custom-instructions',
-  '2026-07-19-ai-keys-calendar-mail',
-  '2026-08-23-google-1-drive-hands',
-  '2026-08-23-google-2-gem-studio',
-  '2026-09-24-google-3-notebook-desk',
-];
-const googleRank = (e: Entry) => {
-  const i = GOOGLE_ORDER.indexOf(e.id);
-  return i === -1 ? Number.MAX_SAFE_INTEGER : i;
-};
-const googleItems = all
-  .filter(inFeature('google'))
-  .sort((a, b) => googleRank(a) - googleRank(b) || a.id.localeCompare(b.id));
-
-// 特集・道具箱で、あそぶ（ファイル名の連番順。記事が出るまでは近日公開の枠だけ描画）
-const asobiItems = all.filter(inFeature('asobi')).sort((a, b) => a.id.localeCompare(b.id));
-
-// 特集・原稿編（ファイル名の日付順＝読む順）
-const genkoItems = all.filter(inFeature('genko')).sort((a, b) => a.id.localeCompare(b.id));
-
-// 特集・論文編（ファイル名の日付順＝読む順）
-const ronbunItems = all.filter(inFeature('ronbun')).sort((a, b) => a.id.localeCompare(b.id));
-
-// 特集・AIさんに、教える（ファイル名の日付順＝読む順）
-const oshieruItems = all.filter(inFeature('oshieru')).sort((a, b) => a.id.localeCompare(b.id));
-
-// 特集・撮るだけじゃ、もったいない（ファイル名の連番順。記事が出るまでは近日公開の枠だけ描画）
-const kirokuAll = all.filter(inFeature('kiroku')).sort((a, b) => a.id.localeCompare(b.id));
-// 番外編（スラッグに kiroku-ex- を含む）は「全N回」に数えず、本編の後ろに並べる
-const kirokuItems = kirokuAll.filter((e) => !e.id.includes('kiroku-ex-'));
-const kirokuExtras = kirokuAll.filter((e) => e.id.includes('kiroku-ex-'));
-
-// 特集・こんな風にお願いするといいよ（常設型。ファイル名の連番順＝その1、その2…。「全N回」とは数えない）
-const onegaiItems = all.filter(inFeature('onegai')).sort((a, b) => a.id.localeCompare(b.id));
-
-// 相棒編：読みもの＋連載本編（ファイル名の連番順）＋実践編（日付順）
-const aibouIntro = all.find((e) => e.data.kind === 'aibou');
-const seriesItems = all.filter((e) => e.data.kind === 'series').sort((a, b) => a.id.localeCompare(b.id));
-const practiceItems = all.filter((e) => e.data.kind === 'practice').sort((a, b) => byDateDesc(b, a));
+const {
+  anshinItems,
+  wazaItems,
+  douguItems,
+  haiyuItems,
+  googleItems,
+  asobiItems,
+  genkoItems,
+  ronbunItems,
+  oshieruItems,
+  kirokuItems,
+  kirokuExtras,
+  onegaiItems,
+  aibouIntro,
+  seriesItems,
+  practiceItems,
+} = aiTipsShelves(all);
 
 // 迷ったら、この5本（はじめて来た人の入口。レベル分けではなく、おすすめの読みはじめ。並びは読む順）
 // 記事は元の棚にも並んだまま。差し替えるときはこの配列を書き換える

@@ -1,6 +1,7 @@
 ---
 import { getCollection, render } from 'astro:content';
 import BaseLayout from '../../../layouts/BaseLayout.astro';
+import RelatedReading from '../../../components/RelatedReading.astro';
 
 export async function getStaticPaths() {
   const items = await getCollection('postParentColumn', ({ data }) => !data.draft);
@@ -47,6 +48,8 @@ const fmtDate = (d: Date) =>
       <div class="ds-post__body reveal">
         <Content />
       </div>
+
+      <RelatedReading url={`/post-parent/column/${item.id}/`} themes={item.data.themes} />
 
       <footer class="ds-post__foot reveal">
         <div class="ds-post__signature">

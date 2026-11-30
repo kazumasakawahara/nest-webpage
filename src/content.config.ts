@@ -1,6 +1,10 @@
 import { defineCollection, z } from 'astro:content';
 import { glob } from 'astro/loaders';
 import { OMOI_THEME_KEYS, OMOI_RELATION_KEYS } from './lib/omoi';
+import { THEME_KEYS } from './lib/themes';
+
+// Themes for the cross-corner related-reading block (src/lib/themes.ts). Shared by topics and both contribution corners.
+const themes = z.array(z.enum(THEME_KEYS)).default([]);
 
 const news = defineCollection({
   loader: glob({ pattern: '**/*.md', base: './src/content/news' }),
@@ -57,6 +61,7 @@ const topics = defineCollection({
     titleLines: z.array(z.string()).optional(),
     date: z.coerce.date(),
     summary: z.string().optional(),
+    themes,
     draft: z.boolean().default(false),
   }),
 });
@@ -71,6 +76,7 @@ const decisionSupport = defineCollection({
     author: z.string(),
     // 肩書き・所属（署名行で author の前に表示）
     authorTitle: z.string().optional(),
+    themes,
     draft: z.boolean().default(false),
   }),
 });
@@ -89,6 +95,7 @@ const postParentColumn = defineCollection({
     author: z.string(),
     // 肩書き・所属（署名行で author の前に表示）
     authorTitle: z.string().optional(),
+    themes,
     draft: z.boolean().default(false),
   }),
 });

@@ -1,6 +1,7 @@
 ---
 import { getCollection, render } from 'astro:content';
 import BaseLayout from '../../../layouts/BaseLayout.astro';
+import RelatedReading from '../../../components/RelatedReading.astro';
 
 export async function getStaticPaths() {
   const items = await getCollection('decisionSupport', ({ data }) => !data.draft);
@@ -38,6 +39,8 @@ const fmtDate = (d: Date) =>
       <div class="ds-post__body reveal">
         <Content />
       </div>
+
+      <RelatedReading url={`/sudachi/decision-support/${item.id}/`} themes={item.data.themes} />
 
       <footer class="ds-post__foot reveal">
         <div class="ds-post__signature">
