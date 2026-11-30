@@ -123,6 +123,15 @@ import { site } from '../lib/site';
         </ul>
 
         <div class="nd-manifesto__closing">
+          <img
+            class="nd-manifesto__figure"
+            src="/images/nestdesign-manifesto-figure.png"
+            alt="丸めがねに黒い服の人形が、自分の背丈ほどある鉛筆を持って、台の上に立っている"
+            width="123"
+            height="216"
+            loading="lazy"
+            decoding="async"
+          />
           <p class="nd-manifesto__closing-lead">
             私たちが届けたいのは、福祉ではありません。<br />
             私たちが届けたいのは、感動です。
@@ -447,6 +456,14 @@ import { site } from '../lib/site';
     margin-top: var(--space-8);
     padding-top: var(--space-6);
     border-top: 1px solid var(--color-line);
+  }
+
+  /* 結びの文の前に置く小さな人形の絵 */
+  .nd-manifesto__figure {
+    display: block;
+    width: 64px;
+    height: auto;
+    margin: 0 auto var(--space-4);
   }
 
   .nd-manifesto__closing p {
