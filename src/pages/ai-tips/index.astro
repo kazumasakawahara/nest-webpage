@@ -106,7 +106,145 @@ const fmtDate = (d: Date) =>
       </ul>
 
       <p class="feature-intro">
-        🗂 <strong>特集コーナー</strong> ― まとまりで読みたいときは、こちらから。見出しを押すと目次がひらきます。
+        🗂 ひとつのテーマをまとめて読みたいときは、<a href="#tokushu">特集コーナー</a>へ。
+      </p>
+    </div>
+  </section>
+
+  {anshinItems.length > 0 && (
+    <section class="section section--sand" id="anshin">
+      <div class="container container--narrow">
+        <h2 class="section__title">🌱 あんしん編 ― こわくない、から始める</h2>
+        <p class="series-lead">
+          AIとのつきあい方の“土台”になる{anshinItems.length}本。不安の正体、まちがいとのつきあい方、個人情報の線引き、詐欺への備え、無料と有料のちがい。AIの答えに赤ペンを入れる確かめ方と、日本語でお願いするだけで道具が作れるようになった話まで。はじめての方は、上から順にどうぞ。
+        </p>
+        <ul class="tips-list">
+          {anshinItems.map((item, i) => (
+            <li class="tips-list__item reveal" data-delay={(i % 3) + 1}>
+              <a href={`/ai-tips/${item.id}/`} class="tips-list__link tips-list__link--num">
+                <span class="tips-list__num" aria-hidden="true">{i + 1}</span>
+                <h3 class="tips-list__title">{item.data.title} <AiTipsNewBadge date={item.data.date} /></h3>
+                {item.data.summary && (
+                  <p class="tips-list__summary">{item.data.summary}</p>
+                )}
+                <span class="tips-list__arrow" aria-hidden="true">
+                  <svg width="14" height="10" viewBox="0 0 14 10" fill="none">
+                    <path d="M1 5h12M9 1l4 4-4 4" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" />
+                  </svg>
+                </span>
+              </a>
+            </li>
+          ))}
+        </ul>
+      </div>
+    </section>
+  )}
+
+  <section class="section" id="waza">
+    <div class="container container--narrow">
+      <h2 class="section__title">💡 便利ワザ編 ― 今日から、ひとつ試す</h2>
+      <p class="series-lead">
+        読みきりの便利ワザ集。順番はありません。気になったものから、ひとつ試してみてください。
+      </p>
+      {wazaItems.length > 0 ? (
+        <ul class="tips-list" id="waza-list">
+          {wazaItems.map((item, i) => (
+            <li class:list={['tips-list__item', 'reveal', { 'tips-list__item--more': i >= WAZA_HEAD }]} data-delay={(i % 3) + 1}>
+              <a href={`/ai-tips/${item.id}/`} class="tips-list__link">
+                <time class="tips-list__date" datetime={item.data.date.toISOString()}>
+                  {fmtDate(item.data.date)}
+                </time>
+                <h3 class="tips-list__title">{item.data.title} <AiTipsNewBadge date={item.data.date} /></h3>
+                {item.data.summary && (
+                  <p class="tips-list__summary">{item.data.summary}</p>
+                )}
+                <span class="tips-list__arrow" aria-hidden="true">
+                  <svg width="14" height="10" viewBox="0 0 14 10" fill="none">
+                    <path d="M1 5h12M9 1l4 4-4 4" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" />
+                  </svg>
+                </span>
+              </a>
+            </li>
+          ))}
+        </ul>
+      ) : (
+        <p class="text-soft text-center">記事は準備中です。もうしばらくお待ちください。</p>
+      )}
+      {wazaItems.length > WAZA_HEAD && (
+        <p class="waza-more">
+          <button type="button" class="waza-more__btn" id="waza-more-btn" aria-controls="waza-list" aria-expanded="false">
+            残り{wazaItems.length - WAZA_HEAD}本を見る
+          </button>
+        </p>
+      )}
+    </div>
+  </section>
+
+  <script is:inline>
+    // 便利ワザ編の「残り◯本を見る」。押すと全部の記事を出して、ボタンは消す
+    (function () {
+      var btn = document.getElementById('waza-more-btn');
+      var list = document.getElementById('waza-list');
+      if (!btn || !list) return;
+      btn.addEventListener('click', function () {
+        list.classList.add('is-open');
+        btn.parentNode.hidden = true;
+        var first = list.querySelector('.tips-list__item--more a');
+        if (first) first.focus();
+      });
+    })();
+  </script>
+
+  {seriesItems.length > 0 && (
+    <section class="section section--sand" id="aibou">
+      <div class="container container--narrow">
+        <h2 class="section__title">🤝 相棒編 ― AIを、うちの“相棒”に育てる</h2>
+        <p class="series-lead">
+          AIに道具と記憶を持たせて、毎日の仕事を任せられる“相棒”に育てていく話。連載「AIに道具を持たせる」全5回と、その実践編です。
+        </p>
+        <div class="series-box reveal">
+          {aibouIntro && (
+            <p class="series-box__intro">
+              <span class="series-box__badge">はじめに</span>
+              <a href={`/ai-tips/${aibouIntro.id}/`} class="series-box__link series-box__link--intro">
+                <span class="series-box__title">{aibouIntro.data.title} <AiTipsNewBadge date={aibouIntro.data.date} /></span>
+              </a>
+            </p>
+          )}
+          <ol class="series-box__list">
+            {seriesItems.map((item) => (
+              <li class="series-box__item">
+                <a href={`/ai-tips/${item.id}/`} class="series-box__link">
+                  <span class="series-box__title">{item.data.title} <AiTipsNewBadge date={item.data.date} /></span>
+                </a>
+              </li>
+            ))}
+          </ol>
+          {practiceItems.length > 0 && (
+            <div class="series-box__practice">
+              <p class="series-box__practice-label">あわせて読みたい、実践編</p>
+              <ul class="series-box__practice-list">
+                {practiceItems.map((item) => (
+                  <li>
+                    <a href={`/ai-tips/${item.id}/`} class="series-box__link">
+                      <span class="series-box__badge">実践編</span>
+                      <span class="series-box__title">{item.data.title} <AiTipsNewBadge date={item.data.date} /></span>
+                    </a>
+                  </li>
+                ))}
+              </ul>
+            </div>
+          )}
+        </div>
+      </div>
+    </section>
+  )}
+
+  <section class="section" id="tokushu">
+    <div class="container container--narrow">
+      <h2 class="section__title">🗂 特集コーナー ― まとまりで読む</h2>
+      <p class="series-lead">
+        ひとつのテーマを、数回に分けて追いかける特集です。見出しを押すと目次がひらきます。
       </p>
 
       {onegaiItems.length > 0 && (
@@ -367,135 +505,6 @@ const fmtDate = (d: Date) =>
     </div>
   </section>
 
-  {anshinItems.length > 0 && (
-    <section class="section section--sand" id="anshin">
-      <div class="container container--narrow">
-        <h2 class="section__title">🌱 あんしん編 ― こわくない、から始める</h2>
-        <p class="series-lead">
-          AIとのつきあい方の“土台”になる{anshinItems.length}本。不安の正体、まちがいとのつきあい方、個人情報の線引き、詐欺への備え、無料と有料のちがい。AIの答えに赤ペンを入れる確かめ方と、日本語でお願いするだけで道具が作れるようになった話まで。はじめての方は、上から順にどうぞ。
-        </p>
-        <ul class="tips-list">
-          {anshinItems.map((item, i) => (
-            <li class="tips-list__item reveal" data-delay={(i % 3) + 1}>
-              <a href={`/ai-tips/${item.id}/`} class="tips-list__link tips-list__link--num">
-                <span class="tips-list__num" aria-hidden="true">{i + 1}</span>
-                <h3 class="tips-list__title">{item.data.title} <AiTipsNewBadge date={item.data.date} /></h3>
-                {item.data.summary && (
-                  <p class="tips-list__summary">{item.data.summary}</p>
-                )}
-                <span class="tips-list__arrow" aria-hidden="true">
-                  <svg width="14" height="10" viewBox="0 0 14 10" fill="none">
-                    <path d="M1 5h12M9 1l4 4-4 4" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" />
-                  </svg>
-                </span>
-              </a>
-            </li>
-          ))}
-        </ul>
-      </div>
-    </section>
-  )}
-
-  <section class="section" id="waza">
-    <div class="container container--narrow">
-      <h2 class="section__title">💡 便利ワザ編 ― 今日から、ひとつ試す</h2>
-      <p class="series-lead">
-        読みきりの便利ワザ集。順番はありません。気になったものから、ひとつ試してみてください。
-      </p>
-      {wazaItems.length > 0 ? (
-        <ul class="tips-list" id="waza-list">
-          {wazaItems.map((item, i) => (
-            <li class:list={['tips-list__item', 'reveal', { 'tips-list__item--more': i >= WAZA_HEAD }]} data-delay={(i % 3) + 1}>
-              <a href={`/ai-tips/${item.id}/`} class="tips-list__link">
-                <time class="tips-list__date" datetime={item.data.date.toISOString()}>
-                  {fmtDate(item.data.date)}
-                </time>
-                <h3 class="tips-list__title">{item.data.title} <AiTipsNewBadge date={item.data.date} /></h3>
-                {item.data.summary && (
-                  <p class="tips-list__summary">{item.data.summary}</p>
-                )}
-                <span class="tips-list__arrow" aria-hidden="true">
-                  <svg width="14" height="10" viewBox="0 0 14 10" fill="none">
-                    <path d="M1 5h12M9 1l4 4-4 4" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" />
-                  </svg>
-                </span>
-              </a>
-            </li>
-          ))}
-        </ul>
-      ) : (
-        <p class="text-soft text-center">記事は準備中です。もうしばらくお待ちください。</p>
-      )}
-      {wazaItems.length > WAZA_HEAD && (
-        <p class="waza-more">
-          <button type="button" class="waza-more__btn" id="waza-more-btn" aria-controls="waza-list" aria-expanded="false">
-            残り{wazaItems.length - WAZA_HEAD}本を見る
-          </button>
-        </p>
-      )}
-    </div>
-  </section>
-
-  <script is:inline>
-    // 便利ワザ編の「残り◯本を見る」。押すと全部の記事を出して、ボタンは消す
-    (function () {
-      var btn = document.getElementById('waza-more-btn');
-      var list = document.getElementById('waza-list');
-      if (!btn || !list) return;
-      btn.addEventListener('click', function () {
-        list.classList.add('is-open');
-        btn.parentNode.hidden = true;
-        var first = list.querySelector('.tips-list__item--more a');
-        if (first) first.focus();
-      });
-    })();
-  </script>
-
-  {seriesItems.length > 0 && (
-    <section class="section section--sand" id="aibou">
-      <div class="container container--narrow">
-        <h2 class="section__title">🤝 相棒編 ― AIを、うちの“相棒”に育てる</h2>
-        <p class="series-lead">
-          AIに道具と記憶を持たせて、毎日の仕事を任せられる“相棒”に育てていく話。連載「AIに道具を持たせる」全5回と、その実践編です。
-        </p>
-        <div class="series-box reveal">
-          {aibouIntro && (
-            <p class="series-box__intro">
-              <span class="series-box__badge">はじめに</span>
-              <a href={`/ai-tips/${aibouIntro.id}/`} class="series-box__link series-box__link--intro">
-                <span class="series-box__title">{aibouIntro.data.title} <AiTipsNewBadge date={aibouIntro.data.date} /></span>
-              </a>
-            </p>
-          )}
-          <ol class="series-box__list">
-            {seriesItems.map((item) => (
-              <li class="series-box__item">
-                <a href={`/ai-tips/${item.id}/`} class="series-box__link">
-                  <span class="series-box__title">{item.data.title} <AiTipsNewBadge date={item.data.date} /></span>
-                </a>
-              </li>
-            ))}
-          </ol>
-          {practiceItems.length > 0 && (
-            <div class="series-box__practice">
-              <p class="series-box__practice-label">あわせて読みたい、実践編</p>
-              <ul class="series-box__practice-list">
-                {practiceItems.map((item) => (
-                  <li>
-                    <a href={`/ai-tips/${item.id}/`} class="series-box__link">
-                      <span class="series-box__badge">実践編</span>
-                      <span class="series-box__title">{item.data.title} <AiTipsNewBadge date={item.data.date} /></span>
-                    </a>
-                  </li>
-                ))}
-              </ul>
-            </div>
-          )}
-        </div>
-      </div>
-    </section>
-  )}
-
   <section class="section">
     <div class="container container--narrow">
       <AiTipsQuestionBox />
@@ -630,7 +639,7 @@ const fmtDate = (d: Date) =>
   }
 
   /* === 3つの棚ナビ === */
-  #anshin, #waza, #aibou, #dougu, #haiyu, #google, #asobi, #genko, #kiroku {
+  #tokushu, #anshin, #waza, #aibou, #dougu, #haiyu, #google, #asobi, #genko, #kiroku {
     scroll-margin-top: 96px;
   }
 
@@ -639,11 +648,6 @@ const fmtDate = (d: Date) =>
     margin-top: var(--space-6);
     font-size: 13px;
     color: var(--color-ink-mute);
-  }
-
-  .feature-intro strong {
-    color: var(--color-terra-500);
-    letter-spacing: 0.06em;
   }
 
   .feature-box {
