@@ -824,19 +824,21 @@ const fmtDate = (d: Date) =>
   .picks__go {
     align-self: flex-start;
     margin-top: auto;
-    padding: 6px 16px;
+    padding: 5px 16px;
+    border: 1.5px solid var(--color-green-700);
     border-radius: var(--radius-pill);
-    background-color: var(--color-green-700);
-    color: #fff;
+    background-color: #fff;
+    color: var(--color-green-700);
     font-size: 13px;
     font-weight: 700;
     letter-spacing: 0.04em;
     white-space: nowrap;
-    transition: background-color var(--dur-fast) var(--ease-out);
+    transition: background-color var(--dur-fast) var(--ease-out), color var(--dur-fast) var(--ease-out);
   }
 
   .picks__link:hover .picks__go {
-    background-color: var(--color-green-900);
+    background-color: var(--color-green-700);
+    color: #fff;
   }
 
   /* 特集コーナーへの入口（3つの棚の下に、横長の1枚） */
