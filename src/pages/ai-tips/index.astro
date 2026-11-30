@@ -93,6 +93,20 @@ const aibouIntro = all.find((e) => e.data.kind === 'aibou');
 const seriesItems = all.filter((e) => e.data.kind === 'series').sort((a, b) => a.id.localeCompare(b.id));
 const practiceItems = all.filter((e) => e.data.kind === 'practice').sort((a, b) => byDateDesc(b, a));
 
+// 迷ったら、この5本（はじめて来た人の入口。レベル分けではなく、おすすめの読みはじめ。並びは読む順）
+// 記事は元の棚にも並んだまま。差し替えるときはこの配列を書き換える
+const STARTER_IDS = [
+  '2026-07-20-not-scary-anatomy-of-fear',
+  '2026-07-20-not-difficult-just-talk',
+  '2026-07-28-ai-privacy-line',
+  '2026-07-10-notebooklm-slides',
+  '2026-09-11-onegai-1-html',
+];
+const starterItems = STARTER_IDS.map((id) => all.find((e) => e.id === id)).filter((e) => e !== undefined);
+
+// 便利ワザ編で最初から見せる本数。残りは「残り◯本を見る」で開く（JavaScript が無ければ全部見える）
+const WAZA_HEAD = 6;
+
 // 新着（棚の並び順とは別に、公開日の新しい順。ページ上部に数本だけ）
 const latestItems = latestTips(all);
 
@@ -119,6 +133,25 @@ const fmtDate = (d: Date) =>
 
   <section class="section">
     <div class="container container--narrow">
+      {starterItems.length > 0 && (
+        <div class="latest latest--starter reveal" id="starter">
+          <h2 class="latest__title">🚪 迷ったら、この{starterItems.length}本</h2>
+          <p class="latest__note">どこから読めばいいか迷ったら、まずはここから。上から順に読むと、つながります。</p>
+          <ol class="latest__list">
+            {starterItems.map((item) => (
+              <li class="latest__item">
+                <a href={`/ai-tips/${item.id}/`} class="latest__link">
+                  <span class="latest__meta">
+                    <span class="latest__shelf">{shelfLabel(item)}</span>
+                  </span>
+                  <span class="latest__name">{item.data.title}</span>
+                </a>
+              </li>
+            ))}
+          </ol>
+        </div>
+      )}
+
       {latestItems.length > 0 && (
         <div class="latest reveal" id="latest">
           <h2 class="latest__title">🆕 新着記事</h2>
@@ -466,9 +499,9 @@ const fmtDate = (d: Date) =>
         読みきりの便利ワザ集。順番はありません。気になったものから、ひとつ試してみてください。
       </p>
       {wazaItems.length > 0 ? (
-        <ul class="tips-list">
+        <ul class="tips-list" id="waza-list">
           {wazaItems.map((item, i) => (
-            <li class="tips-list__item reveal" data-delay={(i % 3) + 1}>
+            <li class:list={['tips-list__item', 'reveal', { 'tips-list__item--more': i >= WAZA_HEAD }]} data-delay={(i % 3) + 1}>
               <a href={`/ai-tips/${item.id}/`} class="tips-list__link">
                 <time class="tips-list__date" datetime={item.data.date.toISOString()}>
                   {fmtDate(item.data.date)}
@@ -489,8 +522,30 @@ const fmtDate = (d: Date) =>
       ) : (
         <p class="text-soft text-center">記事は準備中です。もうしばらくお待ちください。</p>
       )}
+      {wazaItems.length > WAZA_HEAD && (
+        <p class="waza-more">
+          <button type="button" class="waza-more__btn" id="waza-more-btn" aria-controls="waza-list" aria-expanded="false">
+            残り{wazaItems.length - WAZA_HEAD}本を見る
+          </button>
+        </p>
+      )}
     </div>
   </section>
+
+  <script is:inline>
+    // 便利ワザ編の「残り◯本を見る」。押すと全部の記事を出して、ボタンは消す
+    (function () {
+      var btn = document.getElementById('waza-more-btn');
+      var list = document.getElementById('waza-list');
+      if (!btn || !list) return;
+      btn.addEventListener('click', function () {
+        list.classList.add('is-open');
+        btn.parentNode.hidden = true;
+        var first = list.querySelector('.tips-list__item--more a');
+        if (first) first.focus();
+      });
+    })();
+  </script>
 
   {seriesItems.length > 0 && (
     <section class="section section--sand" id="aibou">
@@ -638,7 +693,56 @@ const fmtDate = (d: Date) =>
     color: var(--color-ink-mute);
   }
 
+  /* === 迷ったら、この5本（新着欄と同じ箱。左の線を緑にして見分ける） === */
+  .latest--starter {
+    margin-bottom: var(--space-5);
+    border-left-color: var(--color-green-700);
+  }
+
+  .latest--starter .latest__list {
+    counter-reset: starter;
+  }
+
+  .latest--starter .latest__shelf::before {
+    counter-increment: starter;
+    content: counter(starter) '. ';
+    font-family: var(--font-mono);
+  }
+
+  /* === 便利ワザ編：最初の数本だけ見せ、残りはボタンで開く（JavaScript が無ければ全部見える） === */
+  :global(.js-enabled) .tips-list:not(.is-open) .tips-list__item--more {
+    display: none;
+  }
+
+  .waza-more {
+    display: none;
+    margin-top: var(--space-5);
+    text-align: center;
+  }
+
+  :global(.js-enabled) .waza-more:not([hidden]) {
+    display: block;
+  }
+
+  .waza-more__btn {
+    font-family: var(--font-sans);
+    font-size: 14px;
+    font-weight: 600;
+    color: var(--color-green-900);
+    background: #fff;
+    border: 1.5px solid var(--color-green-700);
+    border-radius: var(--radius-pill);
+    padding: 10px 28px;
+    cursor: pointer;
+    transition: background-color var(--dur-fast) var(--ease-out);
+  }
+
+  .waza-more__btn:hover {
+    background-color: var(--color-green-100);
+  }
+
   /* === 3つの棚ナビ === */
+  #starter,
   #anshin, #waza, #aibou, #dougu, #haiyu, #google, #asobi, #genko, #kiroku {
     scroll-margin-top: 96px;
   }
