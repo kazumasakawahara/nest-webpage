@@ -79,7 +79,7 @@ const fmtDate = (d: Date) =>
 
       <h2 class="section__title">3つの棚から、どうぞ</h2>
       <p class="series-lead">
-        はじめての方は 🌱 あんしん編 を上から順に（{anshinItems[0] && <a href={`/ai-tips/${anshinItems[0].id}/`}>最初の1本を読む →</a>}）。慣れてきたら、💡 と 🤝 へ。
+        はじめての方は 🌱 あんしん編 を上から順に（{anshinItems[0] && <a href={`/ai-tips/${anshinItems[0].id}/`}>最初の1本を読む →</a>}）。慣れてきたら、🎯 便利ワザ編 と 🤝 相棒編 へ。カードを押すと、その棚へ移ります。
       </p>
       <ul class="picks reveal">
         <li class="picks__item">
@@ -87,13 +87,15 @@ const fmtDate = (d: Date) =>
             <span class="picks__role">🌱 あんしん編・全{anshinItems.length}本</span>
             <span class="picks__title">こわくない、から始める</span>
             <span class="picks__desc">不安の正体、まちがいや個人情報・詐欺への備え。AIとつきあう土台の話。</span>
+            <span class="picks__go">この棚を見る <span aria-hidden="true">↓</span></span>
           </a>
         </li>
         <li class="picks__item">
           <a href="#waza" class="picks__link">
-            <span class="picks__role">💡 便利ワザ編・全{wazaItems.length}本</span>
+            <span class="picks__role">🎯 便利ワザ編・全{wazaItems.length}本</span>
             <span class="picks__title">今日から、ひとつ試す</span>
             <span class="picks__desc">読みきりの便利ワザ集。気になったものから、どれでも。</span>
+            <span class="picks__go">この棚を見る <span aria-hidden="true">↓</span></span>
           </a>
         </li>
         <li class="picks__item">
@@ -101,13 +103,18 @@ const fmtDate = (d: Date) =>
             <span class="picks__role">🤝 相棒編・全{seriesItems.length + practiceItems.length + (aibouIntro ? 1 : 0)}本</span>
             <span class="picks__title">AIを、うちの“相棒”に育てる</span>
             <span class="picks__desc">AIに道具と記憶を持たせる連載と、その実践編。</span>
+            <span class="picks__go">この棚を見る <span aria-hidden="true">↓</span></span>
           </a>
         </li>
       </ul>
 
-      <p class="feature-intro">
-        🗂 ひとつのテーマをまとめて読みたいときは、<a href="#tokushu">特集コーナー</a>へ。
-      </p>
+      <a href="#tokushu" class="picks__link picks__link--row reveal">
+        <span class="picks__row-text">
+          <span class="picks__role">🗂 特集コーナー</span>
+          <span class="picks__desc">ひとつのテーマを、数回に分けてまとめて読みたいときに。</span>
+        </span>
+        <span class="picks__go">特集を見る <span aria-hidden="true">↓</span></span>
+      </a>
     </div>
   </section>
 
@@ -142,7 +149,7 @@ const fmtDate = (d: Date) =>
 
   <section class="section" id="waza">
     <div class="container container--narrow">
-      <h2 class="section__title">💡 便利ワザ編 ― 今日から、ひとつ試す</h2>
+      <h2 class="section__title">🎯 便利ワザ編 ― 今日から、ひとつ試す</h2>
       <p class="series-lead">
         読みきりの便利ワザ集。順番はありません。気になったものから、ひとつ試してみてください。
       </p>
@@ -632,12 +639,6 @@ const fmtDate = (d: Date) =>
   }
 
   /* === 特集コーナー（開閉式） === */
-  .feature-intro {
-    margin-top: var(--space-6);
-    font-size: 14px;
-    color: var(--color-ink-mute);
-  }
-
   .feature-box {
     margin-top: var(--space-3);
     padding: 0;
@@ -806,8 +807,9 @@ const fmtDate = (d: Date) =>
     gap: var(--space-2);
     height: 100%;
     padding: var(--space-4);
-    border: 1px solid var(--color-line);
+    border: 1.5px solid var(--color-line);
     border-radius: 12px;
+    background: #fff;
     color: var(--color-ink);
     transition: background-color var(--dur-fast) var(--ease-out), border-color var(--dur-fast) var(--ease-out);
   }
@@ -816,6 +818,48 @@ const fmtDate = (d: Date) =>
     background-color: rgba(74, 140, 63, 0.04);
     border-color: var(--color-green-700);
     color: var(--color-ink);
+  }
+
+  /* 押せることが分かるように、カードの下端にボタンの形を置く */
+  .picks__go {
+    align-self: flex-start;
+    margin-top: auto;
+    padding: 5px 16px;
+    border: 1.5px solid var(--color-green-700);
+    border-radius: var(--radius-pill);
+    background-color: #fff;
+    color: var(--color-green-700);
+    font-size: 13px;
+    font-weight: 700;
+    letter-spacing: 0.04em;
+    white-space: nowrap;
+    transition: background-color var(--dur-fast) var(--ease-out), color var(--dur-fast) var(--ease-out);
+  }
+
+  .picks__link:hover .picks__go {
+    background-color: var(--color-green-700);
+    color: #fff;
+  }
+
+  /* 特集コーナーへの入口（3つの棚の下に、横長の1枚） */
+  .picks__link--row {
+    flex-direction: row;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--space-4);
+    height: auto;
+    margin-top: var(--space-4);
+  }
+
+  .picks__row-text {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-2);
+  }
+
+  .picks__link--row .picks__go {
+    align-self: center;
+    margin-top: 0;
   }
 
   .picks__role {
