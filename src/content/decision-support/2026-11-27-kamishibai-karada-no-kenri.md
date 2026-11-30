@@ -47,6 +47,15 @@ authorTitle: 法律事務所nest 弁護士
 
 動画の声と、後半の解説は、AIで作りました。おじさんの声はGoogleの音声合成、解説の語りと絵はGoogleのGemini Notebookによるものです。
 
+この動画は、ダウンロードして手元に置くこともできます。再生画面の右下にある、点が縦に3つ並んだ印を押して、「ダウンロード」を選んでください。会場のネットがつながりにくいときの備えになります。
+
+<figure class="ds-figure">
+<img src="/images/decision-support/kamishibai-video-download.svg" alt="動画の右下にある、点が縦に3つ並んだ印を赤い丸と矢印で示した図。押すとメニューが出るので、いちばん上の「ダウンロード」を選ぶ" width="800" height="340" loading="lazy">
+<figcaption class="ds-video__cap">再生画面の右下の「縦に3つの点」を押して、「ダウンロード」を選びます（ChromeやEdgeの場合）</figcaption>
+</figure>
+
+この印が見当たらないブラウザをお使いのときは、<a href="/videos/decision-support/kamishibai-karada-no-kenri.mp4" download>こちらから動画を保存</a>できます（MP4・約15MB）。
+
 ## ダウンロード
 
 紙芝居と、それに続くスライドを合わせた12枚を、PowerPointとPDFの2つの形で用意しました。中身は同じです。
@@ -58,3 +67,11 @@ authorTitle: 法律事務所nest 弁護士
 <a class="btn btn--outline" href="/pdfs/decision-support/kamishibai-karada-no-kenri.pdf" download>PDFをダウンロード（12ページ・約500KB）</a>
 <p>事業所内の研修や勉強会で、ご自由にお使いください。</p>
 </div>
+
+## 使うときに、ひとつだけお願い
+
+紙芝居も、動画も、スライドも、研修会や勉強会でご自由にお使いください。お断りは要りません。
+
+ただ、ひとつだけお願いがあります。映す前か後に、「NPO法人nestのホームページ（nponest.com）にあったものです」と一言そえてください。
+
+「さわっていい？」と聞こう、という紙芝居です。それを作った本人が「使っていい？」と聞いてほしがるのも妙な話ですから、聞いていただかなくて結構です。そのかわり、出どころだけは伝えてください。友情出演のアマミノクロウサギさんは、出演料を受け取っていません。名前を呼んでもらえることだけが、楽しみなのです。
