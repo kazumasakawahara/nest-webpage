@@ -1,0 +1,93 @@
+---
+// サイト内検索のカードの上に立つフクロウさん。紙芝居「体の権利」のフクロウさんに合わせて描いた絵で、
+// 大きな虫眼鏡で下の検索欄をのぞいている。飾りなので読み上げには出さない。
+---
+
+<svg class="search-owl" viewBox="0 0 240 228" aria-hidden="true" focusable="false">
+  <g stroke="#3a231a" stroke-width="4" stroke-linejoin="round" stroke-linecap="round">
+    <!-- 足 -->
+    <g fill="none" stroke="#e59a2e" stroke-width="5">
+      <path d="M138 190 l-9 10 M138 190 v11 M138 190 l9 10" />
+      <path d="M172 190 l-9 10 M172 190 v11 M172 190 l9 10" />
+    </g>
+
+    <!-- 耳 -->
+    <path d="M108 66 L104 34 L134 52 Z" fill="#8b5a33" />
+    <path d="M202 66 L206 34 L176 52 Z" fill="#8b5a33" />
+
+    <!-- 体 -->
+    <ellipse cx="155" cy="124" rx="58" ry="70" fill="#8b5a33" />
+    <!-- 右のつばさ -->
+    <path d="M205 104 q16 36 -2 74 q-12 -34 2 -74 Z" fill="#6f4526" />
+    <!-- おなか -->
+    <ellipse cx="155" cy="150" rx="34" ry="38" fill="#f3e3c3" />
+    <g fill="none" stroke="#c9a56a" stroke-width="3">
+      <path d="M140 140 q5 6 10 0" />
+      <path d="M160 140 q5 6 10 0" />
+      <path d="M150 156 q5 6 10 0" />
+    </g>
+
+    <!-- 目とめがね -->
+    <path d="M150 92 h10" fill="none" />
+    <circle cx="131" cy="92" r="20" fill="#fff" />
+    <circle cx="179" cy="92" r="20" fill="#fff" />
+    <circle cx="124" cy="98" r="7" fill="#3a231a" stroke="none" />
+    <circle cx="172" cy="98" r="7" fill="#3a231a" stroke="none" />
+    <circle cx="122" cy="95.5" r="2.2" fill="#fff" stroke="none" />
+    <circle cx="170" cy="95.5" r="2.2" fill="#fff" stroke="none" />
+    <!-- くちばし -->
+    <path d="M149 106 h12 l-6 11 Z" fill="#e59a2e" stroke-width="3" />
+
+    <!-- 角帽 -->
+    <path d="M118 52 q37 -16 74 0 v14 q-37 -14 -74 0 Z" fill="#2f4a6b" />
+    <path d="M155 22 L214 44 L155 64 L96 44 Z" fill="#35557b" />
+    <path d="M155 44 L206 48 v22" fill="none" stroke="#e8b93f" stroke-width="3" />
+    <path d="M202 68 h8 l2 12 h-12 Z" fill="#e8b93f" stroke-width="2.5" />
+
+    <!-- 虫眼鏡（ゆっくり揺れる） -->
+    <g class="search-owl__glass">
+      <path d="M80 164 L116 134" fill="none" stroke="#3a231a" stroke-width="13" />
+      <path d="M80 164 L116 134" fill="none" stroke="#b9793f" stroke-width="6" />
+      <circle cx="50" cy="186" r="38" fill="#eaf4f2" fill-opacity="0.55" />
+      <circle cx="50" cy="186" r="33" fill="none" stroke="#ffd25e" stroke-width="5" />
+      <path d="M30 172 q8 -12 22 -13" fill="none" stroke="#fff" stroke-width="4" />
+    </g>
+
+    <!-- 虫眼鏡を持つ左のつばさ -->
+    <path d="M104 110 q-13 16 -3 38 q13 -3 22 -16 q-6 -15 -19 -22 Z" fill="#6f4526" />
+  </g>
+</svg>
+
+<style>
+  .search-owl {
+    position: absolute;
+    right: 28px;
+    bottom: calc(100% - 20px);
+    width: 168px;
+    height: auto;
+    overflow: visible;
+    pointer-events: none;
+  }
+
+  .search-owl__glass {
+    transform-origin: 116px 134px;
+    animation: search-owl-peek 5s ease-in-out infinite;
+  }
+
+  @keyframes search-owl-peek {
+    0%, 100% { transform: rotate(0deg); }
+    50% { transform: rotate(-6deg); }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .search-owl__glass { animation: none; }
+  }
+
+  @media (max-width: 600px) {
+    .search-owl {
+      right: 10px;
+      bottom: calc(100% - 13px);
+      width: 110px;
+    }
+  }
+</style>

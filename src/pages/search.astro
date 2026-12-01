@@ -3,9 +3,10 @@
 // `astro dev` では索引が無いので検索欄は出ない。確かめるときは build してから preview する。
 import BaseLayout from '../layouts/BaseLayout.astro';
 import Hero from '../components/Hero.astro';
+import SearchOwl from '../components/SearchOwl.astro';
 
 // 「たとえば」のことば。押すとそのことばで検索する（JavaScript が無くても /search/?q= で開ける）
-const examples = ['成年後見', 'グループホーム', '親なき後', '意思決定支援', '研修会'];
+const examples = ['意思決定', '巣箱', 'イベント', 'グループホーム', '親なき後'];
 ---
 
 <BaseLayout
@@ -25,6 +26,7 @@ const examples = ['成年後見', 'グループホーム', '親なき後', '意�
     <div class="container container--narrow">
       <link href="/pagefind/pagefind-ui.css" rel="stylesheet" />
       <div class="search-panel">
+        <SearchOwl />
         <label class="search-panel__label" for="site-search-input">さがしたいことば</label>
         <div id="site-search" class="site-search"></div>
         <noscript>
@@ -60,7 +62,7 @@ const examples = ['成年後見', 'グループホーム', '親なき後', '意�
         showSubResults: false,
         pageSize: 10,
         translations: {
-          placeholder: '例）成年後見',
+          placeholder: '例）意思決定',
           clear_search: '消す',
           load_more: 'つづきを見る',
           search_label: 'このサイトを検索',
