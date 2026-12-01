@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { yearsSince, establishedOn, stats, site, navGroups, navFootLinks, navLinks } from '~/lib/site';
+import { yearsSince, establishedOn, stats, site, navGroups, navFootLinks, navSearchLink, navLinks } from '~/lib/site';
 
 describe('site.copyright', () => {
   it('spans from the founding year to the current year', () => {
@@ -34,7 +34,12 @@ describe('navigation', () => {
     const grouped = navGroups.flatMap((g) => g.links.map((l) => l.href));
     expect(grouped).toContain('/jobs/');
     expect(grouped).not.toContain('/contact/');
-    expect(navFootLinks.map((l) => l.href)).toEqual(['/contact/', '/access/', '/search/']);
+    expect(navFootLinks.map((l) => l.href)).toEqual(['/contact/', '/access/']);
+  });
+
+  it('keeps the site search out of the numbered links (the sidebar shows it as a search box)', () => {
+    expect(navSearchLink.href).toBe('/search/');
+    expect(navGroups.flatMap((g) => g.links.map((l) => l.href))).not.toContain('/search/');
   });
 
   it('flattens every link, in order, for the footer sitemap', () => {
