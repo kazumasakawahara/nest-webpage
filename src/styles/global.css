@@ -19,6 +19,7 @@
   --color-terra-500: #a34f2f;  /* Accent — warm。明るい背景の文字・白文字のボタンで 4.5:1 以上（旧 #d97757 は 2.6〜3.1:1） */
   --color-terra-300: #eea07c;  /* 濃い緑の背景の上の文字用（green-900 で 5.8:1）。terra-500 は暗い背景では読みにくい */
   --color-terra-100: #f9e8df;
+  --color-yamabuki:  #ffd25e;  /* 山吹。濃い緑の上の差し色（左サイドパネル・意思決定支援のヒーロー）。green-900 で 8.5:1。明るい背景の文字には使わない（白地で 1.4:1） */
 
   --color-ink:       #2a2620;  /* Body text — warmer than #333 */
   --color-ink-mute:  #6b665e;
