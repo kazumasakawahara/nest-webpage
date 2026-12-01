@@ -53,11 +53,17 @@ const examples = ['意思決定', '巣箱', 'イベント', 'グループホー�
   </section>
 
   <script is:inline src="/pagefind/pagefind-ui.js"></script>
-  <script is:inline>
+  <script>
+    import { contentWords } from '../lib/search-terms';
+
     (function () {
+      // pagefind-ui.js（上の script）が window に置く
+      var PagefindUI = (window as any).PagefindUI;
       if (typeof PagefindUI === 'undefined') return;
       var ui = new PagefindUI({
         element: '#site-search',
+        // 「体の権利」→「体 権利」。助詞や「です・ます」まで探して印が付くのを防ぐ
+        processTerm: contentWords,
         showImages: false,
         showSubResults: false,
         pageSize: 10,

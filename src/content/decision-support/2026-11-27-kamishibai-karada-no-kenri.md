@@ -38,7 +38,7 @@ authorTitle: 法律事務所nest 弁護士
 <figure class="ds-video">
 <video controls preload="metadata" playsinline poster="/images/decision-support/kamishibai-karada-no-kenri-cover.jpg" width="1280" height="720">
 <source src="/videos/decision-support/kamishibai-karada-no-kenri.mp4" type="video/mp4">
-お使いのブラウザは動画の再生に対応していません。
+<span data-pagefind-ignore>お使いのブラウザは動画の再生に対応していません。</span>
 </video>
 <figcaption class="ds-video__cap">動画：ほうりつ幼稚園の紙芝居 ― 体の権利（約10分）</figcaption>
 </figure>
