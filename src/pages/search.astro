@@ -3,6 +3,10 @@
 // `astro dev` では索引が無いので検索欄は出ない。確かめるときは build してから preview する。
 import BaseLayout from '../layouts/BaseLayout.astro';
 import Hero from '../components/Hero.astro';
+import SearchOwl from '../components/SearchOwl.astro';
+
+// 「たとえば」のことば。押すとそのことばで検索する（JavaScript が無くても /search/?q= で開ける）
+const examples = ['意思決定', '巣箱', 'イベント', 'グループホーム', '親なき後'];
 ---
 
 <BaseLayout
@@ -13,21 +17,38 @@ import Hero from '../components/Hero.astro';
     eyebrow="SEARCH"
     title="サイト内検索"
     lead="お知らせ・トピック・教えてAIさん・寄稿など、このホームページの中をことばで探せます。"
-    size="md"
+    size="sm"
     placeholderLabel="SEARCH"
   />
 
   <!-- 検索ページ自身は検索結果に出さない -->
-  <section class="section" data-pagefind-ignore="all">
+  <section class="section site-search-section" data-pagefind-ignore="all">
     <div class="container container--narrow">
       <link href="/pagefind/pagefind-ui.css" rel="stylesheet" />
-      <div id="site-search" class="site-search"></div>
-      <noscript>
-        <p class="site-search__note">検索には JavaScript が必要です。</p>
-      </noscript>
-      <p class="site-search__note">
-        「成年後見」「グループホーム」「パスワード」のように、短いことばで探すと見つかりやすくなります。ことばを空白で区切ると、両方を含むページに絞れます。
-      </p>
+      <div class="search-panel">
+        <SearchOwl />
+        <label class="search-panel__label" for="site-search-input">さがしたいことば</label>
+        <div id="site-search" class="site-search"></div>
+        <noscript>
+          <p class="search-panel__note">検索には JavaScript が必要です。</p>
+        </noscript>
+
+        <div class="search-suggest">
+          <p class="search-suggest__head">たとえば</p>
+          <ul class="search-suggest__list">
+            {examples.map((word) => (
+              <li>
+                <a class="search-suggest__chip" href={`/search/?q=${encodeURIComponent(word)}`} data-search-word={word}>
+                  {word}
+                </a>
+              </li>
+            ))}
+          </ul>
+          <p class="search-panel__note">
+            短いことばで探すと見つかりやすくなります。ことばを空白で区切ると、両方を含むページに絞れます。
+          </p>
+        </div>
+      </div>
     </div>
   </section>
 
@@ -40,8 +61,32 @@ import Hero from '../components/Hero.astro';
         showImages: false,
         showSubResults: false,
         pageSize: 10,
-        translations: { placeholder: 'ことばを入れてください' },
+        translations: {
+          placeholder: '例）意思決定',
+          clear_search: '消す',
+          load_more: 'つづきを見る',
+          search_label: 'このサイトを検索',
+          zero_results: '「[SEARCH_TERM]」を含むページは見つかりませんでした',
+          many_results: '「[SEARCH_TERM]」を含むページが [COUNT] 件あります',
+          one_result: '「[SEARCH_TERM]」を含むページが [COUNT] 件あります',
+          searching: '「[SEARCH_TERM]」を探しています…',
+        },
       });
+
+      // 見出しの「さがしたいことば」と入力欄を結びつける（読み上げ・ラベルを押したときの移動）
+      var input = document.querySelector('#site-search .pagefind-ui__search-input');
+      if (input) input.id = 'site-search-input';
+
+      // 「たとえば」のことばは、ページを読み込み直さずにその場で検索する
+      document.querySelectorAll('[data-search-word]').forEach(function (a) {
+        a.addEventListener('click', function (e) {
+          e.preventDefault();
+          var word = a.getAttribute('data-search-word');
+          ui.triggerSearch(word);
+          history.replaceState(null, '', '/search/?q=' + encodeURIComponent(word));
+        });
+      });
+
       // /search/?q=ことば で開くと、そのことばで検索した状態から始まる
       var q = new URLSearchParams(location.search).get('q');
       if (q) ui.triggerSearch(q);
@@ -50,8 +95,33 @@ import Hero from '../components/Hero.astro';
 </BaseLayout>
 
 <style is:global>
+  /* 白いカードをヒーローの下端に少し重ねて、「ここに入れる」場所をはっきりさせる */
+  .site-search-section {
+    padding-top: 0;
+    background: linear-gradient(var(--color-sand), var(--color-cream) 280px);
+  }
+
+  .search-panel {
+    position: relative;
+    z-index: 2;
+    margin-top: -48px;
+    padding: 32px 36px 36px;
+    border-top: 5px solid var(--color-yamabuki);
+    border-radius: var(--radius-lg);
+    background: var(--color-paper);
+    box-shadow: var(--shadow-card);
+  }
+
+  .search-panel__label {
+    display: block;
+    margin-bottom: var(--space-3);
+    font-size: 17px;
+    font-weight: 700;
+    color: var(--color-green-900);
+  }
+
   .site-search {
-    --pagefind-ui-scale: 0.9;
+    --pagefind-ui-scale: 1;
     --pagefind-ui-primary: var(--color-green-700);
     --pagefind-ui-text: var(--color-ink);
     --pagefind-ui-background: var(--color-paper);
@@ -63,20 +133,145 @@ import Hero from '../components/Hero.astro';
     min-height: 64px;
   }
 
-  .site-search .pagefind-ui__result-title {
+  /* ここから下は Pagefind が出す部品の見た目。Pagefind 側の指定（クラス2つ重ね）より強くするため id で書く */
+
+  /* 入力欄：緑の線で囲む。入力中は山吹の輪で、いまここに打てると分かるようにする */
+  #site-search .pagefind-ui__search-input {
+    border: 2px solid var(--color-green-700);
+    background: var(--color-paper);
+    font-weight: 500;
+  }
+
+  #site-search .pagefind-ui__search-input:focus {
+    outline: none;
+    border-color: var(--color-green-900);
+    box-shadow: 0 0 0 5px rgba(255, 210, 94, 0.6);
+  }
+
+  /* 入力例の文字。Pagefind の初期値は薄すぎて読めない（不透明度 0.2） */
+  #site-search .pagefind-ui__search-input::placeholder {
+    opacity: 1;
+    font-weight: 400;
+    color: var(--color-ink-soft);
+  }
+
+  #site-search .pagefind-ui__form::before {
+    opacity: 1;
+    background-color: var(--color-green-700);
+  }
+
+  #site-search .pagefind-ui__search-clear {
+    background: transparent;
+    font-size: 15px;
+    color: var(--color-ink-mute);
+    text-decoration: underline;
+  }
+
+  /* 「○件あります」「見つかりませんでした」 */
+  #site-search .pagefind-ui__message {
+    height: auto;
+    padding: 22px 0 14px;
+    font-size: 16px;
+    font-weight: 700;
+  }
+
+  #site-search .pagefind-ui__result {
+    padding: 22px 0;
+    border-top: 1px solid var(--color-line);
+  }
+
+  #site-search .pagefind-ui__result-link {
     font-family: var(--font-serif);
+    font-size: 20px;
+    line-height: 1.6;
+    color: var(--color-green-900);
   }
 
-  /* Pagefind の `.pagefind-ui--reset mark { all: revert }` より強くするため、クラスを重ねている */
-  .site-search .pagefind-ui mark {
-    background-color: var(--color-terra-100);
-    color: inherit;
-  }
-
-  .site-search__note {
-    margin-top: var(--space-5);
-    font-size: 14px;
+  #site-search .pagefind-ui__result-excerpt {
+    margin-top: 6px;
+    font-size: 16px;
     line-height: 1.9;
     color: var(--color-ink-mute);
+  }
+
+  /* 探したことばに、山吹の蛍光ペンを引く */
+  #site-search .pagefind-ui mark {
+    background: linear-gradient(transparent 58%, #ffe08a 58%);
+    color: var(--color-ink);
+  }
+
+  #site-search .pagefind-ui__button {
+    height: 52px;
+    border: 2px solid var(--color-green-700);
+    border-radius: var(--radius-pill);
+    background: var(--color-paper);
+    font-size: 16px;
+    font-weight: 700;
+    color: var(--color-green-700);
+  }
+
+  #site-search .pagefind-ui__button:hover {
+    background: var(--color-green-700);
+    color: var(--color-paper);
+  }
+
+  /* 「たとえば」のことば */
+  .search-suggest {
+    margin-top: var(--space-6);
+  }
+
+  /* 結果が出ているあいだは隠す。見つからなかったときは残して、次の手がかりにする */
+  .search-panel:has(.pagefind-ui__result) .search-suggest {
+    display: none;
+  }
+
+  .search-suggest__head {
+    font-size: 15px;
+    font-weight: 700;
+    color: var(--color-ink-mute);
+  }
+
+  .search-suggest__list {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    margin: var(--space-3) 0 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .search-suggest__chip {
+    display: inline-block;
+    padding: 9px 20px;
+    border-radius: var(--radius-pill);
+    background: var(--color-sand);
+    font-size: 16px;
+    color: var(--color-ink);
+    text-decoration: none;
+    transition: background-color 0.15s, color 0.15s;
+  }
+
+  .search-suggest__chip:hover,
+  .search-suggest__chip:focus-visible {
+    background: var(--color-green-700);
+    color: var(--color-paper);
+  }
+
+  .search-panel__note {
+    margin-top: var(--space-4);
+    font-size: 15px;
+    line-height: 1.9;
+    color: var(--color-ink-mute);
+  }
+
+  @media (max-width: 600px) {
+    .search-panel {
+      margin-top: -36px;
+      padding: 24px 18px 28px;
+    }
+
+    #site-search .pagefind-ui__result-link {
+      font-size: 18px;
+    }
   }
 </style>

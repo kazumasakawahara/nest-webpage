@@ -53,10 +53,10 @@ const features = (item.data.series ?? []).map((s) => featureLabels[s]).filter(Bo
   <article class="tip-article">
     <div class="container container--narrow">
       <header class="tip-article__head reveal">
-        <a href="/ai-tips/" class="tip-article__back">
+        <a href="/ai-tips/" class="tip-article__back" data-pagefind-ignore>
           <span aria-hidden="true">←</span> 教えてAIさん 一覧へ
         </a>
-        <span class="badge badge--accent">教えてAIさん</span>
+        <span class="badge badge--accent" data-pagefind-ignore>教えてAIさん</span>
         <span class="badge tip-article__shelf">{shelf}</span>
         {features.map((f) => (
           <span class="badge tip-article__shelf">{f}</span>

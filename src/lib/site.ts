@@ -96,11 +96,13 @@ export const navGroups: NavGroup[] = [
 export const navFootLinks: { label: string; href: string }[] = [
   { label: 'お問い合わせ', href: '/contact/' },
   { label: 'アクセス', href: '/access/' },
-  { label: 'サイト内検索', href: '/search/' },
 ];
 
+/** サイト内検索。左パネルでは「nestについて」の下に検索欄として置く（Header.astro） */
+export const navSearchLink: { label: string; href: string } = { label: 'サイト内検索', href: '/search/' };
+
 /** すべての項目を一列に並べたもの（フッターのサイトマップ用） */
-export const navLinks: NavLink[] = [...navGroups.flatMap((g) => g.links), ...navFootLinks];
+export const navLinks: NavLink[] = [...navGroups.flatMap((g) => g.links), ...navFootLinks, navSearchLink];
 
 /** 設立日（site.established と同じ日）。「数字で見るnest」の年数はここから数える */
 export const establishedOn = '2006-08-15';

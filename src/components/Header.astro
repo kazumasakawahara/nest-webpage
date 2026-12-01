@@ -1,5 +1,5 @@
 ---
-import { navGroups, navFootLinks, site } from '../lib/site';
+import { navGroups, navFootLinks, navSearchLink, site } from '../lib/site';
 
 const currentPath = Astro.url.pathname;
 // 公開静的ページでは locals.member は undefined。/members/* の SSR ページではセットされる。
@@ -54,7 +54,7 @@ function isActive(href: string) {
 
   <nav class="sommaire" aria-label="メインナビゲーション">
     {
-      numbered.map((group) => (
+      numbered.map((group, gi) => (
         <div class="sommaire__group">
           {group.heading && <p class="sommaire__heading">{group.heading}</p>}
           <ul class="sommaire__list">
@@ -84,6 +84,25 @@ function isActive(href: string) {
               </li>
             ))}
           </ul>
+          {gi === 0 && (
+            /* サイト内検索。ことばを入れて Enter（または虫眼鏡）で /search/?q= へ進む。JavaScript が無くても動く */
+            <form class="sommaire__search" action={navSearchLink.href} method="get" role="search">
+              <input
+                class="sommaire__search-input"
+                type="search"
+                name="q"
+                placeholder={navSearchLink.label}
+                aria-label={navSearchLink.label}
+                autocomplete="off"
+              />
+              <button class="sommaire__search-btn" type="submit" aria-label="検索する">
+                <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true">
+                  <circle cx="10.5" cy="10.5" r="6.5" fill="none" stroke="currentColor" stroke-width="2" />
+                  <path d="M15.5 15.5 L21 21" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" />
+                </svg>
+              </button>
+            </form>
+          )}
         </div>
       ))
     }
@@ -234,6 +253,62 @@ function isActive(href: string) {
 
   .sommaire__link.is-active .sommaire__num {
     color: var(--color-yamabuki);
+  }
+
+  /* サイト内検索の欄（「nestについて」の下） */
+  .sommaire__search {
+    position: relative;
+    margin: 8px 0 4px;
+  }
+
+  .sommaire__search-input {
+    width: 100%;
+    height: 40px;
+    padding: 0 42px 0 12px;
+    border: 1px solid rgba(250, 246, 239, 0.45);
+    border-radius: var(--radius-pill);
+    background: rgba(250, 246, 239, 0.1);
+    font-family: var(--font-sans);
+    font-size: 16px; /* 16px 未満だと iPhone で入力時に画面が拡大される */
+    color: #fff;
+    appearance: none;
+  }
+
+  .sommaire__search-input::placeholder {
+    font-size: 14px;
+    letter-spacing: 0.04em;
+    color: rgba(250, 246, 239, 0.75);
+  }
+
+  .sommaire__search-input::-webkit-search-cancel-button {
+    display: none;
+  }
+
+  .sommaire__search-input:focus {
+    outline: none;
+    border-color: var(--color-yamabuki);
+    background: rgba(250, 246, 239, 0.16);
+    box-shadow: 0 0 0 3px rgba(255, 210, 94, 0.35);
+  }
+
+  .sommaire__search-btn {
+    position: absolute;
+    top: 0;
+    right: 2px;
+    display: grid;
+    place-items: center;
+    width: 40px;
+    height: 40px;
+    border: 0;
+    border-radius: 50%;
+    background: transparent;
+    color: var(--color-yamabuki);
+    cursor: pointer;
+  }
+
+  .sommaire__search-btn:hover,
+  .sommaire__search-btn:focus-visible {
+    color: #fff;
   }
 
   /* 子項目は横に並べ、入りきらなければ折り返す（縦の長さを抑える） */
