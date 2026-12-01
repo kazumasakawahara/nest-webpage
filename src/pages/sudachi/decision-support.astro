@@ -312,7 +312,7 @@ const fmtDate = (d: Date) => `${d.getFullYear()}年${d.getMonth() + 1}月${d.get
     padding: var(--space-8) var(--space-6);
     background-color: var(--color-green-900);
     background-image:
-      linear-gradient(100deg, rgba(16, 34, 17, 0.6) 0%, rgba(16, 34, 17, 0.46) 50%, rgba(16, 34, 17, 0.34) 100%),
+      linear-gradient(100deg, rgba(16, 34, 17, 0.66) 0%, rgba(16, 34, 17, 0.6) 50%, rgba(16, 34, 17, 0.5) 100%),
       url('/images/nest-image1/mori_subako1.webp');
     background-size: cover;
     background-position: center;
@@ -327,15 +327,25 @@ const fmtDate = (d: Date) => `${d.getFullYear()}年${d.getMonth() + 1}月${d.get
     text-align: center;
     font-family: var(--font-heading);
     font-weight: 700;
-    font-size: clamp(24px, 5vw, 38px);
+    font-size: clamp(18px, 5.6vw, 38px);
     line-height: 1.6;
     letter-spacing: 0.03em;
     text-shadow: 0 2px 14px rgba(0, 0, 0, 0.4), 0 1px 2px rgba(0, 0, 0, 0.3);
   }
 
+  /* 木漏れ日の写真の上に置くので、明るい山吹色にして周りを少し暗くぼかす。
+     赤茶（terra-500）は背景とのコントラストが 1.3:1 しかなく沈んでいた。 */
   .ds-statement__quote em {
     font-style: normal;
-    color: var(--color-terra-500);
+    color: var(--color-yamabuki);
+    text-shadow: 0 0 18px rgba(16, 34, 17, 0.75), 0 2px 4px rgba(0, 0, 0, 0.5);
+  }
+
+  /* スマホでは「く、」「る。」だけが次の行に落ちていたので、余白と文字を詰める */
+  @media (max-width: 600px) {
+    .ds-statement {
+      padding-inline: var(--space-4);
+    }
   }
 
   .body-text {
