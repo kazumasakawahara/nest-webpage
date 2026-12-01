@@ -22,10 +22,10 @@ const fmtDate = (d: Date) =>
   <article class="ds-post">
     <div class="container container--narrow">
       <header class="ds-post__head reveal">
-        <a href="/post-parent/#column" class="ds-post__back">
+        <a href="/post-parent/#column" class="ds-post__back" data-pagefind-ignore>
           <span aria-hidden="true">←</span> 親なき後へ
         </a>
-        <span class="badge badge--accent">寄稿</span>
+        <span class="badge badge--accent" data-pagefind-ignore>寄稿</span>
         <h1 class="ds-post__title">
           {item.data.titleLines
             ? item.data.titleLines.map((line) => (

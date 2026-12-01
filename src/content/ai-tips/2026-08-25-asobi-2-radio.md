@@ -57,7 +57,7 @@ Gemini Notebook には、入れた資料をもとに **ふたりのパーソナ�
 
 <figure class="audio-box">
   <figcaption>▲ てつどう倶楽部ラジオ 創刊号（6分58秒・実際に生成された音声。題材は架空のモデル旅です）</figcaption>
-  <audio controls preload="none" src="/audio/ai-tips/tetsudo-radio-01.m4a">お使いのブラウザでは再生できません。</audio>
+  <audio controls preload="none" src="/audio/ai-tips/tetsudo-radio-01.m4a"><span data-pagefind-ignore>お使いのブラウザでは再生できません。</span></audio>
 </figure>
 
 ## 聴くときの心得
