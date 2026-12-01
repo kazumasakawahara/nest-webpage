@@ -22,10 +22,10 @@ const fmtDate = (d: Date) =>
   <article class="topic-article">
     <div class="container container--narrow">
       <header class="topic-article__head reveal">
-        <a href="/topics/" class="topic-article__back">
+        <a href="/topics/" class="topic-article__back" data-pagefind-ignore>
           <span aria-hidden="true">←</span> トピック 一覧へ
         </a>
-        <span class="badge badge--accent">トピック</span>
+        <span class="badge badge--accent" data-pagefind-ignore>トピック</span>
         <h1 class="topic-article__title">
           {item.data.titleLines
             ? item.data.titleLines.map((line) => (

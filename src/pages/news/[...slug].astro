@@ -32,10 +32,10 @@ const fmtDate = (d: Date) =>
   <article class="news-article">
     <div class="container container--narrow">
       <header class="news-article__head reveal">
-        <a href={backHref} class="news-article__back">
+        <a href={backHref} class="news-article__back" data-pagefind-ignore>
           <span aria-hidden="true">←</span> {isTraining ? '研修会 一覧へ' : 'nest News 一覧へ'}
         </a>
-        <span class="badge badge--accent">{item.data.tag}</span>
+        <span class="badge badge--accent" data-pagefind-ignore>{item.data.tag}</span>
         {notice === 'soldOut' && <span class="badge badge--sold-out" data-hide-after={endsAt}>満席</span>}
         {(notice === 'over' || notice === 'report') && <span class="badge badge--closed">終了</span>}
         {endsAt && <span class="badge badge--closed" data-show-after={endsAt} hidden>終了</span>}
