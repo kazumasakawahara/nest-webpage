@@ -1,6 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 400" width="640" height="400" role="img" aria-labelledby="t d">
-  <title id="t">AIさんに、書類集めのおつかいを頼む</title>
-  <desc id="d">代表マスコットが、買い物かごを持ったAIさん人形に「おつかいメモ」を渡している。メモには「令和8年度分だけ」「大規模用は いらない」「分からないことは 書かない」の三行。右には年度ごとの札が付いた役所の書類棚があり、令和8年度の段だけ色が付いている。マスコットの足もとには鍵のかかった手さげ金庫があり、「名簿は 渡さない」の札が付いている。</desc>
+  <title id="t">AIさんに、書類を集めて整理してもらう</title>
+  <desc id="d">代表マスコットが、かごを持ったAIさん人形に「お願いのメモ」を渡している。メモには「令和8年度分だけ」「大規模用は いらない」「分からないことは 書かない」の三行。右には年度ごとの札が付いた役所の書類棚があり、令和8年度の段だけ色が付いている。マスコットの足もとには鍵のかかった手さげ金庫があり、「名簿は 渡さない」の札が付いている。</desc>
   <defs>
     <style>
       .ink{fill:#2b2a27}.mute{fill:#6b6a66}
@@ -99,7 +99,7 @@
   <!-- おつかいメモ -->
   <g transform="rotate(-3 232 140)">
     <rect x="132" y="52" width="200" height="170" rx="6" fill="#fffdf7" stroke="#2b2a27" stroke-width="2"/>
-    <text x="232" y="84" class="hand ink" font-size="19" font-weight="700" text-anchor="middle">おつかいメモ</text>
+    <text x="232" y="84" class="hand ink" font-size="19" font-weight="700" text-anchor="middle">お願いのメモ</text>
     <line x1="150" y1="96" x2="314" y2="96" stroke="#d97757" stroke-width="2"/>
     <g class="hand ink" font-size="13">
       <text x="146" y="126">一、令和8年度分だけ</text>
@@ -123,5 +123,5 @@
     <text x="51" y="-30" class="hand ink" font-size="13" text-anchor="middle">行ってきます</text>
   </g>
 
-  <text x="200" y="394" class="hand mute" font-size="13">聞いて答えをもらうだけでなく、集めてきてもらう</text>
+  <text x="200" y="394" class="hand mute" font-size="13">聞いて答えをもらうだけでなく、集めて整理してもらう</text>
 </svg>
