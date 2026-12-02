@@ -1,5 +1,5 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 400" width="640" height="400" role="img" aria-labelledby="t d">
-  <title id="t">できあがりの形を一緒に見ながら、直したい所を指でさす</title>
+  <title id="t">できあがりの形を一緒に見ながら、直したい所に印を付ける</title>
   <desc id="d">まん中に、できあがりの形にした記事のページ（PDF）が立ててある。ページには赤いピンが三本立っていて、1、2、3の番号が付いている。左で代表マスコットが一本目のピンのあたりを指し棒でさし、「ここ、少し堅い感じです」と言っている。右ではAIさん人形が鉛筆を持ち、「『約束ごと』に直しました」と答えている。</desc>
   <defs>
     <style>
@@ -95,5 +95,5 @@
     <text x="85" y="46" class="hand ink" font-size="14" text-anchor="middle">直しました</text>
   </g>
 
-  <text x="326" y="394" class="hand mute" font-size="13" text-anchor="middle">できあがりの形を一緒に見ながら、直したい所を指でさす</text>
+  <text x="326" y="394" class="hand mute" font-size="13" text-anchor="middle">できあがりの形を一緒に見ながら、直したい所に印を付ける</text>
 </svg>
