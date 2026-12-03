@@ -227,6 +227,16 @@ const fmtDate = (d: Date) =>
     .news-article__body :global(.news-gallery) { columns: 1; }
   }
 
+  /* 本文中の引用（職員・利用者さんの言葉など） */
+  .news-article__body :global(blockquote) {
+    margin: var(--space-6) 0;
+    padding: var(--space-4) var(--space-5);
+    border-left: 4px solid var(--color-green-700);
+    background: var(--color-paper);
+    border-radius: 0 var(--radius-md) var(--radius-md) 0;
+  }
+  .news-article__body :global(blockquote p:last-child) { margin-bottom: 0; }
+
   .news-article__foot {
     margin-top: var(--space-8);
     text-align: center;
