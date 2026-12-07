@@ -23,6 +23,8 @@ const news = defineCollection({
     eventDate: z.coerce.date().optional(),
     // 開催報告の記事に書く、告知記事の id（ファイル名から .md を除いたもの）。告知の冒頭に報告への案内が出る
     reportOf: z.string().optional(),
+    // true にすると、就労継続支援B型のページ（/b-type/）の「日々の活動」にも並ぶ（src/lib/b-type-activities.ts）
+    bType: z.boolean().default(false),
     draft: z.boolean().default(false),
   }),
 });

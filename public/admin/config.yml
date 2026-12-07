@@ -97,6 +97,7 @@ collections:
       - { name: soldOut, label: 満席, widget: boolean, required: false }
       - { name: eventDate, label: 開催日（告知の記事）, widget: datetime, type: date, required: false }
       - { name: reportOf, label: 告知記事の id（開催報告の記事）, widget: string, required: false }
+      - { name: bType, label: B型ページの「日々の活動」にも載せる, widget: boolean, required: false }
       - *draft
       - *body
 
