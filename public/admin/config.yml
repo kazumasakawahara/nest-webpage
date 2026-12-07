@@ -1,0 +1,179 @@
+# 記事の編集画面（/admin/）の設定。Sveltia CMS。
+# 項目は src/content.config.ts の定義と合わせる。定義を変えたら、ここも直す。
+# 使い方と注意は docs/operations/article-editor.md。
+
+backend:
+  name: github
+  repo: kazumasakawahara/nest-webpage
+  branch: main
+  # OAuth の中継サーバーは置いていない。GitHub のアクセストークンでサインインする。
+  auth_methods: [token]
+  commit_messages:
+    update: '記事を編集: {{collection}} 「{{slug}}」'
+    uploadMedia: '画像を追加: {{path}}'
+    deleteMedia: '画像を削除: {{path}}'
+
+site_url: https://www.nponest.com
+display_url: https://www.nponest.com
+logo:
+  src: /favicon.svg
+
+media_folder: /public/images
+public_folder: /images
+
+output:
+  # 空の任意項目（updated や image など）を書き出さない。空文字だと日付の検証でビルドが止まる。
+  omit_empty_optional_fields: true
+
+# 本文は「生のマークダウン」だけで編集する。記事には囲みや図の HTML が入っていて、
+# 見たまま編集に切り替えると書き換わるおそれがあるため。
+field_defaults:
+  richtext:
+    modes: [raw]
+
+collections:
+  - name: topics
+    label: トピック
+    label_singular: トピックの記事
+    folder: src/content/topics
+    extension: md
+    format: yaml-frontmatter
+    create: false
+    delete: false
+    summary: '{{date}}　{{title}}'
+    sortable_fields: { fields: [date, title], default: { field: date, direction: descending } }
+    fields:
+      - &title { name: title, label: 題名, widget: string }
+      - &titleLines
+        name: titleLines
+        label: 題名の折り返し（任意）
+        hint: 記事ページの見出しだけ、行の切れ目を決めたいときに。1つが1行。行の中の「|」は、狭い画面で折ってよい場所。
+        widget: list
+        required: false
+        field: { name: line, label: 行, widget: string }
+      - &date { name: date, label: 日付, widget: datetime, type: date }
+      - &themes
+        name: themes
+        label: テーマ（あわせて読む）
+        widget: select
+        multiple: true
+        required: false
+        options:
+          - { label: 親なき後の備え, value: oyanakiato }
+          - { label: 成年後見, value: kouken }
+          - { label: 意思決定支援・権利擁護, value: kenri }
+          - { label: 医療・医療的ケア, value: iryo }
+          - { label: 報酬改定, value: houshu }
+      - &summary { name: summary, label: 要約（一覧に出る文）, widget: text, required: false }
+      - &draft
+        name: draft
+        label: 下書き（オンにすると、サイトに出ません）
+        widget: boolean
+        default: false
+        required: false
+      - &body { name: body, label: 本文, widget: richtext }
+
+  - name: news
+    label: nest News
+    label_singular: nest News の記事
+    folder: src/content/news
+    extension: md
+    format: yaml-frontmatter
+    create: false
+    delete: false
+    summary: '{{date}}　{{title}}'
+    sortable_fields: { fields: [date, title], default: { field: date, direction: descending } }
+    fields:
+      - *title
+      - *date
+      - name: tag
+        label: 種類
+        widget: select
+        required: false
+        options: [お知らせ, イベント, 事業所, メディア, 研修会]
+      - { name: showInNews, label: 研修会の記事を News 一覧にも並べる, widget: boolean, required: false }
+      - *summary
+      - { name: image, label: 画像（/images/ から始まる場所）, widget: string, required: false }
+      - { name: soldOut, label: 満席, widget: boolean, required: false }
+      - { name: eventDate, label: 開催日（告知の記事）, widget: datetime, type: date, required: false }
+      - { name: reportOf, label: 告知記事の id（開催報告の記事）, widget: string, required: false }
+      - *draft
+      - *body
+
+  - name: ai-tips
+    label: 教えてAIさん
+    label_singular: 教えてAIさんの記事
+    folder: src/content/ai-tips
+    extension: md
+    format: yaml-frontmatter
+    create: false
+    delete: false
+    summary: '{{date}}　{{title}}'
+    sortable_fields: { fields: [date, title], default: { field: date, direction: descending } }
+    fields:
+      - *title
+      - *titleLines
+      - *date
+      - { name: updated, label: 更新日（公開後に手直ししたとき）, widget: datetime, type: date, required: false }
+      - *summary
+      - { name: image, label: 画像（/images/ から始まる場所）, widget: string, required: false }
+      - *draft
+      - name: kind
+        label: 棚
+        hint: 空なら「便利ワザ編」。
+        widget: select
+        required: false
+        options:
+          - { label: あんしん編, value: anshin }
+          - { label: 相棒編・連載本編, value: series }
+          - { label: 相棒編・実践編, value: practice }
+          - { label: 相棒編・読みもの, value: aibou }
+          - { label: 特集・道具の入手コーナー, value: dougu }
+          - { label: 特集・AIは俳優, value: haiyu }
+      - name: series
+        label: 特集への併載
+        widget: select
+        multiple: true
+        required: false
+        options: [dougu, haiyu, google, asobi, genko, ronbun, oshieru, kiroku, onegai]
+      - *body
+
+  - name: decision-support
+    label: 意思決定支援の寄稿
+    label_singular: 意思決定支援の寄稿
+    folder: src/content/decision-support
+    extension: md
+    format: yaml-frontmatter
+    create: false
+    delete: false
+    summary: '{{date}}　{{title}}'
+    fields:
+      - *title
+      - *date
+      - *themes
+      - *summary
+      - &author { name: author, label: 執筆者, widget: string }
+      - &authorTitle { name: authorTitle, label: 肩書き・所属, widget: string, required: false }
+      - *draft
+      - *body
+
+  - name: post-parent
+    label: 親なき後の寄稿
+    label_singular: 親なき後の寄稿
+    folder: src/content/post-parent
+    extension: md
+    format: yaml-frontmatter
+    create: false
+    delete: false
+    summary: '{{date}}　{{title}}'
+    fields:
+      - *title
+      - *titleLines
+      - { name: subtitle, label: 副題, widget: string, required: false }
+      - *date
+      - *themes
+      - *summary
+      - *author
+      - *authorTitle
+      - *draft
+      - *body
