@@ -1,10 +1,9 @@
 ---
 title: 朝いちばんに、新聞紙の棒を持って ― B型の「コグトレ」の時間
-date: 2026-12-03
+date: 2026-12-07
 tag: 事業所
-summary: nest の就労継続支援B型では、2024年3月から毎朝10〜15分ほど、木町家で新聞紙を丸めた棒を使って身体を動かしています。月に一度は近くの公民館で、1時間の拡大版も。始めたころのこと、いまの様子、そして「コグトレ」とは何かを紹介します。
+summary: nest の就労継続支援B型では、2024年3月から毎朝10〜15分ほど、木町家で新聞紙を丸めた棒を使って身体を動かしています。月に一度は近くの公民館で、玉入れもまじえた1時間の拡大版も。始めたころのこと、いまの様子、そして「コグトレ」とは何かを紹介します。
 image: /images/news/2026-12-03-cogtr-1-zenkutsu.webp
-draft: true
 ---
 
 nest の就労継続支援B型では、一日の作業に入る前に、木町家でみんなで10〜15分ほど身体を動かします。手に持つのは、新聞紙を固く丸めて、青や黄や赤のテープを巻いた棒です。「コグトレ棒」と呼んでいます。2024年3月に始めたので、もうすぐ3年になります。
@@ -20,7 +19,7 @@ nest の就労継続支援B型では、一日の作業に入る前に、木町�
 <div class="news-gallery news-gallery--wide">
   <figure>
     <img src="/images/news/2026-12-03-cogtr-1-zenkutsu.webp" alt="板張りの部屋で、3人が足を開いて立ち、両手で持った新聞紙の棒を床につけて前かがみになっている" width="1400" height="1050" loading="lazy" decoding="async" />
-    <figcaption>両手で持った棒を、床まで下ろす</figcaption>
+    <figcaption>両手で持った棒を、床まで下ろす。みなさん、体が柔らかい</figcaption>
   </figure>
 </div>
 
@@ -33,16 +32,16 @@ nest の就労継続支援B型では、一日の作業に入る前に、木町�
   </figure>
 </div>
 
-ボールを使ったゲームもします。二人で棒を持ってボールを運んだり、部屋のまんなかに置いた箱をめがけて投げ入れたり。
+二人で一本の棒を持つ課題もあれば、ボールを使ったゲームもあります。いちばん盛り上がるのは「玉入れ」です。部屋のまんなかにバスケットを置き、まわりからボールを転がして、中に入った数を競います。
 
 <div class="news-gallery">
   <figure>
-    <img src="/images/news/2026-12-03-cogtr-3-pair.webp" alt="2人ずつ向かい合い、新聞紙の棒の両端を持っている。足もとに赤いボールが落ちている" width="1400" height="1050" loading="lazy" decoding="async" />
-    <figcaption>二人で棒を持って。ボールは、よく落ちます</figcaption>
+    <img src="/images/news/2026-12-03-cogtr-3-pair.webp" alt="2人ずつ向かい合い、1本の新聞紙の棒の両端を持っている。足もとに赤いボールが転がっている" width="1400" height="1050" loading="lazy" decoding="async" />
+    <figcaption>二人で一本の棒を持って</figcaption>
   </figure>
   <figure>
-    <img src="/images/news/2026-12-03-cogtr-4-ball.webp" alt="部屋のまんなかに置いた黒い箱に向かって、まわりから何人もがボールを投げ入れている。床に赤や黄色のボールが転がっている" width="1400" height="1050" loading="lazy" decoding="async" />
-    <figcaption>まんなかの箱をめがけて</figcaption>
+    <img src="/images/news/2026-12-03-cogtr-4-ball.webp" alt="部屋のまんなかに置いた黒いバスケットに向かって、まわりから何人もがかがんでボールを転がしている。床に赤や黄色のボールが散らばっている" width="1400" height="1050" loading="lazy" decoding="async" />
+    <figcaption>玉入れ。まんなかのバスケットをめがけて転がす</figcaption>
   </figure>
 </div>
 
