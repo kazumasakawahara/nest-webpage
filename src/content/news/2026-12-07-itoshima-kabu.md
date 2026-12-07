@@ -3,23 +3,53 @@ title: 糸島の畑で、蕪を収穫してきました
 date: 2026-12-07
 tag: 事業所
 summary: 12月4日、B型の作業の一環として、支援者の方のご厚意で糸島の広い畑へ蕪（かぶ）の収穫に行ってきました。利用者さんとスタッフ、現地で合流した理事の総勢11人。京都の千枚漬け用にも出荷されている蕪です。木町家のポタージュスープや、グループホームの食卓にのぼります。
+image: /images/news/2026-12-07-itoshima-kabu-1.webp
 draft: true
 ---
 
 12月4日、糸島へ蕪（かぶ）の収穫に行ってきました。[就労継続支援B型](/b-type/)の作業の一環です。支援者の方のご厚意で、広い畑に入らせていただきました。
 
-<!-- 写真1（畑の全景・収穫のようす）をここに入れる。届いたら news-gallery で差し込み、frontmatter の image にも1枚目を指定する -->
+<div class="news-gallery">
+  <figure>
+    <img src="/images/news/2026-12-07-itoshima-kabu-1.webp" alt="青空の下、蕪の葉が茂る畑で腰をかがめて蕪を抜く人たち。足もとに白い袋と、抜いたばかりの蕪が並んでいる" width="901" height="1200" loading="lazy" decoding="async" />
+    <figcaption>抜いた蕪は、葉を落として袋へ</figcaption>
+  </figure>
+  <figure>
+    <img src="/images/news/2026-12-07-itoshima-kabu-2.webp" alt="蕪の畑に立つ二人。一人は抜いた蕪を葉ごと手に提げている。手前には蕪の葉が一面に広がる" width="901" height="1200" loading="lazy" decoding="async" />
+    <figcaption>畑は見渡すかぎりの蕪</figcaption>
+  </figure>
+</div>
 
 出かけたのは、B型の利用者さん5人とスタッフ5人です。現地で理事が合流して、総勢11人になりました。この日は12月とは思えない暖かさで、収穫にはもってこいの一日でした。みんなで汗を流しながらの作業です。
 
-この畑の蕪は、京都の千枚漬け用にも出荷されているそうです。そんな一級品を、自分たちの手で収穫させていただきました。
+この畑の蕪は、京都の千枚漬け用にも出荷されているそうです。そんな一級品を、自分たちの手で収穫させていただきました。抜いてみると、両手で持ちたくなるほどの大きさです。利用者さんも、とれたばかりの蕪を掲げて見せてくれました。
 
-<!-- 写真2・3（収穫した蕪、みんなのようす）をここに入れる -->
+<div class="news-gallery">
+  <figure>
+    <img src="/images/news/2026-12-07-itoshima-kabu-3.webp" alt="畑の中に立ち、葉のついた大きな白い蕪を片手で掲げる利用者さん。もう片方の手には収穫用のはさみ" width="1108" height="1477" loading="lazy" decoding="async" />
+    <figcaption>はさみを片手に、この一本</figcaption>
+  </figure>
+  <figure>
+    <img src="/images/news/2026-12-07-itoshima-kabu-4.webp" alt="畑にしゃがみ、抜いたばかりの葉つきの蕪を持ち上げて見せる利用者さん。蕪には土がついている" width="1108" height="1477" loading="lazy" decoding="async" />
+    <figcaption>土のついた、とれたての蕪</figcaption>
+  </figure>
+</div>
 
-収穫した蕪の一部は、[木町家](/kimachiya/)で蕪のポタージュスープになって、お客さまにお出しする予定です。[グループホーム](/group-home/)の食卓にものぼります。
+収穫した蕪は、[木町家](/kimachiya/)にも届いています。蕪のポタージュスープをはじめ、この蕪を使った料理をお客さまにお出しする予定です。千枚漬けにもなる蕪が、木町家でどんな一皿になるのか。乞うご期待です。[グループホーム](/group-home/)の食卓にものぼります。
+
+<div class="news-gallery">
+  <figure>
+    <img src="/images/news/2026-12-07-itoshima-kabu-5.webp" alt="蕪を詰めた白い袋が畝に沿っていくつも並ぶ畑。そのまわりで、飲みものを手に休憩する人たち。遠くに山並み" width="901" height="1200" loading="lazy" decoding="async" />
+    <figcaption>袋がいくつも並んだところで、ひと休み</figcaption>
+  </figure>
+  <figure>
+    <img src="/images/news/2026-12-07-itoshima-kabu-6.webp" alt="木のテーブルに置いた、土のついた大きな蕪が三つ。葉は切り落としてある" width="1200" height="1600" loading="lazy" decoding="async" />
+    <figcaption>持ち帰った蕪</figcaption>
+  </figure>
+</div>
 
 畑に迎えてくださった支援者の方に、心よりお礼申し上げます。
 
 利用者の皆さんは、よく頑張りました。ただ、最後まで畑に残って、疲労困憊になるまで作業を続けていたのは、スタッフと理事のほうでした。
 
-<!-- 利用者さんのお顔をぼかした場合は、ここに「写真は、利用者さんのお顔がわからないよう加工しています。」を入れる -->
+写真は、お顔がわからないよう加工しています。
