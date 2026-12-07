@@ -3,6 +3,13 @@ import BaseLayout from '../layouts/BaseLayout.astro';
 import Hero from '../components/Hero.astro';
 import ServiceZigzag from '../components/ServiceZigzag.astro';
 import CtaBlock from '../components/CtaBlock.astro';
+import { getCollection } from 'astro:content';
+import { bTypeActivities } from '../lib/b-type-activities';
+
+// nest News のうち bType: true の記事を「日々の活動」に並べる
+const activities = bTypeActivities(await getCollection('news'));
+const fmtDate = (d: Date) =>
+  `${d.getFullYear()}.${String(d.getMonth() + 1).padStart(2, '0')}.${String(d.getDate()).padStart(2, '0')}`;
 
 const services = [
   {
@@ -44,6 +51,40 @@ const services = [
       <ServiceZigzag services={services} />
     </div>
   </section>
+
+  <!-- ===== 日々の活動（nest News の bType: true の記事） ===== -->
+  {
+    activities.length > 0 && (
+      <section class="section section--paper" aria-labelledby="activities-title">
+        <div class="container">
+          <div class="section-head reveal text-center">
+            <span class="eyebrow eyebrow--center">Daily Life</span>
+            <h2 class="section__title section__title--center" id="activities-title">日々の活動</h2>
+          </div>
+          <p class="reveal text-center activities-lead">
+            毎朝の体操から、畑へ出かけての収穫まで。ふだんの仕事場の外での様子もご紹介します。
+          </p>
+          <ul class="activities">
+            {activities.map((item) => (
+              <li class="activities__item reveal">
+                <a href={`/news/${item.id}/`} class="activities__link">
+                  {item.data.image && (
+                    <img class="activities__img" src={item.data.image} alt="" width="1400" height="1050" loading="lazy" decoding="async" />
+                  )}
+                  <div class="activities__body">
+                    <time class="activities__date" datetime={item.data.date.toISOString()}>{fmtDate(item.data.date)}</time>
+                    <h3 class="activities__title">{item.data.title}</h3>
+                    {item.data.summary && <p class="activities__summary">{item.data.summary}</p>}
+                    <span class="activities__more">記事を読む →</span>
+                  </div>
+                </a>
+              </li>
+            ))}
+          </ul>
+        </div>
+      </section>
+    )
+  }
 
   <!-- ===== よくある質問 ===== -->
   <section class="section section--cream" aria-labelledby="faq-title">
@@ -170,6 +211,93 @@ const services = [
 </BaseLayout>
 
 <style>
+  .activities-lead {
+    color: var(--color-ink-mute);
+    font-size: 15px;
+    margin-bottom: var(--space-7);
+  }
+
+  .activities {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+    gap: var(--space-6);
+    max-width: 1040px;
+    margin: 0 auto;
+    list-style: none;
+    padding: 0;
+    justify-content: center;
+  }
+
+  /* 記事が1本だけのあいだは、写真を左・文を右の横長カードにする */
+  .activities__item:only-child { grid-column: 1 / -1; max-width: 860px; margin: 0 auto; width: 100%; }
+  .activities__item:only-child .activities__link { flex-direction: row; }
+  .activities__item:only-child .activities__img { width: 46%; aspect-ratio: 4 / 3; }
+
+  .activities__link {
+    display: flex;
+    flex-direction: column;
+    height: 100%;
+    background-color: var(--color-cream);
+    border: 1px solid var(--color-line);
+    border-radius: var(--radius-md);
+    overflow: hidden;
+    color: inherit;
+    transition: transform var(--dur-fast) var(--ease-out), box-shadow var(--dur-fast) var(--ease-out);
+  }
+
+  .activities__link:hover {
+    transform: translateY(-2px);
+    box-shadow: var(--shadow-soft);
+  }
+
+  .activities__img {
+    display: block;
+    width: 100%;
+    height: auto;
+    aspect-ratio: 16 / 10;
+    object-fit: cover;
+  }
+
+  .activities__body {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-3);
+    padding: var(--space-5) var(--space-6) var(--space-6);
+    flex: 1;
+  }
+
+  .activities__date {
+    font-family: var(--font-mono);
+    font-size: 13px;
+    color: var(--color-ink-mute);
+  }
+
+  .activities__title {
+    font-family: var(--font-serif);
+    font-size: 18px;
+    font-weight: 600;
+    line-height: 1.6;
+    color: var(--color-green-900);
+  }
+
+  .activities__summary {
+    font-size: 14px;
+    line-height: 1.9;
+    color: var(--color-ink);
+  }
+
+  .activities__more {
+    margin-top: auto;
+    font-size: 14px;
+    font-weight: 600;
+    color: var(--color-terra-500);
+  }
+
+  @media (max-width: 700px) {
+    .activities__item:only-child .activities__link { flex-direction: column; }
+    .activities__item:only-child .activities__img { width: 100%; aspect-ratio: 16 / 10; }
+  }
+
   .faq-lead {
     color: var(--color-ink-mute);
     font-size: 15px;
