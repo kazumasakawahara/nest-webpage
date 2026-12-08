@@ -178,3 +178,21 @@ collections:
       - *authorTitle
       - *draft
       - *body
+
+  - name: group-home
+    label: グループホームの読みもの
+    label_singular: グループホームの読みもの
+    folder: src/content/group-home
+    extension: md
+    format: yaml-frontmatter
+    create: false
+    delete: false
+    summary: '{{date}}　{{title}}'
+    fields:
+      - *title
+      - *titleLines
+      - { name: subtitle, label: 副題, widget: string, required: false }
+      - *date
+      - *summary
+      - *draft
+      - *body
