@@ -3,6 +3,7 @@ import BaseLayout from '../layouts/BaseLayout.astro';
 import Hero from '../components/Hero.astro';
 import CtaBlock from '../components/CtaBlock.astro';
 import { renderSVG } from 'uqr';
+import { site } from '../lib/site';
 
 // ───────────────────────────────────────────────────────────────
 // 入会申込 Google フォームの公開URL。
@@ -27,11 +28,58 @@ const qrSvg = isFormReady
   <Hero
     eyebrow="Support nest"
     title="入会・寄付・ボランティア"
-    lead="nestの活動を、あなたの形で支えてください。会員・寄付・ボランティア、3つの応援のかたちがあります。"
-    size="md"
+    lead="nestの活動を、あなたの形で支えてください。"
+    size="sm"
     image="/images/nest-image1/mori_subako1.webp"
     placeholderLabel="JOIN — 寄付・会員・ボランティア"
   />
+
+  <!-- 会員登録の入口。『巣箱』同封の挨拶文のQRコードはこのページ（/join/）に着く。
+       着いた人が最初の画面で「ここを押せばよい」と分かるよう、3つの応援の説明より前に置く。 -->
+  {isFormReady && (
+    <section class="section section--tight regist-wrap" aria-labelledby="regist-title">
+      <div class="container container--narrow">
+        <div class="regist">
+          <p class="regist__from">『巣箱』のQRコードから来られた方へ</p>
+          <h2 class="regist__title" id="regist-title">会員登録は、こちらからお願いします</h2>
+          <a
+            href={MEMBERSHIP_FORM_URL}
+            class="btn btn--primary btn--lg regist__btn"
+            target="_blank"
+            rel="noopener"
+          >会員登録フォームを開く<span class="btn__icon" aria-hidden="true">→</span></a>
+          <p class="regist__text">
+            新しく入会される方も、すでに会員の方も、同じフォームです。
+            お名前、ご住所、電話番号、メールアドレスを入力して送信してください。
+          </p>
+
+          <ol class="regist__steps">
+            <li><span class="regist__n">1</span><span>上のボタンを押して、フォームに入力し、送信します。</span></li>
+            <li><span class="regist__n">2</span><span>入力したメールアドレスに、受け付けのお知らせが届きます。</span></li>
+            <li><span class="regist__n">3</span><span>事務局で内容を確かめ、改めてご連絡します。</span></li>
+          </ol>
+
+          <dl class="regist__qa">
+            <div>
+              <dt>すでに会員の方</dt>
+              <dd>いまの会員区分（正会員・賛助会員）をそのまま選んでください。入会金を改めていただくことはありません。</dd>
+            </div>
+            <div>
+              <dt>新しく入会される方</dt>
+              <dd>正会員は入会金1,000円と年会費2,000円、賛助会員は年会費2,000円です。お支払いは現金で、事務局へお持ちいただくか、行事の際にお渡しください。</dd>
+            </div>
+            <div>
+              <dt>スマホの入力が難しい方、メールをお使いでない方</dt>
+              <dd>
+                <a href="/pdfs/forms/membership-application.html" target="_blank" rel="noopener">紙の申込書</a>でも登録できます。
+                お電話でも承ります。<a href={`tel:${site.tel}`} class="regist__tel">{site.tel}</a>（{site.telHours}）
+              </dd>
+            </div>
+          </dl>
+        </div>
+      </div>
+    </section>
+  )}
 
   <!-- 3つの応援のかたち -->
   <section class="section" aria-label="3つの応援のかたち">
@@ -63,11 +111,11 @@ const qrSvg = isFormReady
                 class="btn btn--primary"
                 target="_blank"
                 rel="noopener"
-              >入会フォームへ</a>
+              >会員登録フォームを開く</a>
               <div class="support__qr">
                 <div class="support__qr-img"><Fragment set:html={qrSvg} /></div>
                 <p class="support__qr-note">
-                  スマホの方はQRコードからも開けます。<br />
+                  <span class="support__qr-pc">スマホで入力したい方は、このQRコードを読み取ってください。<br /></span>
                   紙の申込書は<a href="/pdfs/forms/membership-application.html" target="_blank" rel="noopener">こちらから印刷</a>できます。
                 </p>
               </div>
@@ -276,6 +324,71 @@ const qrSvg = isFormReady
     font-size: 12px;
     font-weight: 500;
     text-align: center;
+  }
+
+  /* ===== 会員登録の入口 ===== */
+  .regist-wrap { padding-bottom: 0; }
+  .regist {
+    background: var(--color-paper);
+    border: 2px solid var(--color-green-700);
+    border-radius: var(--radius-lg);
+    padding: var(--space-7);
+    box-shadow: var(--shadow-soft);
+  }
+  .regist__from {
+    display: inline-block;
+    background: var(--color-green-100);
+    color: var(--color-green-900);
+    font-size: 14px;
+    font-weight: 600;
+    padding: 4px 14px;
+    border-radius: var(--radius-pill);
+    margin-bottom: var(--space-3);
+  }
+  .regist__title {
+    font-family: var(--font-serif);
+    font-size: clamp(22px, 5.4vw, 30px);
+    color: var(--color-green-900);
+    line-height: 1.5;
+    margin-bottom: var(--space-4);
+  }
+  .regist__text { font-size: 17px; line-height: 1.9; color: var(--color-ink); margin-top: var(--space-4); }
+  .regist__btn { font-size: 19px; padding: 18px 32px; }
+  .regist__steps {
+    list-style: none;
+    padding: 0;
+    margin: var(--space-6) 0 0;
+    display: grid;
+    gap: var(--space-3);
+  }
+  .regist__steps li { display: flex; gap: var(--space-3); align-items: flex-start; font-size: 16px; line-height: 1.8; }
+  .regist__n {
+    flex-shrink: 0;
+    width: 30px; height: 30px;
+    border-radius: 50%;
+    background: var(--color-green-700);
+    color: #fff;
+    font-weight: 700;
+    font-size: 15px;
+    display: grid; place-items: center;
+    margin-top: 1px;
+  }
+  .regist__qa { margin: var(--space-6) 0 0; display: grid; gap: var(--space-3); }
+  .regist__qa > div { background: var(--color-sand); border-radius: var(--radius-md); padding: var(--space-4) var(--space-5); }
+  .regist__qa dt { font-weight: 700; color: var(--color-green-900); font-size: 16px; margin-bottom: 4px; }
+  .regist__qa dd { margin: 0; font-size: 16px; line-height: 1.85; color: var(--color-ink); }
+  .regist__qa a { color: var(--color-green-700); text-decoration: underline; }
+  .regist__tel { font-weight: 700; white-space: nowrap; }
+
+  @media (max-width: 880px) {
+    .regist { padding: var(--space-5); }
+    .regist-wrap { padding-top: var(--space-5); }
+    /* QRコードで着いた人の最初の画面に登録ボタンが入るよう、スマホでは写真の帯を低くする */
+    :global(main .hero.hero--sm) { min-height: 0; padding: 36px 0 28px; }
+    :global(main .hero.hero--sm .hero__lead) { display: none; }
+    .regist__btn { width: 100%; justify-content: center; }
+    /* スマホで開いている人に、同じ画面のQRコードを見せても読み取れない */
+    .support__qr-img, .support__qr-pc { display: none; }
   }
 
   @media (max-width: 880px) {
