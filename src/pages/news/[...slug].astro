@@ -237,6 +237,78 @@ const fmtDate = (d: Date) =>
   }
   .news-article__body :global(blockquote p:last-child) { margin-bottom: 0; }
 
+  /* 利用者さんの声（ひとこと、大きく） */
+  .news-article__body :global(.news-voice-big) {
+    margin: var(--space-6) 0;
+    padding: var(--space-6) var(--space-5);
+    text-align: center;
+    font-family: var(--font-serif);
+    font-size: 26px;
+    font-weight: 700;
+    line-height: 1.6;
+    color: var(--color-green-900);
+    background: var(--color-green-100);
+    border-radius: var(--radius-lg);
+  }
+  .news-article__body :global(.news-voice-big)::before { content: "「"; }
+  .news-article__body :global(.news-voice-big)::after { content: "」"; }
+
+  /* 利用者さんの声（短い言葉を、札のように並べる） */
+  .news-article__body :global(ul.news-voices) {
+    list-style: none;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: var(--space-3);
+    margin: var(--space-6) 0;
+    padding: 0;
+  }
+  .news-article__body :global(ul.news-voices li) {
+    margin: 0;
+    padding: var(--space-4) var(--space-5);
+    background: var(--color-paper);
+    border: 1.5px solid var(--color-green-500);
+    border-radius: var(--radius-md);
+    font-weight: 600;
+    line-height: 1.7;
+    color: var(--color-green-900);
+  }
+  .news-article__body :global(ul.news-voices li)::before { content: "「"; }
+  .news-article__body :global(ul.news-voices li)::after { content: "」"; }
+  @media (max-width: 600px) {
+    .news-article__body :global(ul.news-voices) { grid-template-columns: 1fr; }
+    .news-article__body :global(.news-voice-big) { font-size: 20px; padding: var(--space-5) var(--space-3); }
+  }
+
+  /* ノート風の囲み（「ここが注目」など。トピック記事の .note-mark と同じ見た目） */
+  .news-article__body :global(.news-note) {
+    position: relative;
+    margin: var(--space-7) 0 var(--space-6);
+    padding: var(--space-5) var(--space-5) var(--space-4);
+    border: 1.5px solid var(--color-terra-300);
+    border-radius: var(--radius-md);
+    background: var(--color-cream);
+    font-family: var(--font-serif);
+    font-size: 19px;
+    font-weight: 600;
+    line-height: 1.8;
+    color: var(--color-green-900);
+  }
+  .news-article__body :global(.news-note p) { margin: 0; }
+  .news-article__body :global(.news-note p)::before { content: "「"; }
+  .news-article__body :global(.news-note p)::after { content: "」"; }
+  .news-article__body :global(.news-note__label) {
+    position: absolute;
+    top: -0.9em;
+    left: var(--space-4);
+    font-size: 13px;
+    font-weight: 600;
+    letter-spacing: 0.06em;
+    padding: 2px 12px;
+    border-radius: 999px;
+    color: #fff;
+    background: var(--color-terra-700);
+  }
+
   .news-article__foot {
     margin-top: var(--space-8);
     text-align: center;
