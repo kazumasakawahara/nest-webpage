@@ -1,5 +1,5 @@
 /**
- * nest 入会申込フォーム 自動生成スクリプト（Google Apps Script）
+ * nest 会員登録（入会申込）フォーム 自動生成スクリプト（Google Apps Script）
  * =====================================================================
  *
  * 「入会申込フォーム」を Google フォームとして一発で作成するスクリプトです。
@@ -47,31 +47,53 @@ var OFFICE_EMAIL = 'nest-kimachi@poplar.ocn.ne.jp';
 // 紙の申込書（同意文・確認メッセージから参照）
 var PAPER_FORM_URL = 'https://www.nponest.com/pdfs/forms/membership-application.html';
 
+// 事務局の電話と受付時間（ホームページの表記に合わせる）
+var OFFICE_TEL_LINE = '093-582-7018（月〜金 9:00〜18:00、祝日も営業）';
+
+// ── フォームの文面 ────────────────────────────────────────────
+// 2026年12月、20周年記念誌『巣箱』第16号の挨拶文で、すでに会員の方にも
+// オンラインでの登録をお願いした。新しく入会する方と同じフォームを使うので、
+// 「入会申込」ではなく「会員登録」と呼び、すでに会員の方への説明を添える。
+// createNestMembershipForm（新規作成）と updateNestMembershipFormText（既存フォームの
+// 書き換え）の両方が、ここの文面を使う。
+var FORM_TITLE = 'NPO法人 nest 会員登録フォーム（入会のお申し込みもこちら）';
+
+var FORM_DESCRIPTION =
+  'NPO法人 nest の会員登録フォームです。\n' +
+  '新しく入会される方も、すでに会員の方も、こちらからご登録ください。\n\n' +
+  'すでに会員の方へ\n' +
+  '会員情報をオンラインでまとめて管理することになりました。お手数ですが、' +
+  'いまの会員区分を選んで、改めてご登録をお願いします。入会金を改めていただくことはありません。\n\n' +
+  'ご不明な点は事務局まで：' + OFFICE_TEL_LINE + '\n' +
+  '紙の申込書をご希望の方は、こちらから印刷できます。\n' +
+  PAPER_FORM_URL;
+
+var FORM_CONFIRMATION =
+  'ご登録ありがとうございます。\n' +
+  '内容を確認のうえ、事務局よりご連絡いたします。\n\n' +
+  '【会費について】\n' +
+  'すでに会員の方は、入会金は不要です。年会費はこれまでどおりです。\n\n' +
+  '新しく入会される方\n' +
+  '・正会員：入会金 ¥1,000 ＋ 年会費 ¥2,000\n' +
+  '・賛助会員（個人・団体）：年会費 ¥2,000\n\n' +
+  'お支払いは、当面は現金でお願いしております。\n' +
+  '事務局へご持参いただくか、行事の際にお渡しください。\n' +
+  '（オンライン決済は今後対応予定です）\n\n' +
+  'ご不明な点は事務局まで：' + OFFICE_TEL_LINE;
+
+var MEMBER_TYPE_TITLE = '会員区分';
+var MEMBER_TYPE_HELP =
+  'すでに会員の方は、いまの区分を選んでください。入会金は新しく正会員になる方だけです。';
+
 /**
  * メイン：フォーム＋スプレッドシートを作成し、全項目・確認文・自動処理をセットする。
  */
 function createNestMembershipForm() {
-  var form = FormApp.create('NPO法人 nest 入会申込フォーム');
+  var form = FormApp.create(FORM_TITLE);
 
-  form.setTitle('NPO法人 nest 入会申込フォーム');
-  form.setDescription(
-    'NPO法人 nest の活動を支えてくださる会員を募集しています。\n' +
-    '下記フォームにご記入のうえ送信してください。\n' +
-    'ご不明な点は事務局（093-582-7018／平日 9:00〜18:00）まで。\n' +
-    '※ 紙の申込書をご希望の方は、こちらから印刷できます：\n' +
-    PAPER_FORM_URL
-  );
-  form.setConfirmationMessage(
-    'お申し込みありがとうございます。\n' +
-    '内容を確認のうえ、事務局よりご連絡いたします。\n\n' +
-    '【会費のお支払いについて】\n' +
-    '当面は現金でのお支払いをお願いしております。\n' +
-    '事務局へご持参いただくか、行事の際にお渡しください。\n' +
-    '（オンライン決済は今後対応予定です）\n\n' +
-    '・正会員：入会金 ¥1,000 ＋ 年会費 ¥2,000\n' +
-    '・賛助会員（個人・団体）：年会費 ¥2,000\n\n' +
-    'ご不明な点は事務局まで：093-582-7018（平日 9:00〜18:00）'
-  );
+  form.setTitle(FORM_TITLE);
+  form.setDescription(FORM_DESCRIPTION);
+  form.setConfirmationMessage(FORM_CONFIRMATION);
   form.setCollectEmail(false);          // メールはフォーム項目として個別に取得する
   form.setAllowResponseEdits(false);
   form.setShowLinkToRespondAgain(false);
@@ -83,7 +105,8 @@ function createNestMembershipForm() {
 
   // 1. 会員区分（必須・単一選択）
   form.addMultipleChoiceItem()
-    .setTitle('会員区分')
+    .setTitle(MEMBER_TYPE_TITLE)
+    .setHelpText(MEMBER_TYPE_HELP)
     .setRequired(true)
     .setChoiceValues([
       '正会員（入会金¥1,000＋年会費¥2,000）',
@@ -262,8 +285,8 @@ function onNestMembershipSubmit(e) {
   var lines = Object.keys(r).map(function (k) { return k + '：' + r[k].join(', '); });
   MailApp.sendEmail(
     OFFICE_EMAIL,
-    '【入会申込】' + name + ' 様（' + type + '）',
-    '新しい入会申込がありました。\n\n' + lines.join('\n') +
+    '【会員登録】' + name + ' 様（' + type + '）',
+    '会員登録フォームに新しい送信がありました（新規の入会か、すでに会員の方の登録かは、名簿で確かめてください）。\n\n' + lines.join('\n') +
     '\n\nスプレッドシートで詳細を確認してください。'
   );
 
@@ -274,17 +297,19 @@ function onNestMembershipSubmit(e) {
       : '年会費 ¥2,000';
     MailApp.sendEmail(
       email,
-      '【nest】入会申込を受け付けました',
+      '【nest】会員登録を受け付けました',
       name + ' 様\n\n' +
-      'この度は NPO法人 nest への入会をお申し込みいただき、ありがとうございます。\n' +
-      '以下の内容で受け付けました。\n\n' +
-      '■ 会員区分：' + type + '\n' +
-      '■ お支払い金額：' + fee + '\n\n' +
+      'NPO法人 nest の会員登録フォームをお送りいただき、ありがとうございます。\n' +
+      '以下の内容で受け付けました。事務局で内容を確かめ、改めてご連絡いたします。\n\n' +
+      '■ 会員区分：' + type + '\n\n' +
+      '【会費について】\n' +
+      'すでに会員の方は、入会金は不要です。年会費はこれまでどおりです。\n' +
+      '新しく入会される方のお支払い金額：' + fee + '\n\n' +
       '【お支払い方法】\n' +
       '当面は現金でのお支払いをお願いしております。\n' +
       '事務局までご持参いただくか、行事の際にお渡しください。\n' +
       '（オンライン決済は今後対応予定です）\n\n' +
-      'ご不明な点は事務局まで：093-582-7018（平日 9:00〜18:00）\n\n' +
+      'ご不明な点は事務局まで：' + OFFICE_TEL_LINE + '\n\n' +
       'NPO法人 nest'
     );
   }
@@ -308,4 +333,55 @@ function onNestMembershipSubmit(e) {
 function setOfficeEmailOnly() {
   Logger.log('現在の通知先: ' + OFFICE_EMAIL);
   Logger.log('変更したい場合は OFFICE_EMAIL を編集して保存してください（フォーム再作成は不要）。');
+}
+
+/**
+ * すでに公開しているフォームの文面だけを書き換える（フォームは作り直さない。URL も QR も変わらない）。
+ *
+ * 書き換えるのは、題・冒頭の説明・送信後の確認メッセージ・「会員区分」の説明の4か所。
+ * 質問の題は変えないので、回答のスプレッドシートの列と自動返信はそのまま動く。
+ *
+ * 【使い方】フォームを作ったときと同じスクリプトのプロジェクトで、このファイルの中身を
+ * 全部貼り替えて保存し、関数選択を「updateNestMembershipFormText」にして ▶実行。
+ * 自動返信メールの文面は、保存した時点で新しいものに替わる。
+ */
+function updateNestMembershipFormText() {
+  var form = findNestMembershipForm_();
+  if (!form) {
+    throw new Error(
+      'フォームが見つかりません。フォームを作ったときと同じスクリプトのプロジェクトで実行してください。'
+    );
+  }
+
+  form.setTitle(FORM_TITLE);
+  form.setDescription(FORM_DESCRIPTION);
+  form.setConfirmationMessage(FORM_CONFIRMATION);
+
+  var helped = false;
+  var items = form.getItems(FormApp.ItemType.MULTIPLE_CHOICE);
+  for (var i = 0; i < items.length; i++) {
+    if (items[i].getTitle() === MEMBER_TYPE_TITLE) {
+      items[i].asMultipleChoiceItem().setHelpText(MEMBER_TYPE_HELP);
+      helped = true;
+    }
+  }
+
+  Logger.log('題・説明・確認メッセージを書き換えました: ' + form.getPublishedUrl());
+  Logger.log(helped
+    ? '「会員区分」の説明も書き換えました。'
+    : '「会員区分」の質問が見つからず、その説明は書き換えていません。編集画面で手で入れてください。');
+}
+
+/**
+ * 送信時トリガーがつながっているスプレッドシートから、フォームをたどって開く。
+ */
+function findNestMembershipForm_() {
+  var triggers = ScriptApp.getProjectTriggers();
+  for (var i = 0; i < triggers.length; i++) {
+    if (triggers[i].getHandlerFunction() !== 'onNestMembershipSubmit') continue;
+    var ss = SpreadsheetApp.openById(triggers[i].getTriggerSourceId());
+    var url = ss.getFormUrl();
+    if (url) return FormApp.openByUrl(url);
+  }
+  return null;
 }

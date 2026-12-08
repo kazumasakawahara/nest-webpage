@@ -33,7 +33,7 @@ export async function sendMagicLinkEmail(p: MagicLinkEmailParams): Promise<void>
     '',
     '——',
     'NPO法人 nest',
-    '093-582-7018（平日 9:00〜18:00）',
+    '093-582-7018（月〜金 9:00〜18:00、祝日も営業）',
   ].join('\n');
 
   const { error } = await resend.emails.send({
