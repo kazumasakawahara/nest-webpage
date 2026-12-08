@@ -102,6 +102,21 @@ const postParentColumn = defineCollection({
   }),
 });
 
+// グループホームのページの「読みもの」：グループホームの暮らしにかかわる調べもの・報告（/group-home/column/<slug>/）
+const groupHomeColumn = defineCollection({
+  loader: glob({ pattern: '**/*.md', base: './src/content/group-home' }),
+  schema: z.object({
+    title: z.string(),
+    // 副題（記事ページの題の下に「― 副題 ―」として表示）
+    subtitle: z.string().optional(),
+    // 題の折り返しを固定したいとき。1要素＝1行、行の中を「|」で区切ると文節になり、狭い画面ではその境目でしか折れない
+    titleLines: z.array(z.string()).optional(),
+    date: z.coerce.date(),
+    summary: z.string().optional(),
+    draft: z.boolean().default(false),
+  }),
+});
+
 // 親なき後ページの「私の想い」：家族から寄せられた想い（編集部が確認して掲載。/post-parent/omoi/）
 // ※ src/content/post-parent/ の下に置くとコラムに混ざるため、別ディレクトリにする
 const postParentOmoi = defineCollection({
@@ -119,4 +134,4 @@ const postParentOmoi = defineCollection({
   }),
 });
 
-export const collections = { news, aiTips, topics, decisionSupport, postParentColumn, postParentOmoi };
+export const collections = { news, aiTips, topics, decisionSupport, postParentColumn, postParentOmoi, groupHomeColumn };

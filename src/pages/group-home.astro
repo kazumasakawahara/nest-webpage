@@ -4,6 +4,13 @@ import Hero from '../components/Hero.astro';
 import CtaBlock from '../components/CtaBlock.astro';
 import PdfDocCard from '../components/PdfDocCard.astro';
 import PdfPreview from '../components/PdfPreview.astro';
+import { getCollection } from 'astro:content';
+
+// 読みもの（src/content/group-home/）。公開中の記事が1本もなければ、欄ごと出さない（astro dev では下書きも出る）。
+const posts = (await getCollection('groupHomeColumn', ({ data }) => import.meta.env.DEV || !data.draft)).sort(
+  (a, b) => b.data.date.getTime() - a.data.date.getTime(),
+);
+const fmtDate = (d: Date) => `${d.getFullYear()}年${d.getMonth() + 1}月${d.getDate()}日`;
 
 const steps = [
   {
@@ -112,6 +119,40 @@ const guide = {
 
   <PdfPreview />
 
+  <!-- ===== 読みもの（グループホームの暮らしにかかわる調べもの・報告） ===== -->
+  {posts.length > 0 && (
+    <section class="section section--sand" id="column" aria-labelledby="gh-column-title">
+      <div class="container container--narrow reveal">
+        <span class="eyebrow">Column</span>
+        <h2 class="section__title" id="gh-column-title">読みもの</h2>
+        <p class="gh-column__lead">グループホームの暮らしにかかわる調べものや報告を掲載しています。</p>
+        <ul class="gh-posts">
+          {posts.map((post) => (
+            <li>
+              <a class="gh-post-card" href={`/group-home/column/${post.id}/`}>
+                <span class="gh-post-card__meta">
+                  <span class="badge badge--accent">読みもの</span>
+                  <time datetime={post.data.date.toISOString()}>{fmtDate(post.data.date)}</time>
+                </span>
+                <span class="gh-post-card__title">
+                  {post.data.titleLines
+                    ? post.data.titleLines.map((line) => (
+                        <span class="gh-post-card__title-line">
+                          {line.split('|').map((phrase) => <span class="gh-post-card__phrase">{phrase}</span>)}
+                        </span>
+                      ))
+                    : post.data.title}
+                </span>
+                {post.data.subtitle && <span class="gh-post-card__subtitle">― {post.data.subtitle} ―</span>}
+                {post.data.summary && <span class="gh-post-card__summary">{post.data.summary}</span>}
+              </a>
+            </li>
+          ))}
+        </ul>
+      </div>
+    </section>
+  )}
+
   <!-- ===== 問い合わせ動線 ===== -->
   <section class="section">
     <div class="container">
@@ -189,4 +230,75 @@ const guide = {
   }
 
   .gh-guide-points strong { color: var(--color-green-900); }
+
+  /* 読みもの */
+  #column { scroll-margin-top: 80px; }
+
+  .gh-column__lead {
+    font-size: 15px;
+    line-height: 1.9;
+    color: var(--color-ink-mute);
+    margin: 0 0 var(--space-5);
+  }
+
+  .gh-posts {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: grid;
+    gap: var(--space-4);
+  }
+
+  .gh-post-card {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-2);
+    padding: var(--space-5) var(--space-6);
+    border: 1px solid var(--color-line);
+    border-radius: var(--radius-lg);
+    background: var(--color-paper);
+    box-shadow: var(--shadow-soft);
+    color: inherit;
+    transition: transform var(--dur-base) var(--ease-out), box-shadow var(--dur-base) var(--ease-out);
+  }
+
+  .gh-post-card:hover {
+    transform: translateY(-3px);
+    box-shadow: var(--shadow-card);
+  }
+
+  .gh-post-card__meta {
+    display: flex;
+    align-items: center;
+    gap: var(--space-3);
+    font-family: var(--font-mono);
+    font-size: 13px;
+    color: var(--color-ink-soft);
+    letter-spacing: 0.05em;
+  }
+
+  .gh-post-card__title {
+    font-family: var(--font-heading);
+    font-size: clamp(19px, 3vw, 23px);
+    font-weight: 700;
+    line-height: 1.5;
+    color: var(--color-green-900);
+  }
+
+  .gh-post-card__title-line { display: block; }
+  .gh-post-card__phrase { display: inline-block; }
+
+  .gh-post-card__subtitle {
+    font-family: var(--font-serif);
+    font-size: 15px;
+    font-weight: 600;
+    letter-spacing: 0.06em;
+    color: var(--color-terra-500);
+  }
+
+  .gh-post-card__summary {
+    font-size: 14px;
+    line-height: 1.8;
+    color: var(--color-ink-mute);
+  }
 </style>
