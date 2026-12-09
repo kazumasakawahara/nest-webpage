@@ -2,6 +2,7 @@
 import { getCollection, render } from 'astro:content';
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import RelatedReading from '../../components/RelatedReading.astro';
+import { STATUS_LABELS } from '../../lib/topic-scenes';
 
 export async function getStaticPaths() {
   const items = await getCollection('topics', ({ data }) => !data.draft);
@@ -21,7 +22,7 @@ const fmtDate = (d: Date) =>
 <BaseLayout title={item.data.title} description={item.data.summary ?? item.data.title}>
   <article class="topic-article">
     <div class="container container--narrow">
-      <header class="topic-article__head reveal">
+      <header class="topic-article__head reveal" data-pagefind-filter="corner:トピック">
         <a href="/topics/" class="topic-article__back" data-pagefind-ignore>
           <span aria-hidden="true">←</span> トピック 一覧へ
         </a>
@@ -35,6 +36,14 @@ const fmtDate = (d: Date) =>
               ))
             : item.data.title}
         </h1>
+        {(item.data.status || item.data.effective) && (
+          <p class="topic-article__status" data-pagefind-ignore>
+            {item.data.status && (
+              <span class={`topic-status topic-status--${item.data.status}`}>{STATUS_LABELS[item.data.status]}</span>
+            )}
+            {item.data.effective && <span class="topic-article__when">{item.data.effective}</span>}
+          </p>
+        )}
         <time class="topic-article__date" datetime={item.data.date.toISOString()}>
           {fmtDate(item.data.date)}
         </time>
@@ -90,6 +99,21 @@ const fmtDate = (d: Date) =>
   /* titleLines 指定時：1行＝block、文節＝inline-block（狭い画面では文節の境目でだけ折れる） */
   .topic-article__title-line { display: block; }
   .topic-article__phrase { display: inline-block; }
+
+  .topic-article__status {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    align-items: center;
+    gap: 6px 10px;
+    margin-bottom: var(--space-3);
+  }
+
+  .topic-article__when {
+    font-size: 14px;
+    font-weight: 600;
+    color: var(--color-ink);
+  }
 
   .topic-article__date {
     font-family: var(--font-mono);

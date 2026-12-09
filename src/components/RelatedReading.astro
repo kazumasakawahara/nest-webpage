@@ -28,7 +28,8 @@ const related = pickRelated({ url, themes }, entries);
 
 {
   related.length > 0 && (
-    <aside class="related reveal" aria-label="あわせて読む">
+    <!-- ほかの記事の題なので、検索の索引には入れない（入れると、題のことばでこの記事まで当たってしまう） -->
+    <aside class="related reveal" aria-label="あわせて読む" data-pagefind-ignore>
       <p class="related__label">あわせて読む</p>
       <ul class="related__list">
         {related.map((r) => (

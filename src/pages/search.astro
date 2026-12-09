@@ -101,6 +101,12 @@ const examples = ['意思決定', '巣箱', 'イベント', 'グループホー�
 </BaseLayout>
 
 <style is:global>
+  /* トピックの記事には、トピック一覧の検索で絞るための目印（corner）が付いている。
+     この検索ページでは絞り込みの欄を出さない */
+  #site-search .pagefind-ui__filter-panel {
+    display: none;
+  }
+
   /* 白いカードをヒーローの下端に少し重ねて、「ここに入れる」場所をはっきりさせる */
   .site-search-section {
     padding-top: 0;
