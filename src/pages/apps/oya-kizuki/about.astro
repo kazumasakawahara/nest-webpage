@@ -1,0 +1,415 @@
+---
+import BaseLayout from '../../../layouts/BaseLayout.astro';
+import Hero from '../../../components/Hero.astro';
+import CtaBlock from '../../../components/CtaBlock.astro';
+
+const appUrl = '/apps/oya-kizuki/';
+const appFullUrl = 'https://www.nponest.com/apps/oya-kizuki/';
+---
+
+<BaseLayout
+  title="親の気づきノート｜わが子の「自分で決める」を支えるセルフチェックアプリ"
+  description="「親の気づきノート」は、月にいちど、9つの問いと2つの自由記述で、わが子とのかかわりを親自身がふりかえる無料アプリです。点数も合否もありません。アカウント不要・記録は端末の中だけ。親としての出来を測るものではありません。"
+>
+  <Hero
+    eyebrow="親の気づきノート ／ Kizuki Note for Parents"
+    title="月にいちど、<br />わが子とのかかわりをふりかえる"
+    lead="「今月、お子さんが自分で選んだことを思い出せますか」。9つの問いと2つの自由記述で、この1か月を静かに思い出すためのノートです。障害のあるお子さんと暮らす、親御さんへ。"
+    size="md"
+    placeholderLabel="KIZUKI NOTE"
+  />
+
+  <!-- ===== アプリ紹介 ===== -->
+  <section class="section">
+    <div class="container container--narrow reveal">
+      <span class="eyebrow">About</span>
+      <h2 class="section__title">先に答えてきたのは、守ってきたから</h2>
+      <p class="prose">
+        聞かれる前に答える。危ないことは先に止める。子どもの「いつもの」を誰よりも知っているから、聞かずに用意する。
+        長い年月、そうやってお子さんを守ってこられたはずです。
+      </p>
+      <p class="prose">
+        ただ、親がいつまでもそばにいられるわけではありません。親のいない場面で、お子さんが「こっちがいい」「それはいや」と
+        伝えられること。まわりの人が、それを受けとれること。そのための練習は、今日のおやつをどちらにするか、といった小さなところから始められます。
+      </p>
+      <p class="prose">
+        「親の気づきノート」は、nest が取り組む<a href="/sudachi/decision-support/">意思決定支援</a>の考え方を、
+        ご家庭向けの小さなふりかえりにしたものです。支援のしごとをしている人のための
+        <a href="/apps/kizuki/about/">「支援者の気づきノート」</a>の姉妹版にあたります。
+      </p>
+      <p class="prose">
+        <strong>えらぶ機会をつくれたか。つたえるのを待てたか。かなえるのを支えられたか。ことばの外をよみとろうとしたか。親のほかにも、わかる人がいるか。</strong>
+        5つのまとまり・9つの問いに、この1か月を思い出しながら答えていきます。最後に、
+        「いちばんこの子らしいなと思った瞬間」と「次にためしてみたいこと」を、ご自分のことばで書きます。5分ほどで書けます。
+      </p>
+
+      <p class="pledge-box">
+        これは、親としての出来を測るものではありません。支援者や事業所が、ご家族を評価するために使うものでもありません。
+        <strong>親御さんお一人お一人が、ご自分のかかわりを振り返る材料とするためのもの</strong>です。
+      </p>
+
+      <ul class="feature-list">
+        <li class="feature-list__item">
+          <span class="feature-list__mark" aria-hidden="true">◯</span>
+          <span><strong>点数も、合否もありません。</strong>
+            答えを採点する仕組みは、意図してつくっていません。「思い出せない」も「つい手を出した」も、そのまま書けば十分です。</span>
+        </li>
+        <li class="feature-list__item">
+          <span class="feature-list__mark" aria-hidden="true">◯</span>
+          <span><strong>書いたことは、端末の中にだけ残ります。</strong>
+            アカウントもログインも不要で、記録がインターネットのどこかに送られることはありません。nest にも届きません。</span>
+        </li>
+        <li class="feature-list__item">
+          <span class="feature-list__mark" aria-hidden="true">◯</span>
+          <span><strong>前回の自分のことばと、再会できます。</strong>
+            次のふりかえりを書くとき、前回の「この子らしさ」「ためしたいこと」が最初に表示されます。
+            ひと月前に書いたことを読み返すところから、次の1か月が始まります。</span>
+        </li>
+      </ul>
+    </div>
+  </section>
+
+  <!-- ===== 9つの問い ===== -->
+  <section class="section section--sand">
+    <div class="container container--narrow reveal">
+      <span class="eyebrow">Questions</span>
+      <h2 class="section__title">9つの問い</h2>
+      <p class="prose">
+        アプリでは、問いごとに3つの答えから近いものを選びます。どの問いも、無理に答えなくてかまいません。
+      </p>
+      <ol class="q-list">
+        <li>この1か月で、お子さんが「自分で選んだ」ことを、ひとつ思い出せますか。</li>
+        <li>選んでもらうとき、実物や写真を見せたり、ふたつ並べたりして、お子さんにわかる形にできましたか。</li>
+        <li>お子さんが答える前に、先に答えを言ってしまったことはありましたか。</li>
+        <li>病院や窓口、事業所などで、お子さんが聞かれたことに、代わりに答えたことはありましたか。</li>
+        <li>「いつもこれだから」と、聞かずに決めたことはありましたか。</li>
+        <li>「危ないから」「時間がないから」と止めたことは、お子さんの身を守るためでしたか。それとも、親の心配や都合もまじっていましたか。</li>
+        <li>お子さんが自分でやろうとしていることを、うまくいかなそうでも、手を出さずに見ていられましたか。</li>
+        <li>お子さんの「いや」や、表情・しぐさ・いつもと違う様子から、気持ちを考えてみたことはありましたか。</li>
+        <li>お子さんの好きなこと、いやなこと、気持ちの伝え方を、親のほかの人に話したことはありましたか。</li>
+      </ol>
+      <p class="prose prose--note">
+        9つめだけは、支援者版にない問いです。お子さんの好みや、気持ちの表し方をいちばんよく知っているのは親御さんです。
+        それを支援者やきょうだいに少しずつ話しておくと、親のいない場面でも、お子さんの「こうしたい」が受けとられやすくなります。
+      </p>
+    </div>
+  </section>
+
+  <!-- ===== QR＋URL ===== -->
+  <section class="section">
+    <div class="container container--narrow reveal">
+      <span class="eyebrow">Open</span>
+      <h2 class="section__title">アプリをひらく</h2>
+      <div class="open-box">
+        <div class="open-box__qr">
+          <img
+            src="/images/apps/oya-kizuki-qr.svg"
+            alt="親の気づきノートを開くためのQRコード。スマホのカメラで読み取ると www.nponest.com/apps/oya-kizuki/ が開きます"
+            width="180"
+            height="180"
+            loading="lazy"
+          />
+          <p class="open-box__qr-cap">スマホのカメラでQRコードを読み取ってください</p>
+        </div>
+        <div class="open-box__body">
+          <p class="open-box__lead">
+            QRコードをスマホのカメラで読み取るか、このアドレスをブラウザに入力すると開きます。
+            家族会や勉強会での配布にも、このQRコードをご自由にお使いください。
+          </p>
+          <p class="open-box__url"><code>{appFullUrl}</code></p>
+          <a href={appUrl} class="btn btn--primary open-box__btn">この端末で開く</a>
+          <p class="open-box__note">
+            ※ はじめて開くときだけ、電波のよい場所でひらいてください。一度ひらけば、
+            次からはオフラインでも使えます。
+          </p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===== ホーム画面に追加 ===== -->
+  <section class="section section--sand">
+    <div class="container container--narrow reveal">
+      <span class="eyebrow">Install</span>
+      <h2 class="section__title">「ホーム画面に追加」しておくと便利です</h2>
+      <p class="prose">
+        月にいちど開くものだからこそ、ホーム画面にアイコンを置いておくのがおすすめです。
+        ふつうのアプリのようにワンタップで起動でき、アイコンを見かけることが「そろそろ書こうかな」の
+        きっかけにもなります。
+      </p>
+
+      <figure class="howto">
+        <img
+          src="/images/apps/add-home-iphone.svg"
+          alt="iPhone（Safari）でホーム画面に追加する3ステップ。1. 画面下の共有ボタン（四角に上向き矢印）をタップ。2. メニューを少し下にたどって「ホーム画面に追加」をタップ。3. 右上の「追加」をタップすると、ホーム画面にアイコンができる。"
+          width="640"
+          height="320"
+          loading="lazy"
+        />
+        <figcaption class="howto__cap">iPhone をお使いのとき（Safari）</figcaption>
+      </figure>
+
+      <figure class="howto">
+        <img
+          src="/images/apps/add-home-android.svg"
+          alt="Android（Chrome）でホーム画面に追加する3ステップ。1. 画面右上の「点が縦に3つ」のメニューをタップ。2. 「ホーム画面に追加」（または「アプリをインストール」）をタップ。3. 「追加」をタップすると、ホーム画面にアイコンができる。"
+          width="640"
+          height="320"
+          loading="lazy"
+        />
+        <figcaption class="howto__cap">Android をお使いのとき（Chrome）</figcaption>
+      </figure>
+    </div>
+  </section>
+
+  <!-- ===== お願い ===== -->
+  <section class="section">
+    <div class="container container--narrow reveal">
+      <span class="eyebrow">Please</span>
+      <h2 class="section__title">お使いいただくうえでの、お願い</h2>
+
+      <div class="notes">
+        <div class="note-card">
+          <h3 class="note-card__title">「できなかった」を数えないでください</h3>
+          <p>
+            急いでいる朝に、服を選んでもらう余裕はありません。病院で代わりに答えなければ、診察が進まないこともあります。
+            そういう日があるのは当たり前です。このノートは、できなかった回数を数えるためのものではなく、
+            ひと月に一度、「そういえば」と思い出すためのものです。
+          </p>
+        </div>
+
+        <div class="note-card">
+          <h3 class="note-card__title">ご家族や支援者の方へ：見せるよう求めないでください</h3>
+          <p>
+            このノートは、正直に書けることがすべての前提です。書いた内容を見せるよう求めたり、
+            面談や助言の材料にしたりすると、正直には書けなくなります。事業所や家族会で紹介いただくときは、
+            「書いた内容は誰にも見せなくてよい」ことも、あわせて伝えてください。
+          </p>
+        </div>
+
+        <div class="note-card">
+          <h3 class="note-card__title">見せるかどうかは、書いた本人が決めます</h3>
+          <p>
+            記録には「文章をコピーする」ボタンがあります。ふりかえった内容を、ご家族や担当の支援者に
+            話してみたいと思ったときのためのものです。見せるかどうかは、いつでも書いた方が決めます。
+          </p>
+        </div>
+
+        <div class="note-card">
+          <h3 class="note-card__title">記録は端末の中だけ。機種変更では引き継がれません</h3>
+          <p>
+            記録はお使いのスマホ・タブレットの中にだけ保存され、サーバーには送られません。
+            そのため、機種変更や別の端末で開いた場合、それまでの記録は引き継がれません。
+            残しておきたい記録は「文章をコピーする」でご自身のメモアプリなどに控えてください。
+          </p>
+        </div>
+
+        <div class="note-card">
+          <h3 class="note-card__title">お名前や病名は、書かなくて大丈夫です</h3>
+          <p>
+            自由記述は「うちの子」「本人」といった書き方で十分です。スマホをなくしたときに、
+            お子さんのことが他の人に伝わらないようにするためです。
+          </p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <CtaBlock
+    title="書いていて気になったことは、ひとりで抱えずに"
+    body="お子さんのこれからの暮らしのこと、親なき後のこと。ノートを書くうちに浮かんだ心配ごとがあれば、遠慮なくお問い合わせください。"
+    variant="cream"
+  />
+</BaseLayout>
+
+<style>
+  .prose {
+    font-size: 16px;
+    line-height: 2;
+    color: var(--color-ink);
+    margin-bottom: var(--space-4);
+  }
+  .prose strong {
+    color: var(--color-green-900);
+    font-weight: 700;
+  }
+  .prose a {
+    color: var(--color-green-700);
+    text-decoration: underline;
+    text-underline-offset: 3px;
+  }
+
+  .q-list {
+    margin: var(--space-5) 0;
+    padding: var(--space-5) var(--space-5) var(--space-5) calc(var(--space-5) + 1.6em);
+    border: 1px solid var(--color-line);
+    border-radius: 14px;
+    background: var(--color-paper, #fff);
+    font-size: 16px;
+    line-height: 1.9;
+    color: var(--color-ink);
+  }
+  .q-list li + li {
+    margin-top: var(--space-3);
+  }
+  .q-list li::marker {
+    color: var(--color-green-700);
+    font-weight: 700;
+  }
+  .prose--note {
+    font-size: 15px;
+  }
+
+  .pledge-box {
+    margin: var(--space-5) 0;
+    padding: var(--space-4) var(--space-5);
+    border: 1px solid var(--color-line);
+    border-left: 4px solid var(--color-terra-500);
+    border-radius: 0 var(--radius-md) var(--radius-md) 0;
+    background: var(--color-paper);
+    font-size: 15px;
+    line-height: 1.9;
+    color: var(--color-ink);
+  }
+  .pledge-box strong {
+    color: var(--color-green-900);
+    font-weight: 700;
+  }
+
+  .feature-list {
+    list-style: none;
+    padding: 0;
+    margin: var(--space-6) 0 0;
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-3);
+  }
+  .feature-list__item {
+    display: flex;
+    gap: var(--space-3);
+    align-items: flex-start;
+    padding: var(--space-4);
+    border: 1px solid var(--color-line);
+    border-radius: 14px;
+    background: var(--color-paper, #fff);
+    font-size: 15px;
+    line-height: 1.8;
+    color: var(--color-ink);
+  }
+  .feature-list__item strong {
+    color: var(--color-green-900);
+  }
+  .feature-list__mark {
+    flex: none;
+    color: var(--color-green-700);
+    font-size: 18px;
+    line-height: 1.6;
+  }
+
+  .open-box {
+    display: grid;
+    grid-template-columns: auto 1fr;
+    gap: var(--space-6);
+    align-items: center;
+    margin-top: var(--space-5);
+    padding: var(--space-6);
+    border: 1px solid var(--color-line);
+    border-radius: 16px;
+    background: var(--color-paper, #fff);
+  }
+  .open-box__qr {
+    text-align: center;
+  }
+  .open-box__qr img {
+    width: 180px;
+    height: 180px;
+    border: 1px solid var(--color-line);
+    border-radius: 12px;
+    background: #fff;
+    padding: 8px;
+  }
+  .open-box__qr-cap {
+    margin: var(--space-3) 0 0;
+    font-size: 12px;
+    color: var(--color-ink-soft);
+  }
+  .open-box__lead {
+    font-size: 15px;
+    line-height: 1.8;
+    color: var(--color-ink);
+    margin: 0 0 var(--space-3);
+  }
+  .open-box__url {
+    margin: 0 0 var(--space-4);
+  }
+  .open-box__url code {
+    font-family: var(--font-mono);
+    font-size: 14px;
+    color: var(--color-green-900);
+    word-break: break-all;
+  }
+  .open-box__btn {
+    display: inline-block;
+  }
+  .open-box__note {
+    margin: var(--space-4) 0 0;
+    font-size: 13px;
+    color: var(--color-ink-mute);
+    line-height: 1.7;
+  }
+
+  .howto {
+    margin: var(--space-6) 0 0;
+  }
+  .howto img {
+    width: 100%;
+    height: auto;
+    border: 1px solid var(--color-line);
+    border-radius: 14px;
+    background: #fff;
+  }
+  .howto__cap {
+    margin-top: var(--space-3);
+    font-size: 14px;
+    font-weight: 700;
+    color: var(--color-green-900);
+    text-align: center;
+  }
+
+  .notes {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-4);
+    margin-top: var(--space-5);
+  }
+  .note-card {
+    padding: var(--space-5);
+    border: 1px solid var(--color-line);
+    border-left: 4px solid var(--color-terra-500);
+    border-radius: 0 14px 14px 0;
+    background: var(--color-paper, #fff);
+  }
+  .note-card__title {
+    font-family: var(--font-heading);
+    font-size: 17px;
+    line-height: 1.5;
+    color: var(--color-green-900);
+    margin: 0 0 var(--space-2);
+  }
+  .note-card p {
+    font-size: 15px;
+    line-height: 1.9;
+    color: var(--color-ink);
+    margin: 0;
+  }
+
+  @media (max-width: 640px) {
+    .open-box {
+      grid-template-columns: 1fr;
+      gap: var(--space-5);
+    }
+    .open-box__qr {
+      order: 2;
+    }
+  }
+</style>
