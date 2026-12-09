@@ -5,6 +5,9 @@ titleLines:
   - "― 報酬改定で示された|権利擁護の3つの案"
 date: 2026-11-30
 themes: [houshu, kenri]
+scenes: [kenri, grouphome, hataraku]
+status: proposed
+effective: 2027年4月の改定に向けて
 summary: 2026年11月26日、厚生労働省の障害福祉報酬改定検討チームで、虐待防止・身体拘束・意思決定支援の3つの案が示されました。本人を同席させずに支援の会議を開いた事業所の報酬を減らす案や、通所・訪問の身体拘束の減算を1%から10%に上げる案が入っています。どれもまだ案の段階です。
 draft: false
 ---

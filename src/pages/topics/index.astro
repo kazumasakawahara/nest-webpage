@@ -1,11 +1,15 @@
 ---
+// トピックの一覧。上の白いカードで、ことば（Pagefind の索引をトピックだけに絞って使う）と
+// 暮らしの場面（src/lib/topic-scenes.ts）の両方から記事を絞れる。JavaScript が無いときは全部の記事が並ぶ。
 import { getCollection } from 'astro:content';
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import Hero from '../../components/Hero.astro';
+import { SCENE_LABELS, STATUS_LABELS, sceneCounts } from '../../lib/topic-scenes';
 
 const topics = (await getCollection('topics', ({ data }) => !data.draft)).sort(
   (a, b) => b.data.date.getTime() - a.data.date.getTime(),
 );
+const scenes = sceneCounts(topics.map((t) => ({ scenes: t.data.scenes })));
 
 const fmtDate = (d: Date) =>
   `${d.getFullYear()}.${String(d.getMonth() + 1).padStart(2, '0')}.${String(d.getDate()).padStart(2, '0')}`;
@@ -29,16 +33,66 @@ const fmtDate = (d: Date) =>
         制度の改正は、新聞の見出しだけでは「自分たちに何が起きるのか」が見えにくいものです。このコーナーでは、なるべく条文そのものに当たりながら、暮らしと支援の現場の目線で読みほどきます。記事は少しずつ増やしていきます。
       </p>
 
-      <ul class="topics-list">
+      <div class="topics-finder reveal" id="topics-finder" hidden>
+        <label class="topics-finder__label" for="topics-q">トピックの中を、ことばで探す</label>
+        <div class="topics-finder__box">
+          <svg class="topics-finder__icon" viewBox="0 0 24 24" width="20" height="20" aria-hidden="true">
+            <circle cx="11" cy="11" r="7" fill="none" stroke="currentColor" stroke-width="2" />
+            <path d="m16.5 16.5 4.5 4.5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" />
+          </svg>
+          <input id="topics-q" class="topics-finder__input" type="search" placeholder="例）グループホーム　負担" autocomplete="off" enterkeyhint="search" />
+        </div>
+
+        <p class="topics-finder__label topics-finder__label--scene" id="topics-scene-label">暮らしの場面から選ぶ</p>
+        <ul class="topics-chips" aria-labelledby="topics-scene-label">
+          <li>
+            <button type="button" class="topics-chip" data-scene="" aria-pressed="true">
+              すべて <span class="topics-chip__count">{topics.length}</span>
+            </button>
+          </li>
+          {
+            scenes.map((s) => (
+              <li>
+                <button type="button" class="topics-chip" data-scene={s.key} aria-pressed="false">
+                  {s.label} <span class="topics-chip__count">{s.count}</span>
+                </button>
+              </li>
+            ))
+          }
+        </ul>
+      </div>
+
+      <p class="topics-count" id="topics-count" role="status" aria-live="polite" hidden></p>
+
+      <ul class="topics-list" id="topics-list">
         {
-          topics.map((t, i) => (
-            <li class="topics-list__item reveal" data-delay={(i % 3) + 1}>
+          topics.map((t) => (
+            <li
+              class="topics-list__item"
+              data-url={`/topics/${t.id}/`}
+              data-scenes={t.data.scenes.join(' ')}
+              data-text={`${t.data.title} ${t.data.summary ?? ''}`}
+            >
               <a href={`/topics/${t.id}/`} class="topics-list__link">
-                <time class="topics-list__date" datetime={t.data.date.toISOString()}>
-                  {fmtDate(t.data.date)}
-                </time>
+                <div class="topics-list__meta">
+                  {t.data.status && (
+                    <span class={`topic-status topic-status--${t.data.status}`}>{STATUS_LABELS[t.data.status]}</span>
+                  )}
+                  {t.data.effective && <span class="topics-list__when">{t.data.effective}</span>}
+                  <time class="topics-list__date" datetime={t.data.date.toISOString()}>
+                    {fmtDate(t.data.date)}
+                  </time>
+                </div>
                 <h2 class="topics-list__title">{t.data.title}</h2>
                 {t.data.summary && <p class="topics-list__summary">{t.data.summary}</p>}
+                <p class="topics-list__hit" hidden></p>
+                {t.data.scenes.length > 0 && (
+                  <ul class="topics-list__scenes">
+                    {t.data.scenes.map((s) => (
+                      <li>{SCENE_LABELS[s]}</li>
+                    ))}
+                  </ul>
+                )}
                 <span class="topics-list__more">読む →</span>
               </a>
             </li>
@@ -46,11 +100,143 @@ const fmtDate = (d: Date) =>
         }
       </ul>
 
+      <div class="topics-empty" id="topics-empty" hidden>
+        <p>当てはまる記事は見つかりませんでした。ことばを短くするか、場面を「すべて」に戻してみてください。</p>
+        <button type="button" class="btn btn--outline" id="topics-reset">すべての記事を見る</button>
+      </div>
+
       <p class="text-soft text-center" style="margin-top:var(--space-7);">
         ※ 解説は執筆時点の公表資料に基づくものです。個別の事案の判断にあたっては、各記事末尾の出典（原典）をご確認ください。
       </p>
     </div>
   </section>
+
+  <script>
+    import { contentWords } from '../../lib/search-terms';
+    import { matchesAllWords } from '../../lib/topic-scenes';
+
+    const finder = document.getElementById('topics-finder');
+    const input = document.getElementById('topics-q') as HTMLInputElement | null;
+    const countEl = document.getElementById('topics-count');
+    const emptyEl = document.getElementById('topics-empty');
+    const items = Array.from(document.querySelectorAll<HTMLElement>('.topics-list__item'));
+    const chips = Array.from(document.querySelectorAll<HTMLButtonElement>('.topics-chip'));
+
+    if (finder && input && countEl && emptyEl) {
+      finder.hidden = false;
+
+      let scene = '';
+      // ことばで探した結果。null＝ことばが空（絞らない）。値は記事のURL → 当たった箇所の抜き書き（無ければ空文字）
+      let hits: Map<string, string> | null = null;
+      let searchNo = 0;
+
+      // 検索の索引。build したサイトにだけある（astro dev には無い）。無ければ題と要約から探す
+      let pagefind: any;
+      const loadPagefind = async () => {
+        if (pagefind !== undefined) return pagefind;
+        try {
+          const path = '/pagefind/pagefind.js';
+          pagefind = await import(/* @vite-ignore */ path);
+          await pagefind.init();
+        } catch {
+          pagefind = null;
+        }
+        return pagefind;
+      };
+
+      const render = () => {
+        let shown = 0;
+        for (const li of items) {
+          const sceneOk = !scene || (li.dataset.scenes ?? '').split(' ').includes(scene);
+          const hitOk = !hits || hits.has(li.dataset.url ?? '');
+          li.hidden = !(sceneOk && hitOk);
+          if (!li.hidden) shown++;
+
+          const excerpt = hits?.get(li.dataset.url ?? '') ?? '';
+          const hitEl = li.querySelector<HTMLElement>('.topics-list__hit');
+          const summaryEl = li.querySelector<HTMLElement>('.topics-list__summary');
+          if (hitEl) {
+            // Pagefind の抜き書きは HTML の記号を置き換え済みで、当たったことばだけ <mark> で囲んである
+            hitEl.innerHTML = excerpt ? `…${excerpt}…` : '';
+            hitEl.hidden = !excerpt;
+          }
+          if (summaryEl) summaryEl.hidden = !!excerpt;
+        }
+        const narrowed = !!scene || !!hits;
+        countEl.hidden = !narrowed || shown === 0;
+        countEl.textContent = `${items.length}本のうち、${shown}本が当てはまります`;
+        emptyEl.hidden = shown > 0;
+
+        const params = new URLSearchParams();
+        if (scene) params.set('scene', scene);
+        if (input.value.trim()) params.set('q', input.value.trim());
+        const qs = params.toString();
+        history.replaceState(null, '', qs ? `/topics/?${qs}` : '/topics/');
+      };
+
+      const search = async () => {
+        const no = ++searchNo;
+        // 「体の権利」→「体 権利」。助詞まで探さない（サイト内検索と同じ直し方）
+        const term = contentWords(input.value).trim();
+        if (!term) {
+          hits = null;
+          render();
+          return;
+        }
+        const pf = await loadPagefind();
+        const found = new Map<string, string>();
+        if (pf) {
+          const res = await pf.search(term, { filters: { corner: 'トピック' } });
+          const data = await Promise.all(res.results.map((r: any) => r.data()));
+          for (const d of data) found.set(d.url, d.excerpt ?? '');
+        } else {
+          for (const li of items) {
+            if (matchesAllWords(li.dataset.text ?? '', term)) found.set(li.dataset.url ?? '', '');
+          }
+        }
+        if (no !== searchNo) return; // あとから打った文字の検索が先に返っていたら捨てる
+        hits = found;
+        render();
+      };
+
+      const setScene = (key: string) => {
+        scene = chips.some((c) => c.dataset.scene === key) ? key : '';
+        for (const c of chips) c.setAttribute('aria-pressed', String((c.dataset.scene ?? '') === scene));
+      };
+
+      let timer: number | undefined;
+      input.addEventListener('input', () => {
+        window.clearTimeout(timer);
+        timer = window.setTimeout(search, 250);
+      });
+      input.addEventListener('focus', () => void loadPagefind(), { once: true });
+
+      for (const c of chips) {
+        c.addEventListener('click', () => {
+          setScene(c.dataset.scene ?? '');
+          render();
+        });
+      }
+
+      document.getElementById('topics-reset')?.addEventListener('click', () => {
+        input.value = '';
+        hits = null;
+        setScene('');
+        render();
+      });
+
+      // /topics/?scene=grouphome や /topics/?q=ことば で開くと、絞った状態から始まる
+      const params = new URLSearchParams(location.search);
+      const q = params.get('q');
+      setScene(params.get('scene') ?? '');
+      if (q) {
+        input.value = q;
+        void search();
+      } else if (scene) {
+        render();
+      }
+    }
+  </script>
 </BaseLayout>
 
 <style>
@@ -61,17 +247,124 @@ const fmtDate = (d: Date) =>
     margin-bottom: var(--space-6);
   }
 
+  /* 白いカード。サイト内検索（/search/）と同じ線と輪の使い方にそろえる */
+  .topics-finder {
+    margin-bottom: var(--space-5);
+    padding: 24px 24px 22px;
+    border-top: 5px solid var(--color-yamabuki);
+    border-radius: var(--radius-lg);
+    background: var(--color-paper);
+    box-shadow: var(--shadow-card);
+  }
+
+  .topics-finder__label {
+    display: block;
+    margin-bottom: var(--space-2);
+    font-size: 15px;
+    font-weight: 700;
+    color: var(--color-green-900);
+  }
+
+  .topics-finder__label--scene {
+    margin-top: var(--space-5);
+  }
+
+  .topics-finder__box {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 0 14px;
+    border: 2px solid var(--color-green-700);
+    border-radius: var(--radius-md);
+    background: var(--color-paper);
+  }
+
+  .topics-finder__box:focus-within {
+    box-shadow: 0 0 0 4px var(--color-yamabuki);
+  }
+
+  .topics-finder__icon {
+    flex: none;
+    color: var(--color-green-700);
+  }
+
+  .topics-finder__input {
+    flex: 1;
+    min-width: 0;
+    height: 52px;
+    border: 0;
+    outline: 0;
+    background: transparent;
+    font: inherit;
+    font-size: 17px;
+    color: var(--color-ink);
+  }
+
+  .topics-chips {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+
+  .topics-chip {
+    min-height: 44px;
+    padding: 8px 16px;
+    border: 1.5px solid var(--color-green-700);
+    border-radius: 999px;
+    background: var(--color-paper);
+    color: var(--color-green-900);
+    font: inherit;
+    font-size: 15px;
+    line-height: 1.4;
+    cursor: pointer;
+    transition: background-color var(--dur-fast) var(--ease-out);
+  }
+
+  .topics-chip:hover {
+    background: var(--color-green-100);
+  }
+
+  .topics-chip[aria-pressed='true'] {
+    background: var(--color-green-700);
+    color: #fff;
+  }
+
+  .topics-chip__count {
+    margin-left: 2px;
+    font-size: 12px;
+    opacity: 0.75;
+  }
+
+  .topics-count {
+    margin-bottom: var(--space-3);
+    font-size: 14px;
+    color: var(--color-ink-mute);
+  }
+
+  .topics-empty {
+    padding: var(--space-6) var(--space-3);
+    text-align: center;
+    font-size: 15px;
+    line-height: 2;
+    color: var(--color-ink-mute);
+  }
+
+  .topics-empty p {
+    margin-bottom: var(--space-4);
+  }
+
   .topics-list {
     display: flex;
     flex-direction: column;
+    border-bottom: 1px solid var(--color-line);
   }
 
   .topics-list__item {
     border-top: 1px solid var(--color-line);
   }
 
-  .topics-list__item:last-child {
-    border-bottom: 1px solid var(--color-line);
+  .topics-list__item[hidden] {
+    display: none;
   }
 
   .topics-list__link {
@@ -86,7 +379,21 @@ const fmtDate = (d: Date) =>
     color: var(--color-ink);
   }
 
+  .topics-list__meta {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 6px 10px;
+  }
+
+  .topics-list__when {
+    font-size: 14px;
+    font-weight: 600;
+    color: var(--color-ink);
+  }
+
   .topics-list__date {
+    margin-left: auto;
     font-family: var(--font-mono);
     font-size: 12px;
     color: var(--color-ink-soft);
@@ -99,7 +406,7 @@ const fmtDate = (d: Date) =>
     font-weight: 600;
     color: var(--color-green-900);
     line-height: 1.6;
-    margin-block: var(--space-1) var(--space-2);
+    margin-block: var(--space-2);
   }
 
   .topics-list__summary {
@@ -107,6 +414,35 @@ const fmtDate = (d: Date) =>
     color: var(--color-ink-mute);
     line-height: 1.9;
     margin-bottom: var(--space-2);
+  }
+
+  .topics-list__hit {
+    font-size: 13.5px;
+    color: var(--color-ink-mute);
+    line-height: 1.9;
+    margin-bottom: var(--space-2);
+  }
+
+  .topics-list__hit :global(mark) {
+    background: linear-gradient(transparent 55%, var(--color-yamabuki) 55%);
+    color: inherit;
+    font-weight: 700;
+  }
+
+  .topics-list__scenes {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    margin-bottom: var(--space-2);
+  }
+
+  .topics-list__scenes li {
+    padding: 2px 10px;
+    border-radius: 999px;
+    background: var(--color-green-100);
+    color: var(--color-green-900);
+    font-size: 12px;
+    line-height: 1.7;
   }
 
   .topics-list__more {

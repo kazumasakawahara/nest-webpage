@@ -64,6 +64,32 @@ collections:
           - { label: 意思決定支援・権利擁護, value: kenri }
           - { label: 医療・医療的ケア, value: iryo }
           - { label: 報酬改定, value: houshu }
+      - name: scenes
+        label: 暮らしの場面（一覧の絞り込みボタン）
+        hint: トピックの一覧で、読む人がこのボタンを押すと記事が絞られます。1〜3個。
+        widget: select
+        multiple: true
+        required: false
+        options:
+          - { label: グループホームで暮らす, value: grouphome }
+          - { label: 日中の働く場（B型など）, value: hataraku }
+          - { label: 相談支援・計画, value: soudan }
+          - { label: 医療的ケア, value: iryo }
+          - { label: 成年後見・お金, value: kouken }
+          - { label: 権利を守る, value: kenri }
+      - name: status
+        label: 状態（一覧と記事の頭に出る札）
+        hint: 案が正式に決まったら「決まったこと」に変えてください。
+        widget: select
+        required: false
+        options:
+          - { label: 決まったこと, value: decided }
+          - { label: まだ案の段階, value: proposed }
+      - name: effective
+        label: いつから（札の横に出る短い文）
+        hint: 例）2027年4月1日から／2027年4月の改定に向けて／時期は未定
+        widget: string
+        required: false
       - &summary { name: summary, label: 要約（一覧に出る文）, widget: text, required: false }
       - &draft
         name: draft

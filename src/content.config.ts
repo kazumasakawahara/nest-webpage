@@ -2,6 +2,7 @@ import { defineCollection, z } from 'astro:content';
 import { glob } from 'astro/loaders';
 import { OMOI_THEME_KEYS, OMOI_RELATION_KEYS } from './lib/omoi';
 import { THEME_KEYS } from './lib/themes';
+import { SCENE_KEYS, STATUS_KEYS } from './lib/topic-scenes';
 
 // Themes for the cross-corner related-reading block (src/lib/themes.ts). Shared by topics and both contribution corners.
 const themes = z.array(z.enum(THEME_KEYS)).default([]);
@@ -64,6 +65,12 @@ const topics = defineCollection({
     date: z.coerce.date(),
     summary: z.string().optional(),
     themes,
+    // 一覧の「暮らしの場面から選ぶ」ボタン（src/lib/topic-scenes.ts）。1〜3個
+    scenes: z.array(z.enum(SCENE_KEYS)).default([]),
+    // decided＝決まったこと／proposed＝まだ案の段階。一覧と記事の頭に札が出る。案が決まったら書き換える
+    status: z.enum(STATUS_KEYS).optional(),
+    // 札の横に出す「いつから」。例：「2027年4月1日から」「2027年4月の改定に向けて」
+    effective: z.string().optional(),
     draft: z.boolean().default(false),
   }),
 });

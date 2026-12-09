@@ -43,6 +43,7 @@ npm run build && npx vitest run                         # 199件。ビルドの�
 ## 記事を書くときに変わったこと（忘れると案内が出ない）
 
 - **トピック・寄稿（意思決定支援／親なき後）を書くときは、frontmatter に `themes: [..]` を1〜3個書く。** キーは `oyanakiato`（親なき後の備え）／`kouken`（成年後見）／`kenri`（意思決定支援・権利擁護）／`iryo`（医療・医療的ケア）／`houshu`（報酬改定）。書かなくてもビルドは通るが、「あわせて読む」に出ない。テーマを増やすときは `src/lib/themes.ts`（増やしすぎると記事どうしが重ならなくなる）
+- **トピックを書くときは、frontmatter に `scenes: [..]`（1〜3個）・`status`・`effective` も書く（2026-12-10）。** 一覧（/topics/）の場面のボタンと、「決まったこと／まだ案の段階」の札になる。scenes のキーは `grouphome`／`hataraku`／`soudan`／`iryo`／`kouken`／`kenri`、status は `decided`／`proposed`、effective は「2027年4月1日から」のような短い文。定義は `src/lib/topic-scenes.ts`。**案が正式に決まったら、その記事の status を decided に、effective を施行日に書き換える**（2027年4月の報酬改定は、決まるのが2027年2月ごろ）
 - **教えてAIさんで読む順を明示している棚・特集**（あんしん編の `ANSHIN_ORDER`、Googleの道具箱の `GOOGLE_ORDER`）に記事を足すときは、`src/lib/ai-tips-order.ts` の配列にも足す。一覧ページ側には順番の定義はもう無い
 - お知らせ（nest News）は「あわせて読む」の対象外
 

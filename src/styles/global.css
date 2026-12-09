@@ -754,3 +754,28 @@ p { line-height: var(--lh-normal); }
   .site-shell { margin-left: 0; padding-top: 0; }
   body { background: #fff; color: #000; }
 }
+
+/* トピックの札：決まったこと／まだ案の段階（一覧と記事の頭。src/lib/topic-scenes.ts） */
+.topic-status {
+  display: inline-block;
+  padding: 3px 10px;
+  border-radius: 6px;
+  font-family: var(--font-sans);
+  font-size: 12.5px;
+  font-weight: 700;
+  line-height: 1.6;
+  white-space: nowrap;
+}
+
+.topic-status--decided {
+  border: 1.5px solid var(--color-green-700);
+  background: var(--color-green-700);
+  color: #fff;
+}
+
+/* 山吹は線だけ。文字は濃い茶（#fff8e1 の上で 7:1 以上） */
+.topic-status--proposed {
+  border: 1.5px solid #d9a400;
+  background: #fff8e1;
+  color: #5c4300;
+}

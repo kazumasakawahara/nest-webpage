@@ -5,6 +5,9 @@ titleLines:
   - "大改正を読む"
 date: 2026-09-01
 themes: [kouken, oyanakiato, kenri]
+scenes: [kouken]
+status: decided
+effective: 遅くとも2028年12月から
 summary: 令和8年6月に成立した民法等改正で、成年後見制度が骨組みから作り直されます。後見・保佐・補助の3類型は「補助」に一元化され、必要な権限だけを組み立て、必要がなくなれば終われる制度へ。何がどう変わるのか、条文の新旧対照つきで解説します。
 ---
 
