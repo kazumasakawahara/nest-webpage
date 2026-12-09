@@ -24,6 +24,32 @@ const fmtDate = (d: Date) => `${d.getFullYear()}年${d.getMonth() + 1}月${d.get
           決める経験を<em>サポート</em>する。
         </blockquote>
       </figure>
+
+      <!-- 写真の下：2つの気づきノートへの入口 -->
+      <nav class="ds-notes reveal" aria-labelledby="ds-notes-title">
+        <p class="ds-notes__title" id="ds-notes-title">月にいちど、5分のふりかえり。無料のアプリです</p>
+        <div class="ds-notes__grid">
+          <a class="ds-notes__link" href="/apps/kizuki/">
+            <img src="/apps/kizuki/icons/icon-192.png" alt="" width="192" height="192" />
+            <span class="ds-notes__text">
+              <span class="ds-notes__who">支援のしごとをしている方へ</span>
+              <span class="ds-notes__name">支援者の気づきノート</span>
+            </span>
+            <span class="ds-notes__arrow" aria-hidden="true">→</span>
+          </a>
+          <a class="ds-notes__link" href="/apps/oya-kizuki/">
+            <img src="/apps/oya-kizuki/icons/icon-192.png" alt="" width="192" height="192" />
+            <span class="ds-notes__text">
+              <span class="ds-notes__who">親御さんへ</span>
+              <span class="ds-notes__name">親の気づきノート</span>
+            </span>
+            <span class="ds-notes__arrow" aria-hidden="true">→</span>
+          </a>
+        </div>
+        <p class="ds-notes__more">
+          <a href="#documents">どんなアプリか、先に読む ↓</a>
+        </p>
+      </nav>
     </div>
   </section>
 
@@ -233,7 +259,7 @@ const fmtDate = (d: Date) => `${d.getFullYear()}年${d.getMonth() + 1}月${d.get
   </section>
 
   <!-- ===== 資料・文書（今後追加） ===== -->
-  <section class="section section--sand">
+  <section id="documents" class="section section--sand ds-documents">
     <div class="container container--narrow reveal">
       <span class="eyebrow">Documents</span>
       <h2 class="section__title">資料・文書</h2>
@@ -374,6 +400,89 @@ const fmtDate = (d: Date) => `${d.getFullYear()}年${d.getMonth() + 1}月${d.get
     font-style: normal;
     color: var(--color-yamabuki);
     text-shadow: 0 0 18px rgba(16, 34, 17, 0.75), 0 2px 4px rgba(0, 0, 0, 0.5);
+  }
+
+  /* 写真の下：2つの気づきノートへの入口 */
+  .ds-notes {
+    margin-top: var(--space-6);
+    text-align: center;
+  }
+  .ds-notes__title {
+    margin: 0 0 var(--space-3);
+    font-size: 14px;
+    font-weight: 700;
+    letter-spacing: 0.04em;
+    color: var(--color-ink-mute);
+  }
+  .ds-notes__grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: var(--space-4);
+    max-width: 760px;
+    margin-inline: auto;
+  }
+  .ds-notes__link {
+    display: flex;
+    align-items: center;
+    gap: var(--space-3);
+    padding: var(--space-3) var(--space-4);
+    border: 1px solid var(--color-line);
+    border-radius: var(--radius-lg);
+    background: var(--color-paper, #fff);
+    box-shadow: var(--shadow-soft);
+    text-align: left;
+    text-decoration: none;
+    transition: transform var(--dur-base) var(--ease-out), border-color var(--dur-base) var(--ease-out);
+  }
+  .ds-notes__link:hover {
+    transform: translateY(-2px);
+    border-color: var(--color-green-700);
+  }
+  .ds-notes__link img {
+    flex: none;
+    width: 52px;
+    height: 52px;
+    border-radius: 13px;
+    border: 1px solid var(--color-line);
+  }
+  .ds-notes__text {
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+    flex: 1;
+  }
+  .ds-notes__who {
+    font-size: 12px;
+    font-weight: 700;
+    color: var(--color-green-700);
+  }
+  .ds-notes__name {
+    font-family: var(--font-heading);
+    font-size: clamp(16px, 2.2vw, 19px);
+    font-weight: 700;
+    line-height: 1.5;
+    color: var(--color-green-900);
+  }
+  .ds-notes__arrow {
+    flex: none;
+    font-size: 18px;
+    font-weight: 700;
+    color: var(--color-terra-500);
+  }
+  .ds-notes__more {
+    margin: var(--space-3) 0 0;
+    font-size: 13px;
+  }
+  .ds-notes__more a {
+    color: var(--color-green-700);
+    text-decoration: underline;
+    text-underline-offset: 3px;
+  }
+  .ds-documents {
+    scroll-margin-top: 80px;
+  }
+  @media (max-width: 640px) {
+    .ds-notes__grid { grid-template-columns: 1fr; gap: var(--space-3); }
   }
 
   /* スマホでは「く、」「る。」だけが次の行に落ちていたので、余白と文字を詰める */
