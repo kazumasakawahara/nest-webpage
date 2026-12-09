@@ -276,6 +276,41 @@ const fmtDate = (d: Date) => `${d.getFullYear()}年${d.getMonth() + 1}月${d.get
             <a class="ds-app-card__sub" href="/apps/kizuki/about/">くわしい紹介・QRコード・使い方 →</a>
           </div>
         </div>
+        <div class="ds-app-card">
+          <div class="ds-app-card__head">
+            <img
+              class="ds-app-card__icon"
+              src="/apps/oya-kizuki/icons/icon-192.png"
+              alt=""
+              width="192"
+              height="192"
+              loading="lazy"
+            />
+            <div class="ds-app-card__id">
+              <span class="ds-app-card__eyebrow">セルフチェックアプリ（親御さん向け）</span>
+              <span class="ds-app-card__title">親の気づきノート</span>
+              <span class="ds-app-card__chips" aria-label="このアプリの特徴">
+                <span>無料</span><span>登録・ログイン不要</span><span>オフラインOK</span><span>記録は端末内だけ</span>
+              </span>
+            </div>
+          </div>
+          <p class="ds-app-card__lead">
+            「支援者の気づきノート」の姉妹版です。月にいちど、9つの問いと2つの自由記述で、
+            わが子が自分で決めることを支えられたかを、親御さんご自身がふりかえります。
+            点数も合否もありません。ホーム画面に追加すれば、いつものアプリと同じように使えます。
+          </p>
+          <p class="ds-app-card__note">
+            これは、親としての出来を測るものではありません。支援者や事業所が、ご家族を評価するために使うものでもありません。
+            親御さんお一人お一人が、ご自分のかかわりを振り返る材料とするためのものです。
+          </p>
+          <div class="ds-app-card__actions">
+            <a class="btn btn--primary" href="/apps/oya-kizuki/">
+              アプリをひらく
+              <span class="btn__icon" aria-hidden="true">→</span>
+            </a>
+            <a class="ds-app-card__sub" href="/apps/oya-kizuki/about/">くわしい紹介・QRコード・使い方 →</a>
+          </div>
+        </div>
       </div>
     </div>
   </section>
@@ -551,6 +586,12 @@ const fmtDate = (d: Date) => `${d.getFullYear()}年${d.getMonth() + 1}月${d.get
   }
 
   /* セルフチェックアプリへの導線カード（ストア風） */
+  .ds-docs {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-5);
+  }
+
   .ds-app-card {
     display: flex;
     flex-direction: column;
