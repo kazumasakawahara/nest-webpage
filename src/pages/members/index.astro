@@ -76,6 +76,22 @@ const displayName = member.display_name ?? '会員';
         </article>
       )}
 
+      <article class="mcard mcard--app">
+        <h2 class="mcard__title">親の気づきノート（無料アプリ）</h2>
+        <p class="mcard__body">
+          障害のあるお子さんと暮らす親御さん向けの、月にいちどのふりかえりです。
+          お子さんが自分で選んだこと、親が先に答えてしまったこと。9つの問いに、スマホで5分ほど答えます。
+          点数も合否もなく、書いたことはお使いの端末の中にだけ残ります。nest にも届きません。
+        </p>
+        <p class="mcard__links">
+          <a href="/apps/oya-kizuki/" class="btn btn--outline">アプリをひらく</a>
+          <a href="/apps/oya-kizuki/about/" class="mcard__sub">くわしい紹介・使い方 →</a>
+        </p>
+        <p class="mcard__note">
+          支援のお仕事をされている方には、姉妹版の<a href="/apps/kizuki/about/">「支援者の気づきノート」</a>があります。
+        </p>
+      </article>
+
       {!latestAnnouncement && !latestNewsletter && !upcomingMeeting && (
         <p class="text-soft">
           現在、お知らせはありません。<br />
@@ -97,5 +113,27 @@ const displayName = member.display_name ?? '会員';
   .mcard__title {
     font-family: var(--font-heading);
     margin-top: 0;
+  }
+  .mcard__links {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: var(--space-4);
+    margin: var(--space-3) 0 0;
+  }
+  .mcard__sub {
+    font-size: 14px;
+    font-weight: 600;
+    color: var(--color-green-700);
+  }
+  .mcard__note {
+    margin: var(--space-3) 0 0;
+    font-size: 14px;
+    color: var(--color-ink-mute);
+  }
+  .mcard__note a {
+    color: var(--color-green-700);
+    text-decoration: underline;
+    text-underline-offset: 3px;
   }
 </style>
