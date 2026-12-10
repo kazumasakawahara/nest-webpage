@@ -20,7 +20,6 @@ draft: true
 ## 紙芝居　前半 ― 太閤さん、筆をとる
 
 <section class="kami" id="kami-00">
-<p class="kami__no">表紙</p>
 <div class="kami__pic"><img src="/images/post-parent/yuigon-kamishibai/00-hyoshi.webp" alt="紙芝居の表紙。題は「太閤さん、遺言書を書く」。拍子木を持った紙芝居のおじさん、赤ん坊の拾、筆を持ってあわてる秀吉、巻物を持つ三成、にこにこした家康、困り顔の秀次が並び、右上に信長の幽霊が浮かんでいる" width="1600" height="900" loading="lazy"></div>
 <div class="kami__lines">
 <p class="kami__nar">カン、カン。さあさあ、寄ってらっしゃい。お代はいりません。水あめもありません。そのかわり、今日はちょっと、ためになる話。</p>
@@ -29,7 +28,6 @@ draft: true
 </section>
 
 <section class="kami" id="kami-01">
-<p class="kami__no">1枚目</p>
 <div class="kami__pic"><img src="/images/post-parent/yuigon-kamishibai/01-koujou.webp" alt="路地で拍子木を打つ紙芝居のおじさん。自転車の荷台の舞台には秀吉と赤ん坊の絵。手前に、年配の聞き手たちの後ろ姿が並ぶ" width="1600" height="900" loading="lazy"></div>
 <div class="kami__lines">
 <p class="kami__nar">今日のお客さんは、みなさん、わたしと同じくらいの年かっこうですな。お子さんの話になると、身を乗り出す。「この子を残して、先には逝けない」。そう思いながら、ここまで来た方ばかりでしょう。</p>
@@ -38,7 +36,6 @@ draft: true
 </section>
 
 <section class="kami" id="kami-02">
-<p class="kami__no">2枚目</p>
 <div class="kami__pic"><img src="/images/post-parent/yuigon-kamishibai/02-nemurenu.webp" alt="真夜中の伏見城。ゆりかごで眠る赤ん坊の拾のそばで、秀吉が汗をかいて立っている。行灯の向こうで、三成が立ったまま居眠りをしている" width="1600" height="900" loading="lazy"></div>
 <div class="kami__lines">
 <p class="kami__nar">文禄三年、伏見城。秀吉、五十八歳。前の年に、待ちに待った男の子が生まれました。名前は拾（ひろい）。のちの秀頼です。かわいくて仕方がない。かわいいから、眠れない。</p>
@@ -57,7 +54,6 @@ draft: true
 </section>
 
 <section class="kami" id="kami-03">
-<p class="kami__no">3枚目</p>
 <div class="kami__pic"><img src="/images/post-parent/yuigon-kamishibai/03-shingen.webp" alt="昼の座敷。三成が「遺言書」と書いた紙をかかげ、秀吉が両手を広げて飛び上がっている" width="1600" height="900" loading="lazy"></div>
 <div class="kami__lines">
 <p class="kami__say kami__say--m"><b>三成</b><span>「殿下。遺言書をお書きになっては、いかがでしょう」</span></p>
@@ -74,7 +70,6 @@ draft: true
 </section>
 
 <section class="kami" id="kami-04">
-<p class="kami__no">4枚目</p>
 <div class="kami__pic"><img src="/images/post-parent/yuigon-kamishibai/04-nobunaga.webp" alt="炎を背に、信長の幽霊が現れる。額に三角の布、赤いマント。小さくなった秀吉が汗をかいて見上げている。絵の中の文字は「猿、わしの過ちを繰り返すでない。」" width="1600" height="900" loading="lazy"></div>
 <div class="kami__lines">
 <p class="kami__nar">段取り、と聞いて、秀吉は思い出しました。十二年前の、あの夜のことです。本能寺。主君の織田信長は、何も書き残さないまま、炎の中に消えました。</p>
@@ -92,7 +87,6 @@ draft: true
 </section>
 
 <section class="kami" id="kami-05">
-<p class="kami__no">5枚目</p>
 <div class="kami__pic"><img src="/images/post-parent/yuigon-kamishibai/05-makaseta.webp" alt="文机をはさんで、扇を手に上機嫌の秀吉と、目を閉じて手のひらを向ける三成。絵の中の文字は「よきに はからえ」「なりませぬ。」" width="1600" height="900" loading="lazy"></div>
 <div class="kami__lines">
 <p class="kami__say kami__say--h"><b>秀吉</b><span>「治部、書くぞ。遺言書を書く。して、何を書けばよい」</span></p>
@@ -114,7 +108,6 @@ draft: true
 </section>
 
 <section class="kami" id="kami-06">
-<p class="kami__no">6枚目</p>
 <div class="kami__pic"><img src="/images/post-parent/yuigon-kamishibai/06-subete.webp" alt="拾を頭の上に抱き上げて「すべて、拾に！」と言い張る秀吉。三成が汗をかいて何か言いかけている。右のふすまが開いて、秀次が困った顔でのぞいている" width="1600" height="900" loading="lazy"></div>
 <div class="kami__lines">
 <p class="kami__say kami__say--h"><b>秀吉</b><span>「では、こう書けばよいのじゃな。わしの財産は、すべて、拾に相続させる」</span></p>
@@ -134,7 +127,6 @@ draft: true
 </section>
 
 <section class="kami" id="kami-07">
-<p class="kami__no">7枚目</p>
 <div class="kami__pic"><img src="/images/post-parent/yuigon-kamishibai/07-dare.webp" alt="考えこむ秀吉と三成。ふたりの頭の上の雲の中に、にこにこした家康の顔と、赤い「？」が浮かんでいる" width="1600" height="900" loading="lazy"></div>
 <div class="kami__lines">
 <p class="kami__say kami__say--h"><b>秀吉</b><span>「のう治部。わしが書くのはよい。じゃが、わしが死んだあと、だれがこれを、書いたとおりにしてくれるのじゃ。拾は二つじゃぞ」</span></p>
@@ -156,7 +148,6 @@ draft: true
 </section>
 
 <section class="kami" id="kami-08">
-<p class="kami__no">8枚目</p>
 <div class="kami__pic"><img src="/images/post-parent/yuigon-kamishibai/08-omakase.webp" alt="薬をすりつぶす道具を前に、にこにこと立つ家康。秀吉は喜び、三成は横目で疑っている。絵の中に「お任せあれ。」の文字が三つ、だんだん小さく並ぶ" width="1600" height="900" loading="lazy"></div>
 <div class="kami__lines">
 <p class="kami__nar">呼ばれてやってきた、徳川家康。薬研（やげん）で薬をごりごりやりながら、にこにこしております。</p>
@@ -174,7 +165,6 @@ draft: true
 
 
 <section class="kami" id="kami-09">
-<p class="kami__no">9枚目</p>
 <div class="kami__pic"><img src="/images/post-parent/yuigon-kamishibai/09-yuigonsho.webp" alt="秀吉の遺言書。全文はこのあとに文字で載せている。左下で筆を持った秀吉が得意そうに笑い、右下で三成が目を閉じている" width="1600" height="900" loading="lazy"></div>
 <div class="kami__lines">
 <p class="kami__nar">こうして、太閤秀吉の遺言書ができあがりました。さあ、大きくお見せしましょう。</p>
@@ -248,7 +238,6 @@ draft: true
 ## 紙芝居　後半 ― 書いたあとに、起きたこと
 
 <section class="kami" id="kami-10">
-<p class="kami__no">10枚目</p>
 <div class="kami__pic"><img src="/images/post-parent/yuigon-kamishibai/10-iryubun.webp" alt="おじさんが板の前で説明している。板には「い・りゅう・ぶん（遺留分）」の円グラフ。半分は遺言で自由に決められる分。残りの半分は、ねね4分の1、秀次8分の1、秀頼8分の1" width="1600" height="900" loading="lazy"></div>
 <div class="kami__lines">
 <p class="kami__nar">お帰りなさい。さて、三成が言いかけた「い・りゅう・ぶん」。遺留分と書きます。</p>
@@ -259,7 +248,6 @@ draft: true
 </section>
 
 <section class="kami" id="kami-11">
-<p class="kami__no">11枚目</p>
 <div class="kami__pic"><img src="/images/post-parent/yuigon-kamishibai/11-seikyu.webp" alt="赤ん坊の拾の前に、秀次が申し訳なさそうに「遺留分侵害額請求書」を差し出している。拾は目を丸くして、頭の上に大きな「？」" width="1600" height="900" loading="lazy"></div>
 <div class="kami__lines">
 <p class="kami__nar">さて、請求される相手は、だれでしょう。秀吉ではありません。秀吉はもう、この世におりません。全部をもらった、拾です。</p>
@@ -272,7 +260,6 @@ draft: true
 </section>
 
 <section class="kami" id="kami-12">
-<p class="kami__no">12枚目</p>
 <div class="kami__pic"><img src="/images/post-parent/yuigon-kamishibai/12-koya.webp" alt="月夜の高野山。杉の木立の間の山道を、秀次の小さな後ろ姿が登っていく" width="1600" height="900" loading="lazy"></div>
 <div class="kami__lines">
 <p class="kami__nar">では、秀吉はどうしたか。ここからは、笑えない話です。</p>
@@ -284,7 +271,6 @@ draft: true
 </section>
 
 <section class="kami" id="kami-13">
-<p class="kami__no">13枚目</p>
 <div class="kami__pic"><img src="/images/post-parent/yuigon-kamishibai/13-byosho.webp" alt="伏見城の病の床。布団に横たわる秀吉のそばに、六つの秀頼が座っている。家康はにこにこと手を差し出し、三成は涙をこぼしている" width="1600" height="900" loading="lazy"></div>
 <div class="kami__lines">
 <p class="kami__nar">慶長三年、八月。秀吉、六十二歳。病の床で、家康の手をにぎりました。秀頼は、まだ六つです。</p>
@@ -296,7 +282,6 @@ draft: true
 </section>
 
 <section class="kami" id="kami-14">
-<p class="kami__no">14枚目</p>
 <div class="kami__pic"><img src="/images/post-parent/yuigon-kamishibai/14-osaka.webp" alt="炎の中に黒く浮かぶ大坂城。手前に、城を見つめる家康の後ろ姿。絵の中の文字は「お任せ、あれ……」" width="1600" height="900" loading="lazy"></div>
 <div class="kami__lines">
 <p class="kami__nar">それから、どうなったか。</p>
@@ -308,7 +293,6 @@ draft: true
 </section>
 
 <section class="kami" id="kami-15">
-<p class="kami__no">15枚目</p>
 <div class="kami__pic"><img src="/images/post-parent/yuigon-kamishibai/15-oshimai.webp" alt="雲の上。額に三角の布をつけた信長と秀吉が並び、右から同じく三角の布をつけた三成が巻物を手に「ご説明いたします！」と割りこんでくる。下に「おしまい」の文字" width="1600" height="900" loading="lazy"></div>
 <div class="kami__lines">
 <p class="kami__nar">さて、あの世では。</p>
