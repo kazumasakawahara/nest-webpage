@@ -93,6 +93,34 @@ const outline = '-webkit-text-stroke:14px #fffdf5;paint-order:stroke fill;';
 const plate = (x, y, text, size = 34) =>
   T(x, y, text, { size, extra: 'background:#fffdf5;border:5px solid #3b2a20;border-radius:14px;padding:6px 22px;' });
 
+// 手書きらしく見せる：一字ごとに、傾き・大きさ・位置・墨の濃さを少しずつ変える（乱数は種で固定）
+function hand(text, seed = 1) {
+  let r = seed * 7919 + 13;
+  const rnd = () => ((r = (r * 9301 + 49297) % 233280) / 233280) - 0.5;
+  // 句読点とかっこは前後の字にくっつける（行の頭に「、」が来ないように）
+  const units = [];
+  let pre = '';
+  for (const ch of [...text]) {
+    if (ch === '（') pre += ch;
+    else if ('、。）'.includes(ch) && units.length) units[units.length - 1] += ch;
+    else {
+      units.push(pre + ch);
+      pre = '';
+    }
+  }
+  return units
+    .map((u) => {
+      if (u === '　') return u;
+      const rot = (rnd() * 7).toFixed(1);
+      const sc = (1 + rnd() * 0.14).toFixed(3);
+      const dx = (rnd() * 5).toFixed(1);
+      const dy = (rnd() * 3).toFixed(1);
+      const op = (0.86 + (rnd() + 0.5) * 0.14).toFixed(2);
+      return `<span style="display:inline-block;text-indent:0;transform:translate(${dx}px,${dy}px) rotate(${rot}deg) scale(${sc});opacity:${op};">${u}</span>`;
+    })
+    .join('');
+}
+
 /* ───────── コマ ───────── */
 export const frames = [
   {
@@ -228,14 +256,14 @@ export const frames = [
       C.hideyoshi({ x: 124, y: 870, s: 0.6, e: 'happy', m: 'grin', aR: 60, hold: C.brush }) +
       C.mitsunari({ x: 1480, y: 870, s: 0.6, e: 'closed', m: 'smile', b: 'none' }),
     html:
-      `<div class="t v" style="left:300px;top:96px;width:1000px;height:708px;font-family:'Mincho',serif;font-weight:500;font-size:34px;line-height:2.1;letter-spacing:.06em;">
-        <div style="font-size:60px;font-weight:700;letter-spacing:.5em;margin-left:20px;text-align:center;">遺言書</div>
-        <div>遺言者豊臣秀吉は、次のとおり遺言する。</div>
-        <div style="padding-top:1em;text-indent:-1em;margin-right:10px;">一　遺言者は、遺言者の有する一切の財産を、遺言者の子　豊臣秀頼（文禄二年八月三日生）に相続させる。</div>
-        <div style="padding-top:1em;text-indent:-1em;margin-right:10px;">二　遺言者は、この遺言の遺言執行者として、次の者を指定する。</div>
-        <div style="padding-top:2em;">江戸　徳川家康<br>　（天文十一年十二月二十六日生）</div>
-        <div style="margin-right:24px;">　文禄三年八月三日</div>
-        <div style="padding-top:3.2em;font-size:40px;">伏見　遺言者　豊臣秀吉<span style="display:inline-block;margin-top:14px;width:76px;height:76px;border:6px solid #c1443c;border-radius:50%;color:#c1443c;font-size:28px;font-weight:700;line-height:76px;text-align:center;letter-spacing:0;">秀吉</span></div>
+      `<div class="t v" style="left:300px;top:96px;width:1000px;height:708px;font-family:'Tegaki',serif;font-weight:400;font-size:34px;line-height:2.1;letter-spacing:.04em;color:#1f1a17;">
+        <div style="font-size:64px;letter-spacing:.45em;margin-left:20px;text-align:center;">${hand('遺言書', 1)}</div>
+        <div>${hand('遺言者豊臣秀吉は、次のとおり遺言する。', 2)}</div>
+        <div style="padding-top:1em;text-indent:-1em;margin-right:10px;">${hand('一　遺言者は、遺言者の有する一切の財産を、遺言者の子　豊臣秀頼（文禄二年八月三日生）に相続させる。', 3)}</div>
+        <div style="padding-top:1em;text-indent:-1em;margin-right:10px;">${hand('二　遺言者は、この遺言の遺言執行者として、次の者を指定する。', 4)}</div>
+        <div style="padding-top:2em;">${hand('江戸　徳川家康', 5)}<br>${hand('　（天文十一年十二月二十六日生）', 6)}</div>
+        <div style="margin-right:24px;">${hand('　文禄三年八月三日', 7)}</div>
+        <div style="padding-top:2.6em;font-size:40px;">${hand('伏見　遺言者　豊臣秀吉', 8)}<span style="display:inline-block;margin-top:14px;width:76px;height:76px;border:6px solid #c1443c;border-radius:50%;color:#c1443c;font-family:'Mincho',serif;font-size:28px;font-weight:700;line-height:76px;text-align:center;letter-spacing:0;transform:rotate(-7deg);opacity:.9;">秀吉</span></div>
       </div>`,
   },
   {

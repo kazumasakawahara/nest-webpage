@@ -14,6 +14,8 @@ const css = [
   face('Maru', 'zen-maru-gothic', 500),
   face('Maru', 'zen-maru-gothic', 700),
   face('Fude', 'yuji-syuku', 400),
+  // 遺言書の手書きの字（TEGAKI で別の書体に替えられる）
+  face('Tegaki', process.env.TEGAKI ?? 'yuji-boku', 400),
   face('Mincho', 'shippori-mincho-b1', 500),
   face('Mincho', 'shippori-mincho-b1', 700),
 ].join('\n');

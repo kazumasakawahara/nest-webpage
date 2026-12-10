@@ -294,12 +294,13 @@ const fmtDate = (d: Date) =>
     background: #fffdf5;
     border: 3px solid #3b2a20;
     box-shadow: 6px 7px 0 rgba(59, 42, 32, 0.15);
-    font-family: var(--font-serif);
-    font-size: 19px;
-    font-weight: 500;
+    /* 自筆の遺言書なので、手書きの書体にする */
+    font-family: var(--font-hand);
+    font-size: 21px;
+    font-weight: 400;
     line-height: 2;
     letter-spacing: 0.04em;
-    color: #2b2118;
+    color: #1f1a17;
   }
   .ds-post__body :global(.kami-will p) { margin: 0; }
   .ds-post__body :global(.kami-will__title) {
@@ -329,6 +330,7 @@ const fmtDate = (d: Date) =>
     border: 3px solid #c1443c;
     border-radius: 50%;
     color: #c1443c;
+    font-family: var(--font-serif);
     font-size: 15px;
     font-weight: 700;
     line-height: 2.2em;
@@ -373,7 +375,7 @@ const fmtDate = (d: Date) =>
     .ds-post__body :global(.kami__pic) { padding: 6px; }
     .ds-post__body :global(.kami__say) { grid-template-columns: 1fr; gap: 0; }
     .ds-post__body :global(.kami__say b) { margin-bottom: 2px; }
-    .ds-post__body :global(.kami-will) { padding: var(--space-4); font-size: 17px; }
+    .ds-post__body :global(.kami-will) { padding: var(--space-4); font-size: 19px; }
     .ds-post__body :global(.kami-will__sign) { font-size: 19px; }
   }
 

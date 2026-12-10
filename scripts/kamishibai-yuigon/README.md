@@ -7,8 +7,8 @@
 - `render.mjs` 1600x900 の PNG に書き出す（Playwright）
 - `to-webp.mjs` WebP にして `public/images/post-parent/yuigon-kamishibai/` へ
 
-絵の中の文字は Zen Maru Gothic・Yuji Syuku・Shippori Mincho B1。リポジトリには入れていないので、
-作り直すときは別のフォルダで `npm install @fontsource/zen-maru-gothic @fontsource/yuji-syuku @fontsource/shippori-mincho-b1` してから
+絵の中の文字は Zen Maru Gothic・Yuji Syuku・Shippori Mincho B1、遺言書の手書きの字は Yuji Boku。リポジトリには入れていないので、
+作り直すときは別のフォルダで `npm install @fontsource/zen-maru-gothic @fontsource/yuji-syuku @fontsource/shippori-mincho-b1 @fontsource/yuji-boku` してから
 
 ```bash
 node render.mjs /tmp/kami-out <上のフォルダ>/node_modules/@fontsource
