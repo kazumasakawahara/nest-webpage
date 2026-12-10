@@ -46,10 +46,6 @@ const fmtDate = (d: Date) =>
             : item.data.title}
         </h1>
         {item.data.subtitle && <p class="ds-post__subtitle">― {item.data.subtitle} ―</p>}
-        <p class="ds-post__byline">
-          {item.data.authorTitle && <span class="ds-post__affil">{item.data.authorTitle}</span>}
-          <span class="ds-post__author">{item.data.author}</span>
-        </p>
         <time class="ds-post__date" datetime={item.data.date.toISOString()}>
           {fmtDate(item.data.date)}
         </time>
@@ -62,13 +58,11 @@ const fmtDate = (d: Date) =>
       <RelatedReading url={`/post-parent/column/${item.id}/`} themes={item.data.themes} />
 
       <footer class="ds-post__foot reveal">
-        <div class="ds-post__signature">
-          <span class="ds-post__signature-label">執筆</span>
-          <span class="ds-post__signature-name">
-            {item.data.authorTitle && <small>{item.data.authorTitle}</small>}
-            {item.data.author}
-          </span>
-        </div>
+        <p class="ds-post__signature">
+          <span class="ds-post__signature-label">文</span>
+          {item.data.authorTitle && <span>{item.data.authorTitle}</span>}
+          <span>{item.data.author}</span>
+        </p>
         <a href="/post-parent/#column" class="btn btn--outline">親なき後のページへ戻る</a>
       </footer>
     </div>
@@ -131,28 +125,6 @@ const fmtDate = (d: Date) =>
     letter-spacing: 0.08em;
     color: var(--color-terra-500);
     margin: 0 0 var(--space-4);
-  }
-
-  .ds-post__byline {
-    display: flex;
-    flex-wrap: wrap;
-    justify-content: center;
-    align-items: baseline;
-    gap: var(--space-2) var(--space-3);
-    margin: 0 0 var(--space-2);
-    font-family: var(--font-serif);
-    color: var(--color-green-900);
-  }
-
-  .ds-post__affil {
-    font-size: 14px;
-    color: var(--color-ink-mute);
-  }
-
-  .ds-post__author {
-    font-size: 17px;
-    font-weight: 600;
-    letter-spacing: 0.08em;
   }
 
   .ds-post__date {
@@ -440,34 +412,20 @@ const fmtDate = (d: Date) =>
     gap: var(--space-6);
   }
 
+  /* 筆者名は記事の最後に、小さく控えめに */
   .ds-post__signature {
+    align-self: flex-end;
     display: flex;
-    align-items: center;
-    gap: var(--space-4);
-    font-family: var(--font-serif);
-  }
-
-  .ds-post__signature-label {
+    flex-wrap: wrap;
+    justify-content: flex-end;
+    gap: 0 0.6em;
+    margin: 0;
     font-size: 12px;
-    letter-spacing: 0.2em;
+    letter-spacing: 0.04em;
     color: var(--color-ink-mute);
   }
 
-  .ds-post__signature-name {
-    display: flex;
-    flex-direction: column;
-    font-size: 18px;
-    font-weight: 600;
-    letter-spacing: 0.08em;
-    color: var(--color-green-900);
-  }
-
-  .ds-post__signature-name small {
-    font-size: 13px;
-    font-weight: 400;
-    letter-spacing: 0.02em;
-    color: var(--color-ink-mute);
-  }
+  .ds-post__signature-label::after { content: "："; }
 
   @media (max-width: 768px) {
     .ds-post__title { font-size: 22px; }

@@ -213,10 +213,6 @@ const fmtDate = (d: Date) => `${d.getFullYear()}年${d.getMonth() + 1}月${d.get
                   <time datetime={post.data.date.toISOString()}>{fmtDate(post.data.date)}</time>
                 </span>
                 <span class="ds-post-card__title">{post.data.title}</span>
-                <span class="ds-post-card__author">
-                  {post.data.authorTitle && <small>{post.data.authorTitle}</small>}
-                  {post.data.author}
-                </span>
                 {post.data.summary && <span class="ds-post-card__summary">{post.data.summary}</span>}
                 <span class="ds-post-card__more" aria-hidden="true">読む →</span>
               </a>
@@ -639,25 +635,6 @@ const fmtDate = (d: Date) => `${d.getFullYear()}年${d.getMonth() + 1}月${d.get
     font-weight: 700;
     line-height: 1.5;
     color: var(--color-green-900);
-  }
-
-  .ds-post-card__author {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: baseline;
-    gap: var(--space-2);
-    font-family: var(--font-serif);
-    font-size: 15px;
-    font-weight: 600;
-    letter-spacing: 0.06em;
-    color: var(--color-green-900);
-  }
-
-  .ds-post-card__author small {
-    font-size: 13px;
-    font-weight: 400;
-    letter-spacing: 0.02em;
-    color: var(--color-ink-mute);
   }
 
   .ds-post-card__summary {
