@@ -184,27 +184,47 @@ const [chBelief, chVoices, chPrepare, chConnect] = CHAPTERS;
         <h3 class="section__title" id="pp-column-title">寄稿</h3>
         <p class="pp-column__lead">親なき後にかかわる読みものを掲載しています。</p>
         {kami && (
-          <a class="pp-kami" href={`/post-parent/column/${kami.id}/`}>
-            <img
-              class="pp-kami__img"
-              src="/images/post-parent/yuigon-kamishibai/00-hyoshi.jpg"
-              alt="紙芝居の表紙。紙芝居のおじさん、秀吉、三成、家康、秀次が並んでいる"
-              width="1600"
-              height="900"
-              loading="lazy"
-            />
-            <span class="pp-kami__body">
-              <span class="badge badge--accent">紙芝居</span>
-              <span class="pp-kami__title">{kami.data.title}</span>
-              <span class="pp-kami__text">
-                遺言書の作り方を、紙芝居にしました。動画（約29分）で通して見られます。集まりで使えるように、絵と台本をPowerPointとPDFでダウンロードできます。
+          <div class="pp-kami">
+            <a class="pp-kami__pic" href={`/post-parent/column/${kami.id}/`} tabindex="-1" aria-hidden="true">
+              <img
+                class="pp-kami__img"
+                src="/images/post-parent/yuigon-kamishibai/00-hyoshi.jpg"
+                alt=""
+                width="1600"
+                height="900"
+                loading="lazy"
+              />
+            </a>
+            <div class="pp-kami__body">
+              <span class="ds-post-card__meta">
+                <span class="badge badge--accent">紙芝居</span>
+                <time datetime={kami.data.date.toISOString()}>{fmtDate(kami.data.date)}</time>
               </span>
-              <span class="pp-kami__more" aria-hidden="true">動画を見る・ダウンロードする →</span>
-            </span>
-          </a>
+              <span class="pp-kami__title">{kami.data.title}</span>
+              {kami.data.subtitle && <span class="ds-post-card__subtitle">― {kami.data.subtitle} ―</span>}
+              <span class="ds-post-card__author">
+                {kami.data.authorTitle && <small>{kami.data.authorTitle}</small>}
+                {kami.data.author}
+              </span>
+              <p class="pp-kami__text">
+                わが子の行く末が心配で眠れない太閤秀吉が、遺言書を書くことになりました。「全部この子に」と書くと何が起きるのか。四百年前の親の話を借りて、親なき後に備える遺言書づくりを紙芝居にしました。
+              </p>
+              <ul class="pp-kami__links">
+                <li>
+                  <a class="btn btn--primary" href={`/post-parent/column/${kami.id}/#douga`}>動画で見る（約29分）</a>
+                </li>
+                <li>
+                  <a class="btn btn--outline" href={`/post-parent/column/${kami.id}/`}>絵と文で読む</a>
+                </li>
+                <li>
+                  <a class="btn btn--outline" href={`/post-parent/column/${kami.id}/#download`}>集まりで使う（ダウンロード）</a>
+                </li>
+              </ul>
+            </div>
+          </div>
         )}
         <ul class="ds-posts">
-          {posts.map((post) => (
+          {posts.filter((post) => !(kami && post.id === KAMI_ID)).map((post) => (
             <li>
               <a class="ds-post-card" href={`/post-parent/column/${post.id}/`}>
                 <span class="ds-post-card__meta">
@@ -934,16 +954,19 @@ const [chBelief, chVoices, chPrepare, chConnect] = CHAPTERS;
     border: 2px solid var(--color-green-900);
     border-radius: var(--radius-lg);
     box-shadow: var(--shadow-soft);
-    color: inherit;
-    text-decoration: none;
   }
-  .pp-kami:hover .pp-kami__more { text-decoration: underline; }
+  .pp-kami__pic { display: block; }
   .pp-kami__img { width: 100%; height: auto; border-radius: var(--radius-md); border: 1px solid var(--color-line); }
   .pp-kami__body { display: flex; flex-direction: column; align-items: flex-start; gap: var(--space-2); }
-  .pp-kami__title { font-family: var(--font-heading); font-size: 22px; line-height: 1.5; color: var(--color-green-900); }
-  .pp-kami__text { font-size: 15px; line-height: 1.8; }
-  .pp-kami__more { font-weight: 700; color: var(--color-green-900); }
-  @media (max-width: 640px) { .pp-kami { grid-template-columns: 1fr; } }
+  .pp-kami__title { font-family: var(--font-heading); font-size: 24px; line-height: 1.5; color: var(--color-green-900); }
+  .pp-kami__text { font-size: 15px; line-height: 1.8; margin: 0; }
+  .pp-kami__links { list-style: none; display: flex; flex-wrap: wrap; gap: var(--space-2); margin: var(--space-2) 0 0; padding: 0; }
+  .pp-kami__links .btn { font-size: 15px; padding: 10px 18px; }
+  @media (max-width: 640px) {
+    .pp-kami { grid-template-columns: 1fr; }
+    .pp-kami__links { flex-direction: column; align-self: stretch; }
+    .pp-kami__links .btn { display: block; text-align: center; }
+  }
 
   .ds-posts {
     list-style: none;
