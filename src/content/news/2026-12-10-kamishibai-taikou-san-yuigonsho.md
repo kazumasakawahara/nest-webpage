@@ -6,7 +6,7 @@ summary: 親なき後のページに、遺言書づくりの紙芝居「太閤�
 image: /images/post-parent/yuigon-kamishibai/00-hyoshi.jpg
 ---
 
-親なき後のページの寄稿欄に、<strong>紙芝居「太閤さん、遺言書を書く」</strong>を掲載しました。法律事務所nestの弁護士が、障害のあるお子さんと長く暮らしてきた親御さんに向けて作ったものです。
+親なき後のページの寄稿欄に、<strong>紙芝居「太閤さん、遺言書を書く」</strong>を掲載しました。障害のあるお子さんと長く暮らしてきた親御さんに向けて作ったものです。
 
 ![紙芝居の表紙。紙芝居のおじさん、赤ん坊の拾、秀吉、三成、家康、秀次が並び、右上に信長の幽霊がいる](/images/post-parent/yuigon-kamishibai/00-hyoshi.jpg)
 

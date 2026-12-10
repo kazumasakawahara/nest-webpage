@@ -202,10 +202,6 @@ const [chBelief, chVoices, chPrepare, chConnect] = CHAPTERS;
               </span>
               <span class="pp-kami__title">{kami.data.title}</span>
               {kami.data.subtitle && <span class="ds-post-card__subtitle">― {kami.data.subtitle} ―</span>}
-              <span class="ds-post-card__author">
-                {kami.data.authorTitle && <small>{kami.data.authorTitle}</small>}
-                {kami.data.author}
-              </span>
               <p class="pp-kami__text">
                 わが子の行く末が心配で眠れない太閤秀吉が、遺言書を書くことになりました。「全部この子に」と書くと何が起きるのか。四百年前の親の話を借りて、親なき後に備える遺言書づくりを紙芝居にしました。
               </p>
@@ -241,10 +237,6 @@ const [chBelief, chVoices, chPrepare, chConnect] = CHAPTERS;
                     : post.data.title}
                 </span>
                 {post.data.subtitle && <span class="ds-post-card__subtitle">― {post.data.subtitle} ―</span>}
-                <span class="ds-post-card__author">
-                  {post.data.authorTitle && <small>{post.data.authorTitle}</small>}
-                  {post.data.author}
-                </span>
                 {post.data.summary && <span class="ds-post-card__summary">{post.data.summary}</span>}
                 <span class="ds-post-card__more" aria-hidden="true">読む →</span>
               </a>
@@ -1021,25 +1013,6 @@ const [chBelief, chVoices, chPrepare, chConnect] = CHAPTERS;
     font-weight: 600;
     letter-spacing: 0.06em;
     color: var(--color-terra-500);
-  }
-
-  .ds-post-card__author {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: baseline;
-    gap: var(--space-2);
-    font-family: var(--font-serif);
-    font-size: 15px;
-    font-weight: 600;
-    letter-spacing: 0.06em;
-    color: var(--color-green-900);
-  }
-
-  .ds-post-card__author small {
-    font-size: 13px;
-    font-weight: 400;
-    letter-spacing: 0.02em;
-    color: var(--color-ink-mute);
   }
 
   .ds-post-card__summary {
