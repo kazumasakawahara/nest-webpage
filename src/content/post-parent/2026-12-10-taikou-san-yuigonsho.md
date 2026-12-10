@@ -200,10 +200,15 @@ draft: true
 
 ## ここで一服 ― いまの遺言書の作り方
 
-<div class="kami-video-wait">
-<p class="kami-video-wait__title">解説の動画（準備中）</p>
-<p>ここに、遺言書の作り方を説明する動画が入ります。自分で書く遺言、公証役場で作る遺言、法務局に預ける制度の順に、10分ほどでお話しします。</p>
-</div>
+<figure class="ds-video">
+<video controls preload="metadata" playsinline poster="/images/post-parent/yuigon-kamishibai/kaisetsu-poster.jpg" width="1280" height="720">
+<source src="/videos/post-parent/yuigon-kaisetsu.mp4" type="video/mp4">
+<span data-pagefind-ignore>お使いのブラウザは動画の再生に対応していません。</span>
+</video>
+<figcaption>動画：遺言書の作り方（約9分）</figcaption>
+</figure>
+
+自分で書く遺言、法務局に預ける制度、公証役場で作る遺言の順に説明して、最後に、これから始まる新しい制度にふれます。語りと絵は、GoogleのGemini Notebookで作りました。
 
 動画を見る時間のない方のために、要点を文字でも書いておきます。
 
