@@ -215,6 +215,168 @@ const fmtDate = (d: Date) =>
     .ds-post__body :global(td) { padding: var(--space-1) var(--space-2); }
   }
 
+  /* 紙芝居（絵と、その下の語り・せりふ。2026-12「太閤さん、遺言書を書く」） */
+  .ds-post__body :global(.kami) {
+    margin: var(--space-7) 0;
+    scroll-margin-top: 80px;
+  }
+  .ds-post__body :global(.kami__no) {
+    display: inline-block;
+    margin: 0 0 var(--space-2);
+    padding: 2px 14px;
+    background: var(--color-green-900);
+    color: #fff;
+    border-radius: 999px;
+    font-family: var(--font-serif);
+    font-size: 14px;
+    letter-spacing: 0.12em;
+    line-height: 1.8;
+  }
+  /* 木の枠に絵をはめる */
+  .ds-post__body :global(.kami__pic) {
+    padding: 10px;
+    background: #9c6644;
+    border: 3px solid #3b2a20;
+    border-radius: 10px;
+    box-shadow: var(--shadow-soft);
+  }
+  .ds-post__body :global(.kami__pic img) {
+    display: block;
+    width: 100%;
+    height: auto;
+    border: 2px solid #3b2a20;
+    border-radius: 3px;
+    background: #fbf3df;
+  }
+  .ds-post__body :global(.kami__lines) {
+    margin-top: var(--space-4);
+    font-size: 17px;
+    line-height: 1.95;
+  }
+  .ds-post__body :global(.kami__lines p) { margin: 0 0 var(--space-3); }
+  .ds-post__body :global(.kami__lines--after) { margin-bottom: var(--space-7); }
+  /* おじさんの語り */
+  .ds-post__body :global(.kami__nar) {
+    padding-left: var(--space-4);
+    border-left: 4px solid #d4a373;
+  }
+  /* せりふ：名前の札と、ことば */
+  .ds-post__body :global(.kami__say) {
+    display: grid;
+    grid-template-columns: 4.6em 1fr;
+    gap: var(--space-2);
+    align-items: baseline;
+  }
+  .ds-post__body :global(.kami__say b) {
+    justify-self: start;
+    padding: 0 10px;
+    border-radius: 6px;
+    font-size: 14px;
+    font-weight: 700;
+    line-height: 1.9;
+    white-space: nowrap;
+    color: #3b2a20;
+    background: #eee;
+  }
+  .ds-post__body :global(.kami__say span) { font-weight: 500; }
+  .ds-post__body :global(.kami__say--h b) { background: #f6d77a; }
+  .ds-post__body :global(.kami__say--m b) { background: #c9d6ea; }
+  .ds-post__body :global(.kami__say--n b) { background: #f0c4c4; }
+  .ds-post__body :global(.kami__say--i b) { background: #cfd8c0; }
+  .ds-post__body :global(.kami__say--t b) { background: #ddd0ee; }
+  .ds-post__body :global(.kami__say--b b) { background: #fff3b0; }
+
+  /* 秀吉の遺言書（文字で読める版。絵の中の字が小さい画面のために） */
+  .ds-post__body :global(.kami-will) {
+    max-width: 30em;
+    margin: var(--space-5) auto;
+    padding: var(--space-5) var(--space-6);
+    background: #fffdf5;
+    border: 3px solid #3b2a20;
+    box-shadow: 6px 7px 0 rgba(59, 42, 32, 0.15);
+    font-family: var(--font-serif);
+    font-size: 19px;
+    font-weight: 500;
+    line-height: 2;
+    letter-spacing: 0.04em;
+    color: #2b2118;
+  }
+  .ds-post__body :global(.kami-will p) { margin: 0; }
+  .ds-post__body :global(.kami-will__title) {
+    font-size: 30px;
+    font-weight: 700;
+    letter-spacing: 0.5em;
+    text-indent: 0.5em;
+    text-align: center;
+    margin-bottom: var(--space-3) !important;
+  }
+  .ds-post__body :global(.kami-will__art) {
+    margin-top: 1em !important;
+    padding-left: 2em;
+    text-indent: -2em;
+  }
+  .ds-post__body :global(.kami-will__in) { padding-left: 3em; }
+  .ds-post__body :global(.kami-will__date) { margin-top: 1.2em !important; }
+  .ds-post__body :global(.kami-will__sign) {
+    text-align: right;
+    font-size: 21px;
+  }
+  .ds-post__body :global(.kami-will__seal) {
+    display: inline-block;
+    width: 2.4em;
+    height: 2.4em;
+    margin-left: 0.3em;
+    border: 3px solid #c1443c;
+    border-radius: 50%;
+    color: #c1443c;
+    font-size: 15px;
+    font-weight: 700;
+    line-height: 2.2em;
+    letter-spacing: 0;
+    text-align: center;
+    vertical-align: middle;
+  }
+
+  /* 動画の置き場所（動画ができるまでの仮の枠） */
+  .ds-post__body :global(.kami-video-wait) {
+    margin: var(--space-5) 0 var(--space-6);
+    padding: var(--space-6) var(--space-5);
+    aspect-ratio: 16 / 9;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    text-align: center;
+    background: var(--color-green-100);
+    border: 2px dashed var(--color-green-700);
+    border-radius: var(--radius-md);
+  }
+  .ds-post__body :global(.kami-video-wait p) { margin: 0; font-size: 15px; line-height: 1.9; }
+  .ds-post__body :global(.kami-video-wait__title) {
+    font-family: var(--font-heading);
+    font-size: 20px !important;
+    font-weight: 700;
+    color: var(--color-green-900);
+    margin-bottom: var(--space-2) !important;
+  }
+  /* 本文中の動画（解説の動画を置いたとき） */
+  .ds-post__body :global(.ds-video video) {
+    display: block;
+    width: 100%;
+    height: auto;
+    border-radius: var(--radius-md);
+    border: 1px solid var(--color-line);
+    box-shadow: var(--shadow-soft);
+    background: #000;
+  }
+
+  @media (max-width: 640px) {
+    .ds-post__body :global(.kami__pic) { padding: 6px; }
+    .ds-post__body :global(.kami__say) { grid-template-columns: 1fr; gap: 0; }
+    .ds-post__body :global(.kami__say b) { margin-bottom: 2px; }
+    .ds-post__body :global(.kami-will) { padding: var(--space-4); font-size: 17px; }
+    .ds-post__body :global(.kami-will__sign) { font-size: 19px; }
+  }
+
   /* 余談（本筋から外れる囲み） */
   .ds-post__body :global(.ds-aside) {
     margin: var(--space-5) 0 var(--space-6);
