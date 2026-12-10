@@ -14,6 +14,12 @@ const NEWSLETTER_FORM_URL = '';
 const posts = (await getCollection('postParentColumn', ({ data }) => !data.draft)).sort(
   (a, b) => b.data.date.getTime() - a.data.date.getTime(),
 );
+// 紙芝居「太閤さん、遺言書を書く」は、寄稿の欄の先頭で大きく案内する（下書きのあいだは確認用ページでだけ出す）
+declare const __SHOW_DRAFTS__: boolean;
+const KAMI_ID = '2026-12-10-taikou-san-yuigonsho';
+const kami = (
+  await getCollection('postParentColumn', ({ id, data }) => id === KAMI_ID && (!data.draft || __SHOW_DRAFTS__))
+)[0];
 const fmtDate = (d: Date) => `${d.getFullYear()}年${d.getMonth() + 1}月${d.getDate()}日`;
 
 // 「私の想い」の最新3件（抜粋）
@@ -177,6 +183,26 @@ const [chBelief, chVoices, chPrepare, chConnect] = CHAPTERS;
         <span class="eyebrow">Column</span>
         <h3 class="section__title" id="pp-column-title">寄稿</h3>
         <p class="pp-column__lead">親なき後にかかわる読みものを掲載しています。</p>
+        {kami && (
+          <a class="pp-kami" href={`/post-parent/column/${kami.id}/`}>
+            <img
+              class="pp-kami__img"
+              src="/images/post-parent/yuigon-kamishibai/00-hyoshi.jpg"
+              alt="紙芝居の表紙。紙芝居のおじさん、秀吉、三成、家康、秀次が並んでいる"
+              width="1600"
+              height="900"
+              loading="lazy"
+            />
+            <span class="pp-kami__body">
+              <span class="badge badge--accent">紙芝居</span>
+              <span class="pp-kami__title">{kami.data.title}</span>
+              <span class="pp-kami__text">
+                遺言書の作り方を、紙芝居にしました。動画（約27分）で通して見られます。集まりで使えるように、絵と台本をPowerPointとPDFでダウンロードできます。
+              </span>
+              <span class="pp-kami__more" aria-hidden="true">動画を見る・ダウンロードする →</span>
+            </span>
+          </a>
+        )}
         <ul class="ds-posts">
           {posts.map((post) => (
             <li>
@@ -895,6 +921,29 @@ const [chBelief, chVoices, chPrepare, chConnect] = CHAPTERS;
     color: var(--color-ink-mute);
     margin: 0 0 var(--space-5);
   }
+
+  /* 紙芝居の案内（寄稿の欄の先頭） */
+  .pp-kami {
+    display: grid;
+    grid-template-columns: minmax(0, 5fr) minmax(0, 6fr);
+    gap: var(--space-5);
+    align-items: center;
+    margin: var(--space-5) 0;
+    padding: var(--space-4);
+    background: #fff;
+    border: 2px solid var(--color-green-900);
+    border-radius: var(--radius-lg);
+    box-shadow: var(--shadow-soft);
+    color: inherit;
+    text-decoration: none;
+  }
+  .pp-kami:hover .pp-kami__more { text-decoration: underline; }
+  .pp-kami__img { width: 100%; height: auto; border-radius: var(--radius-md); border: 1px solid var(--color-line); }
+  .pp-kami__body { display: flex; flex-direction: column; align-items: flex-start; gap: var(--space-2); }
+  .pp-kami__title { font-family: var(--font-heading); font-size: 22px; line-height: 1.5; color: var(--color-green-900); }
+  .pp-kami__text { font-size: 15px; line-height: 1.8; }
+  .pp-kami__more { font-weight: 700; color: var(--color-green-900); }
+  @media (max-width: 640px) { .pp-kami { grid-template-columns: 1fr; } }
 
   .ds-posts {
     list-style: none;

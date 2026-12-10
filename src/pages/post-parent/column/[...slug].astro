@@ -370,6 +370,29 @@ const fmtDate = (d: Date) =>
     margin-bottom: var(--space-2) !important;
   }
   /* 本文中の動画（解説の動画を置いたとき） */
+  /* 配布物のダウンロード */
+  .ds-post__body :global(.ds-download) {
+    margin: var(--space-6) 0;
+    padding: var(--space-5) var(--space-6);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: var(--space-3);
+    background: var(--color-paper);
+    border: 1px solid var(--color-line);
+    border-radius: var(--radius-lg);
+    text-align: center;
+  }
+  .ds-post__body :global(.ds-download p) {
+    margin: var(--space-2) 0 0;
+    font-size: 14px;
+    line-height: 1.8;
+    color: var(--color-ink-mute);
+  }
+  .ds-post__body :global(#download) { scroll-margin-top: 80px; }
+  .ds-post__body :global(.ds-download .btn) { text-decoration: none; }
+  .ds-post__body :global(.ds-download .btn--accent) { color: #fff; }
+
   .ds-post__body :global(.ds-video video) {
     display: block;
     width: 100%;

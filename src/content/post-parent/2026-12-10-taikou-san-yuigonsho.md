@@ -17,6 +17,26 @@ draft: true
 
 前半が9枚、後半が6枚あります。あいだに、いまの制度で遺言書を作る方法の解説をはさみました。声に出して読むと、全部で30分ほどです。集まりで読んでいただくときは、おじさんの役と、秀吉の役と、三成の役を分けると、にぎやかになります。
 
+動画で通して見ることも、絵と台本をダウンロードして集まりで使うこともできます。<a href="#download">ダウンロードはこのページの終わり</a>にまとめました。
+
+## 動画で通して見る
+
+紙芝居の前半、解説、後半を、一本の動画にしました。27分ほどです。絵の下に、語りとせりふを文字でも出しています。
+
+<figure class="ds-video">
+<video controls preload="metadata" playsinline poster="/images/post-parent/yuigon-kamishibai/00-hyoshi.jpg" width="1280" height="720">
+<source src="/videos/post-parent/taikou-san-yuigonsho.mp4" type="video/mp4">
+<span data-pagefind-ignore>お使いのブラウザは動画の再生に対応していません。</span>
+</video>
+<figcaption>動画：太閤さん、遺言書を書く（約27分）</figcaption>
+</figure>
+
+動画の声と、途中の解説の語りと絵は、AIで作りました。
+
+この動画は、ダウンロードして手元に置くこともできます。再生画面の右下にある、点が縦に3つ並んだ印を押して、「ダウンロード」を選んでください。会場のネットがつながりにくいときの備えになります。この印が見当たらないブラウザをお使いのときは、<a href="/videos/post-parent/taikou-san-yuigonsho.mp4" download>こちらから動画を保存</a>できます（MP4・約21MB）。
+
+動画ではなく、ご自分のペースで読みたい方は、このまま下へお進みください。
+
 ## 紙芝居　前半 ― 太閤さん、筆をとる
 
 <section class="kami" id="kami-00">
@@ -331,3 +351,18 @@ draft: true
 作り話。秀吉が紙芝居のような遺言書を書いた事実はありません。三成が遺言書をすすめたことも、信長の幽霊が出たことも、家康が「お任せあれ」と三度言ったことも、わたしの創作です。秀吉がじっさいに秀頼を託した相手は家康ひとりではなく、五人の大老と五人の奉行でした。遺留分も遺言執行者も、いまの日本の法律にある仕組みで、秀吉の時代にはありません。
 
 それから、話を分かりやすくするために、秀吉の相続人を、妻のねね、秀頼、秀次の三人だけにしました。じっさいの秀吉には、ほかにも養子がいました。秀次がなぜ切腹することになったのかも、秀頼が生まれたことだけが理由だったのかどうか、研究者のあいだで意見が分かれています。紙芝居は、ひとつの見方で描いたものです。
+
+<h2 id="download">ダウンロード</h2>
+
+集まりや勉強会で使っていただけるように、紙芝居の絵と台本を用意しました。
+
+PowerPointは、紙芝居の絵16枚（表紙と15枚）をそのままスライドにしたものです。会場で映しながら、声に出して読むときにお使いください。台本は、それぞれのスライドのノートに入れてあります。PowerPointをお持ちでなくても、MacのKeynoteやGoogleスライドで開けます。
+
+PDFは、絵と台本を1枚ずつ交互に並べたものです。印刷して、絵を聞き手に向け、台本を手元に置いて読むことができます。
+
+<div class="ds-download">
+<a class="btn btn--accent" href="/downloads/post-parent/taikou-san-yuigonsho.pptx" download>PowerPointをダウンロード（16枚・約1.7MB）</a>
+<a class="btn btn--outline" href="/pdfs/post-parent/taikou-san-yuigonsho.pdf" download>PDFをダウンロード（33ページ・約2.2MB）</a>
+<a class="btn btn--outline" href="/videos/post-parent/taikou-san-yuigonsho.mp4" download>動画をダウンロード（MP4・約21MB）</a>
+<p>家族会や事業所の勉強会で、ご自由にお使いください。お断りは要りません。映す前か後に、「NPO法人nestのホームページ（nponest.com）にあったものです」と一言そえていただければ十分です。</p>
+</div>
