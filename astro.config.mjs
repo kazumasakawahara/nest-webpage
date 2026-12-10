@@ -43,6 +43,15 @@ export default defineConfig({
   build: {
     inlineStylesheets: 'auto',
   },
+  vite: {
+    define: {
+      // 下書き（draft: true）の寄稿を、PR の確認用ページでだけ読めるようにする。
+      // Cloudflare のビルドが渡すブランチ名を見て、main 以外のときだけ true。本番（main）と手元のビルドでは false
+      __SHOW_DRAFTS__: JSON.stringify(
+        Boolean(process.env.WORKERS_CI_BRANCH) && process.env.WORKERS_CI_BRANCH !== 'main',
+      ),
+    },
+  },
   prefetch: {
     prefetchAll: true,
     defaultStrategy: 'viewport',
