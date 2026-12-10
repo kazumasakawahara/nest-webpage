@@ -14,3 +14,16 @@
 node render.mjs /tmp/kami-out <上のフォルダ>/node_modules/@fontsource
 node to-webp.mjs /tmp/kami-out ../../public/images/post-parent/yuigon-kamishibai
 ```
+
+## 通しの動画（douga/）
+
+語りの区切り（chunks.json。tts＝読ませる文、text＝字幕）ごとに声と字幕つきのコマを作り、前半→解説の動画→後半の順につなぐ。
+
+- `prep.py` 台本を区切り、読み間違えやすい語をカタカナやひらがなに直す
+- `synth-gemini.py` Google の音声合成（gemini-3.8-flash-tts、声 Orus）で 1区切り1ファイルの声を作る。鍵は環境変数 `GEMINI_API_KEY`。1日に作れる数に上限（2026-12 時点で100回）があり、足りない分はまとめて頼む方式（batchGenerateContent）で作った
+- `koma.mjs` 字幕つきのコマ（1280x720）
+- `kumitate.py` 声の大きさをそろえて一本の動画にする
+- `synth.py` 鍵がないときの試作用（Kokoro）
+- `haifu.py` 配布用の PowerPoint と PDF
+
+声は作るたびに少しずつ変わる。作り直したら、文字に起こして台本と見比べる。「拾（ヒロイ）」は聞き取りにくく出ることがあるので、耳でも確かめる。

@@ -21,19 +21,19 @@ draft: true
 
 ## 動画で通して見る
 
-紙芝居の前半、解説、後半を、一本の動画にしました。27分ほどです。絵の下に、語りとせりふを文字でも出しています。
+紙芝居の前半、解説、後半を、一本の動画にしました。29分ほどです。絵の下に、語りとせりふを文字でも出しています。
 
 <figure class="ds-video">
 <video controls preload="metadata" playsinline poster="/images/post-parent/yuigon-kamishibai/00-hyoshi.jpg" width="1280" height="720">
 <source src="/videos/post-parent/taikou-san-yuigonsho.mp4" type="video/mp4">
 <span data-pagefind-ignore>お使いのブラウザは動画の再生に対応していません。</span>
 </video>
-<figcaption>動画：太閤さん、遺言書を書く（約27分）</figcaption>
+<figcaption>動画：太閤さん、遺言書を書く（約29分）</figcaption>
 </figure>
 
-動画の声と、途中の解説の語りと絵は、AIで作りました。
+紙芝居の声は、Googleの音声合成で作ったAIの声です。ひとつの声が、おじさんも秀吉も三成も演じ分けています。途中の解説の語りと絵も、AIで作りました。
 
-この動画は、ダウンロードして手元に置くこともできます。再生画面の右下にある、点が縦に3つ並んだ印を押して、「ダウンロード」を選んでください。会場のネットがつながりにくいときの備えになります。この印が見当たらないブラウザをお使いのときは、<a href="/videos/post-parent/taikou-san-yuigonsho.mp4" download>こちらから動画を保存</a>できます（MP4・約21MB）。
+この動画は、ダウンロードして手元に置くこともできます。再生画面の右下にある、点が縦に3つ並んだ印を押して、「ダウンロード」を選んでください。会場のネットがつながりにくいときの備えになります。この印が見当たらないブラウザをお使いのときは、<a href="/videos/post-parent/taikou-san-yuigonsho.mp4" download>こちらから動画を保存</a>できます（MP4・約23MB）。
 
 動画ではなく、ご自分のペースで読みたい方は、このまま下へお進みください。
 
@@ -363,6 +363,6 @@ PDFは、絵と台本を1枚ずつ交互に並べたものです。印刷して�
 <div class="ds-download">
 <a class="btn btn--accent" href="/downloads/post-parent/taikou-san-yuigonsho.pptx" download>PowerPointをダウンロード（16枚・約1.7MB）</a>
 <a class="btn btn--outline" href="/pdfs/post-parent/taikou-san-yuigonsho.pdf" download>PDFをダウンロード（33ページ・約2.2MB）</a>
-<a class="btn btn--outline" href="/videos/post-parent/taikou-san-yuigonsho.mp4" download>動画をダウンロード（MP4・約21MB）</a>
+<a class="btn btn--outline" href="/videos/post-parent/taikou-san-yuigonsho.mp4" download>動画をダウンロード（MP4・約23MB）</a>
 <p>家族会や事業所の勉強会で、ご自由にお使いください。お断りは要りません。映す前か後に、「NPO法人nestのホームページ（nponest.com）にあったものです」と一言そえていただければ十分です。</p>
 </div>
