@@ -1,6 +1,13 @@
 ---
 import BaseLayout from '../layouts/BaseLayout.astro';
 import Hero from '../components/Hero.astro';
+import { getCollection } from 'astro:content';
+
+// 事業紹介の囲みの直後に置く読みもの（意思決定支援の寄稿欄の記事）。下書き（draft: true）のあいだは出ない
+const [udeIppon] = await getCollection(
+  'decisionSupport',
+  ({ id, data }) => id === '2026-12-11-ude-ippon-rule' && !data.draft,
+);
 ---
 
 <BaseLayout
@@ -53,6 +60,19 @@ import Hero from '../components/Hero.astro';
           どうして、そのような行動をとるのかを考え、からだの仕組みや体を大切にすることの意味を
           教えることから始めなければならないことを痛感しています。
         </p>
+
+        {udeIppon && (
+          <p class="project__read">
+            <span class="project__read-label">読みもの</span>
+            <a class="project__read-link" href={`/sudachi/decision-support/${udeIppon.id}/`}>
+              {udeIppon.data.title}
+              <span aria-hidden="true">→</span>
+            </a>
+            <span class="project__read-desc">
+              「人とは腕一本あけようね」という声かけについて、支援に当たる方に向けて書きました。
+            </span>
+          </p>
+        )}
 
         <div class="dl-row">
           <div class="dl-block">
@@ -494,6 +514,40 @@ import Hero from '../components/Hero.astro';
     background: var(--color-cream);
     border-left: 3px solid var(--color-terra-500);
     border-radius: var(--radius-md);
+  }
+
+  /* 事業紹介の囲みの直後に置く読みものへの入口（題と一行の説明だけ） */
+  .project__read {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: var(--space-2);
+    margin: calc(var(--space-3) * -1) 0 var(--space-6);
+    padding-left: var(--space-6);
+  }
+
+  .project__read-label {
+    font-family: var(--font-mono);
+    font-size: 12px;
+    letter-spacing: 0.15em;
+    color: var(--color-ink-mute);
+  }
+
+  .project__read-link {
+    font-family: var(--font-serif);
+    font-size: 17px;
+    font-weight: 600;
+    line-height: 1.7;
+    color: var(--color-green-700);
+    border-bottom: 1px solid currentColor;
+  }
+
+  .project__read-link:hover { color: var(--color-terra-500); }
+
+  .project__read-desc {
+    font-size: 14px;
+    line-height: 1.8;
+    color: var(--color-ink-mute);
   }
 
   .ordered {
