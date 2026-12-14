@@ -68,4 +68,10 @@ import { site } from '../lib/site';
     /* Add bottom padding to body when CTA visible */
     :global(body) { padding-bottom: 80px; }
   }
+
+  /* 印刷・PDF では出さない（幅の狭い用紙だと上の指定が勝って、全ページに帯が出ていた） */
+  @media print {
+    .sticky-cta { display: none !important; }
+    :global(body) { padding-bottom: 0; }
+  }
 </style>
