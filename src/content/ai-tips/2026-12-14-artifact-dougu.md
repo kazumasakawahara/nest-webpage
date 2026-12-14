@@ -2,7 +2,7 @@
 title: Claude に作ってもらった画面が、毎週使うアプリになる ― チェックが残る、Claude に聞ける、カレンダーを読める、Mac に入れられる
 date: 2026-12-14
 summary: プログラムを書けない私が、日本語で頼むだけで、自分の仕事に合わせたアプリを、その日のうちに作れました。Claude に作ってもらったチェック表（アーティファクト）は、閉じると白紙に戻るものだと思っていました。いまは、付けたチェックが残り、画面の中から Claude に質問でき、Google カレンダーの予定を読み、Mac のアプリとして入れておけます。「今週の準備メモ」という小さなアプリを実際に作ってもらい、4つを順に試しました。許可を求める画面と、Claude から返ってきた答えを、そのまま載せています。Claude をふだん使っている方に向けた回です。
-draft: true
+draft: false
 kind: practice
 titleLines: ["Claudeに|作ってもらった画面が、", "毎週使うアプリになる", "チェックが残る、|Claudeに聞ける、|カレンダーを読める、|Macに入れられる"]
 ---
@@ -121,10 +121,10 @@ Claude に送られるのは、予定の題や場所くらいです。私の事�
 2. 題名の横のメニューを開くか、右クリックして「Install as app」を選ぶ
 3. 確認の画面で「Install」を押す
 
-2026年12月14日の午後、私の Mac に入れてみました。準備メモが、Claude とは別のウィンドウで開きます。
+2026年12月14日の午後、私の Mac に入れてみました。準備メモが、Claude とは別のウィンドウで開きます。なお、この章の Mac の写真3枚は、アプリの名前を「今週の支度メモ」から「今週の準備メモ」に変える前に撮ったものです。写真の中では、前の名前のままになっています。
 
 <figure class="mockup mockup--full mockup--shot">
-  <img src="/images/ai-tips/art-dougu-mac.webp" alt="Mac のアプリとして開いた「今週の準備メモ」のウィンドウ。Chrome で見たときと同じ画面で、「職員の運営会議」の欄には3つのチェックが付き、右上は「あと3つ 3/6」。切り替えの右に「メニューバーに次の予定を出す」というボタンが増えている" width="1000" height="688" loading="lazy" decoding="async" />
+  <img src="/images/ai-tips/art-dougu-mac.webp" alt="Mac のアプリとして開いた「今週の支度メモ」のウィンドウ。Chrome で見たときと同じ画面で、「職員の運営会議」の欄には3つのチェックが付き、右上は「あと3つ 3/6」。切り替えの右に「メニューバーに次の予定を出す」というボタンが増えている" width="1000" height="688" loading="lazy" decoding="async" />
   <figcaption>▲ Mac のアプリとして開いた準備メモ。Chrome で付けたチェックが、こちらにも出ている</figcaption>
 </figure>
 
@@ -133,15 +133,15 @@ Claude に送られるのは、予定の題や場所くらいです。私の事�
 アプリは、Mac の「アプリケーション」の中の「Claude Apps」フォルダや、Spotlight から開けます（公式ヘルプ）。私の Mac のアプリの一覧では、Claude や Chrome と同じ列に並びました。
 
 <figure class="mockup mockup--wide mockup--shot">
-  <img src="/images/ai-tips/art-dougu-ichiran.webp" alt="Mac のアプリの一覧。左端に、チェックリストの絵のアイコンと「今週の準備メモ」の名前があり、その右に Claude、Dia、Warp、Rex、Google Chrome のアイコンが同じ大きさで並んでいる" width="1385" height="220" loading="lazy" decoding="async" />
-  <figcaption>▲ アプリの一覧に並んだ「今週の準備メモ」（左端。2026年12月14日）</figcaption>
+  <img src="/images/ai-tips/art-dougu-ichiran.webp" alt="Mac のアプリの一覧。左端に、チェックリストの絵のアイコンと「今週の支度メモ」の名前があり、その右に Claude、Dia、Warp、Rex、Google Chrome のアイコンが同じ大きさで並んでいる" width="1385" height="220" loading="lazy" decoding="async" />
+  <figcaption>▲ アプリの一覧に並んだところ（左端。名前は変える前の「今週の支度メモ」。2026年12月14日）</figcaption>
 </figure>
 
 開いているあいだは、ほかのアプリと同じように、画面の下の Dock にも並びます。
 
 <figure class="mockup mockup--shot">
-  <img src="/images/ai-tips/art-dougu-dock.webp" alt="Mac の画面の下の Dock。チェックリストの絵のアイコンがあり、その上に「今週の準備メモ」という名前が出ている。アイコンの下には、開いていることを示す小さな点がある" width="280" height="186" loading="lazy" decoding="async" />
-  <figcaption>▲ Dock に並んだ「今週の準備メモ」（2026年12月14日）</figcaption>
+  <img src="/images/ai-tips/art-dougu-dock.webp" alt="Mac の画面の下の Dock。チェックリストの絵のアイコンがあり、その上に「今週の支度メモ」という名前が出ている。アイコンの下には、開いていることを示す小さな点がある" width="280" height="186" loading="lazy" decoding="async" />
+  <figcaption>▲ Dock に並んだところ（名前は変える前の「今週の支度メモ」。2026年12月14日）</figcaption>
 </figure>
 
 準備メモには、Mac の画面のいちばん上のメニューバーに「次の予定」を出す機能も付けてもらいました。アプリのウィンドウの写真で、切り替えの右にあるボタンがそれです。メニューバーへの表示や通知のような Mac 側の機能は、アプリがはじめて使おうとしたときに、一つずつ許可を求められる、とヘルプにあります。
