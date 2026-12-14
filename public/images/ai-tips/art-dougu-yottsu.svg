@@ -1,0 +1,115 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 400" width="640" height="400" role="img" aria-label="まん中に「今週の支度メモ」という道具の画面があり、四方に四つの札が付いている図。左上は「覚える」で引き出しの絵、右上は「考える」でAIさん人形の絵、左下は「つなぐ」でカレンダーの絵、右下は「住みつく」でパソコンの絵">
+  <defs>
+    <style>
+      .t{font-family:system-ui,-apple-system,"Hiragino Sans","Yu Gothic",sans-serif;}
+    </style>
+  </defs>
+  <rect width="640" height="400" rx="18" fill="#faf6ef"/>
+
+  <!-- つなぐ線 -->
+  <g stroke="#b9ad96" stroke-width="3" stroke-dasharray="2 9" stroke-linecap="round" fill="none">
+    <path d="M176 104 L250 150"/>
+    <path d="M464 104 L390 150"/>
+    <path d="M176 300 L250 256"/>
+    <path d="M464 300 L390 256"/>
+  </g>
+
+  <!-- まん中：道具 -->
+  <g>
+    <rect x="232" y="96" width="176" height="212" rx="14" fill="#ffffff" stroke="#27508c" stroke-width="4"/>
+    <rect x="232" y="96" width="176" height="40" rx="14" fill="#27508c"/>
+    <rect x="232" y="120" width="176" height="16" fill="#27508c"/>
+    <text x="320" y="123" text-anchor="middle" class="t" font-size="16" font-weight="700" fill="#ffffff">今週の支度メモ</text>
+    <!-- 予定の札 -->
+    <g>
+      <rect x="248" y="150" width="144" height="42" rx="7" fill="#f4f6f9" stroke="#d5dbe4" stroke-width="1.5"/>
+      <rect x="248" y="150" width="6" height="42" rx="3" fill="#2f7d5b"/>
+      <path d="M263 170 l5 6 9 -11" fill="none" stroke="#2f7d5b" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/>
+      <rect x="286" y="162" width="76" height="6" rx="3" fill="#1c2738"/>
+      <rect x="286" y="175" width="52" height="5" rx="2.5" fill="#b4bdca"/>
+    </g>
+    <g>
+      <rect x="248" y="200" width="144" height="42" rx="7" fill="#f4f6f9" stroke="#d5dbe4" stroke-width="1.5"/>
+      <rect x="248" y="200" width="6" height="42" rx="3" fill="#a65a12"/>
+      <rect x="261" y="213" width="16" height="16" rx="3" fill="#ffffff" stroke="#5b6778" stroke-width="2"/>
+      <rect x="286" y="212" width="88" height="6" rx="3" fill="#1c2738"/>
+      <rect x="286" y="225" width="60" height="5" rx="2.5" fill="#b4bdca"/>
+    </g>
+    <g>
+      <rect x="248" y="250" width="144" height="42" rx="7" fill="#f4f6f9" stroke="#d5dbe4" stroke-width="1.5"/>
+      <rect x="248" y="250" width="6" height="42" rx="3" fill="#d5dbe4"/>
+      <rect x="261" y="263" width="16" height="16" rx="3" fill="#ffffff" stroke="#5b6778" stroke-width="2"/>
+      <rect x="286" y="262" width="64" height="6" rx="3" fill="#1c2738"/>
+      <rect x="286" y="275" width="80" height="5" rx="2.5" fill="#b4bdca"/>
+    </g>
+  </g>
+
+  <!-- ① 覚える：引き出し -->
+  <g>
+    <rect x="28" y="36" width="170" height="112" rx="14" fill="#ffffff" stroke="#2f5d3a" stroke-width="3"/>
+    <g transform="translate(46,56)">
+      <rect x="0" y="0" width="56" height="64" rx="6" fill="#e9dcc3" stroke="#8a6f43" stroke-width="2.5"/>
+      <line x1="0" y1="22" x2="56" y2="22" stroke="#8a6f43" stroke-width="2.5"/>
+      <line x1="0" y1="43" x2="56" y2="43" stroke="#8a6f43" stroke-width="2.5"/>
+      <rect x="21" y="8" width="14" height="5" rx="2.5" fill="#8a6f43"/>
+      <rect x="21" y="30" width="14" height="5" rx="2.5" fill="#8a6f43"/>
+      <rect x="21" y="51" width="14" height="5" rx="2.5" fill="#8a6f43"/>
+    </g>
+    <text x="116" y="82" class="t" font-size="20" font-weight="700" fill="#102211">覚える</text>
+    <text x="116" y="106" class="t" font-size="12.5" fill="#3a4a3c">閉じても</text>
+    <text x="116" y="123" class="t" font-size="12.5" fill="#3a4a3c">印が残る</text>
+  </g>
+
+  <!-- ② 考える：AIさん人形 -->
+  <g>
+    <rect x="442" y="36" width="170" height="112" rx="14" fill="#ffffff" stroke="#2f5d3a" stroke-width="3"/>
+    <g transform="translate(458,54)">
+      <line x1="30" y1="12" x2="30" y2="2" stroke="#2f5d3a" stroke-width="4" stroke-linecap="round"/>
+      <circle cx="30" cy="0" r="5.5" fill="#ffd15c"/>
+      <rect x="2" y="12" width="56" height="50" rx="14" fill="#faf6ef" stroke="#2f5d3a" stroke-width="3.5"/>
+      <rect x="11" y="23" width="38" height="28" rx="9" fill="#1f3a26"/>
+      <circle cx="23" cy="35" r="4" fill="#ffd15c"/>
+      <circle cx="37" cy="35" r="4" fill="#ffd15c"/>
+      <path d="M24 44 q6 5 12 0" fill="none" stroke="#ffd15c" stroke-width="2.2" stroke-linecap="round"/>
+    </g>
+    <text x="526" y="82" class="t" font-size="20" font-weight="700" fill="#102211">考える</text>
+    <text x="526" y="106" class="t" font-size="12" fill="#3a4a3c">中から</text>
+    <text x="526" y="123" class="t" font-size="12" fill="#3a4a3c">Claudeに聞く</text>
+  </g>
+
+  <!-- ③ つなぐ：カレンダー -->
+  <g>
+    <rect x="28" y="252" width="170" height="112" rx="14" fill="#ffffff" stroke="#2f5d3a" stroke-width="3"/>
+    <g transform="translate(46,272)">
+      <rect x="0" y="6" width="58" height="58" rx="8" fill="#ffffff" stroke="#27508c" stroke-width="3"/>
+      <rect x="0" y="6" width="58" height="18" rx="8" fill="#27508c"/>
+      <rect x="0" y="16" width="58" height="8" fill="#27508c"/>
+      <rect x="13" y="0" width="5" height="14" rx="2.5" fill="#1c2738"/>
+      <rect x="40" y="0" width="5" height="14" rx="2.5" fill="#1c2738"/>
+      <g fill="#b4bdca">
+        <rect x="9" y="32" width="9" height="8" rx="2"/><rect x="24" y="32" width="9" height="8" rx="2"/><rect x="39" y="32" width="9" height="8" rx="2"/>
+        <rect x="9" y="47" width="9" height="8" rx="2"/><rect x="39" y="47" width="9" height="8" rx="2"/>
+      </g>
+      <rect x="24" y="47" width="9" height="8" rx="2" fill="#a65a12"/>
+    </g>
+    <text x="116" y="298" class="t" font-size="20" font-weight="700" fill="#102211">つなぐ</text>
+    <text x="116" y="322" class="t" font-size="12.5" fill="#3a4a3c">カレンダーを</text>
+    <text x="116" y="339" class="t" font-size="12.5" fill="#3a4a3c">読みにいく</text>
+  </g>
+
+  <!-- ④ 住みつく：パソコン -->
+  <g>
+    <rect x="442" y="252" width="170" height="112" rx="14" fill="#ffffff" stroke="#2f5d3a" stroke-width="3"/>
+    <g transform="translate(456,276)">
+      <rect x="4" y="0" width="58" height="40" rx="5" fill="#1c2738"/>
+      <rect x="9" y="5" width="48" height="30" rx="2" fill="#e4ecf8"/>
+      <rect x="9" y="5" width="48" height="6" fill="#27508c"/>
+      <rect x="40" y="6.5" width="14" height="3" rx="1.5" fill="#ffffff"/>
+      <rect x="20" y="16" width="26" height="15" rx="2.5" fill="#ffffff" stroke="#27508c" stroke-width="1.8"/>
+      <path d="M0 44 h66 l-5 8 h-56 z" fill="#5b6778"/>
+    </g>
+    <text x="526" y="298" class="t" font-size="20" font-weight="700" fill="#102211">住みつく</text>
+    <text x="526" y="322" class="t" font-size="12" fill="#3a4a3c">Macの</text>
+    <text x="526" y="339" class="t" font-size="12.5" fill="#3a4a3c">アプリになる</text>
+  </g>
+</svg>
