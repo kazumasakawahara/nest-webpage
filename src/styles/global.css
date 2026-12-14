@@ -750,9 +750,13 @@ p { line-height: var(--lh-normal); }
 
 /* === Print === */
 @media print {
-  .site-sidebar, .mobile-topbar, .sidebar__backdrop, .sticky-cta, .skip-link { display: none; }
-  .site-shell { margin-left: 0; padding-top: 0; }
+  /* 部品ごとの指定（幅の狭い用紙でスマホ用の帯を出す指定）に負けないよう !important を付ける */
+  .site-sidebar, .mobile-topbar, .sidebar__backdrop, .sticky-cta, .skip-link { display: none !important; }
+  .site-shell { margin-left: 0 !important; padding-top: 0 !important; }
   body { background: #fff; color: #000; }
+  /* 表の行・写真・囲み・会話が、ページの境目で二つに割れないようにする */
+  tr, figure, img, .callout, .qa__row, .ai-prompt { break-inside: avoid; }
+  h2, h3 { break-after: avoid; }
 }
 
 /* トピックの札：決まったこと／まだ案の段階（一覧と記事の頭。src/lib/topic-scenes.ts） */
