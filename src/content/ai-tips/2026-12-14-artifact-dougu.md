@@ -126,7 +126,14 @@ Claude が知っているのは、予定の題と場所だけです。出てく�
 
 写真の札を見てください。2章で、Chrome の画面から付けた3つ目の印が、アプリの窓にも出ています。**印をしまってあるのは Claude の側なので、どこから開いても同じものが出ます。**
 
-アプリは、Mac の「アプリケーション」の中の「Claude Apps」フォルダや、Spotlight から開けます（公式ヘルプ）。開いているあいだは、ほかのアプリと同じように、画面の下の Dock にも並びました。
+アプリは、Mac の「アプリケーション」の中の「Claude Apps」フォルダや、Spotlight から開けます（公式ヘルプ）。私の Mac のアプリの一覧では、Claude や Chrome と同じ列に並びました。
+
+<figure class="mockup mockup--wide mockup--shot">
+  <img src="/images/ai-tips/art-dougu-ichiran.webp" alt="Mac のアプリの一覧。左端に、チェックの付いた一覧の絵のアイコンと「今週の支度メモ」の名前があり、その右に Claude、Dia、Warp、Rex、Google Chrome のアイコンが同じ大きさで並んでいる" width="1385" height="220" loading="lazy" decoding="async" />
+  <figcaption>▲ アプリの一覧に並んだ「今週の支度メモ」（左端。2026年12月14日）</figcaption>
+</figure>
+
+開いているあいだは、ほかのアプリと同じように、画面の下の Dock にも並びます。
 
 <figure class="mockup mockup--shot">
   <img src="/images/ai-tips/art-dougu-dock.webp" alt="Mac の画面の下の Dock。チェックの付いた一覧の絵のアイコンがあり、その上に「今週の支度メモ」という名前の札が出ている。アイコンの下には、開いていることを示す小さな点がある" width="280" height="186" loading="lazy" decoding="async" />
