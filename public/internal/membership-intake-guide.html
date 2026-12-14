@@ -1,0 +1,537 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="robots" content="noindex, nofollow" />
+  <title>手順書：会員登録フォーム 受付後の手続き（事務局向け）— NPO法人 nest</title>
+  <style>
+    :root {
+      --color-ink: #2a2620;
+      --color-ink-mute: #6b6358;
+      --color-line: #c8beae;
+      --color-green-900: #1a3d18;
+      --color-green-700: #2d5a27;
+      --color-green-100: #e6efd8;
+      --color-terra-500: #a34f2f;
+      --color-terra-100: #f5d5c4;
+      --color-paper: #ffffff;
+      --color-cream: #faf6ef;
+      --color-sand: #f0ead8;
+      --font-serif: 'Shippori Mincho', 'Hiragino Mincho ProN', 'Yu Mincho', 'Noto Serif JP', serif;
+      --font-sans: 'Noto Sans JP', 'Hiragino Kaku Gothic ProN', 'Yu Gothic', Meiryo, sans-serif;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: var(--font-sans);
+      color: var(--color-ink);
+      background: var(--color-cream);
+      line-height: 1.8;
+      padding: 32px 24px 64px;
+      font-size: 15px;
+      line-break: strict;
+      overflow-wrap: break-word;
+    }
+    .doc {
+      max-width: 860px;
+      margin: 0 auto;
+      background: var(--color-paper);
+      padding: 48px 56px;
+      box-shadow: 0 4px 24px rgba(0, 0, 0, 0.08);
+      border-radius: 8px;
+    }
+    .doc-header {
+      border-bottom: 3px solid var(--color-green-900);
+      padding-bottom: 18px;
+      margin-bottom: 28px;
+    }
+    .doc-eyebrow {
+      font-size: 12px;
+      letter-spacing: 0.2em;
+      color: var(--color-terra-500);
+      margin-bottom: 8px;
+    }
+    .doc-title {
+      font-family: var(--font-serif);
+      font-size: 28px;
+      font-weight: 600;
+      color: var(--color-green-900);
+      line-height: 1.4;
+      margin-bottom: 8px;
+      text-wrap: balance;
+    }
+    .doc-meta { font-size: 12px; color: var(--color-ink-mute); }
+
+    .summary {
+      background: var(--color-green-100);
+      border-left: 4px solid var(--color-green-700);
+      padding: 16px 20px;
+      border-radius: 0 6px 6px 0;
+      margin-bottom: 24px;
+    }
+    .summary__title {
+      font-family: var(--font-serif);
+      font-weight: 600;
+      font-size: 17px;
+      color: var(--color-green-900);
+      margin-bottom: 6px;
+    }
+    .summary p:last-child { margin-bottom: 0; }
+
+    h2.sec {
+      font-family: var(--font-serif);
+      font-size: 20px;
+      font-weight: 600;
+      color: var(--color-green-900);
+      margin: 36px 0 12px;
+      padding-bottom: 6px;
+      border-bottom: 1px solid var(--color-line);
+    }
+
+    .flow {
+      list-style: none;
+      padding: 0;
+      margin: 12px 0 0;
+      display: grid;
+      gap: 6px;
+    }
+    .flow li {
+      display: grid;
+      grid-template-columns: 2em 1fr;
+      gap: 8px;
+      align-items: baseline;
+      margin: 0;
+    }
+    .flow__n {
+      font-family: var(--font-serif);
+      font-weight: 600;
+      color: var(--color-green-700);
+      text-align: right;
+    }
+
+    .step {
+      margin-top: 28px;
+      border-top: 1px solid var(--color-line);
+      padding-top: 20px;
+    }
+    .step__head { display: flex; align-items: center; gap: 10px; }
+    .step__num {
+      flex: none;
+      background: var(--color-green-700);
+      color: var(--color-paper);
+      font-family: var(--font-serif);
+      width: 34px; height: 34px;
+      border-radius: 50%;
+      text-align: center;
+      line-height: 34px;
+      font-size: 17px;
+    }
+    .step__title {
+      font-family: var(--font-serif);
+      font-size: 19px;
+      font-weight: 600;
+      color: var(--color-green-900);
+      line-height: 1.5;
+    }
+    .step__body { margin-top: 12px; }
+
+    .sub-title {
+      font-family: var(--font-serif);
+      font-size: 16px;
+      font-weight: 600;
+      color: var(--color-green-700);
+      margin: 18px 0 6px;
+    }
+
+    p { margin-bottom: 10px; }
+    ul, ol { padding-left: 24px; margin-bottom: 10px; }
+    li { margin: 4px 0; }
+
+    .url {
+      font-family: 'SF Mono', Menlo, Consolas, monospace;
+      font-size: 13px;
+      background: var(--color-cream);
+      border: 1px solid var(--color-line);
+      border-radius: 3px;
+      padding: 1px 6px;
+      color: var(--color-green-900);
+      word-break: break-all;
+    }
+
+    table.spec {
+      width: 100%;
+      border-collapse: collapse;
+      margin: 10px 0 14px;
+      font-size: 14px;
+    }
+    table.spec th, table.spec td {
+      border: 1px solid var(--color-line);
+      padding: 8px 10px;
+      text-align: left;
+      vertical-align: top;
+    }
+    table.spec th {
+      background: var(--color-cream);
+      color: var(--color-green-900);
+      font-weight: 600;
+      white-space: nowrap;
+    }
+
+    .branch {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 14px;
+      margin: 12px 0;
+    }
+    .branch__box {
+      border: 1px solid var(--color-line);
+      border-top: 4px solid var(--color-green-700);
+      border-radius: 6px;
+      padding: 14px 16px;
+    }
+    .branch__box--b { border-top-color: var(--color-terra-500); }
+    .branch__label {
+      font-family: var(--font-serif);
+      font-weight: 600;
+      font-size: 16px;
+      color: var(--color-green-900);
+      margin-bottom: 6px;
+    }
+    .branch__box ol, .branch__box ul { margin-bottom: 0; }
+
+    .callout {
+      border-left: 4px solid var(--color-terra-500);
+      background: #fbeee7;
+      padding: 12px 16px;
+      margin: 14px 0;
+      border-radius: 0 6px 6px 0;
+      font-size: 14px;
+    }
+    .callout p:last-child { margin-bottom: 0; }
+
+    .copybox {
+      border: 1px dashed var(--color-green-700);
+      background: var(--color-cream);
+      padding: 14px 18px;
+      border-radius: 6px;
+      margin: 10px 0;
+      font-size: 14px;
+      white-space: pre-wrap;
+      line-height: 1.75;
+    }
+    .copybox__label {
+      font-size: 12px;
+      color: var(--color-green-700);
+      font-weight: 600;
+      margin-bottom: 6px;
+      display: block;
+    }
+
+    dl.faq dt {
+      font-weight: 600;
+      color: var(--color-green-900);
+      margin-top: 14px;
+    }
+    dl.faq dd { margin: 2px 0 0 0; padding-left: 1em; border-left: 2px solid var(--color-green-100); }
+
+    .foot {
+      background: var(--color-sand);
+      border-radius: 8px;
+      padding: 16px 20px;
+      margin-top: 36px;
+      font-size: 14px;
+    }
+    .foot p:last-child { margin-bottom: 0; }
+
+    @media print {
+      body { padding: 0; background: #fff; font-size: 11.5px; }
+      .doc { max-width: none; margin: 0; padding: 0; box-shadow: none; border-radius: 0; }
+      .branch__box, .copybox, .callout, .foot, table.spec, dl.faq dd { break-inside: avoid; }
+      h2.sec, .step__head, dl.faq dt { break-after: avoid; }
+      .callout, .foot { font-size: inherit; }
+      h2.sec { margin-top: 22px; }
+      .step { margin-top: 18px; padding-top: 14px; }
+      .foot { margin-top: 12px; padding: 10px 16px; }
+      dl.faq dt { margin-top: 9px; }
+      table.spec { font-size: 11px; }
+      .copybox { font-size: 11px; }
+      @page { size: A4; margin: 15mm 16mm; }
+    }
+    @media (max-width: 720px) {
+      body { padding: 12px 8px 40px; }
+      .doc { padding: 24px 18px; }
+      .doc-title { font-size: 23px; }
+      .branch { grid-template-columns: 1fr; }
+      table.spec th { white-space: normal; }
+      table.spec th, table.spec td { padding: 7px 8px; }
+    }
+  </style>
+</head>
+<body>
+  <article class="doc">
+
+    <header class="doc-header">
+      <div class="doc-eyebrow">事務局向け 手順書</div>
+      <h1 class="doc-title">会員登録フォーム 受付後の手続き</h1>
+      <div class="doc-meta">作成日：2026-12-10（2026-12-14 改訂）／ 対象：事務局で会員の受付を担当する方</div>
+    </header>
+
+    <div class="summary">
+      <div class="summary__title">はじめに：「承認」のボタンはありません</div>
+      <p>
+        フォームが自動で行うのは、受け付けまでです。
+        そのあと、事務局が<strong>会員管理の画面でその方を登録する</strong>と、その方が会員ページにログインできるようになります。
+        この登録が、実質の「承認」にあたります。
+      </p>
+    </div>
+
+    <table class="spec">
+      <tr><th>フォームが自動で行うこと</th><th>事務局が行うこと（この手順書）</th></tr>
+      <tr>
+        <td>
+          <ul>
+            <li>送信した方へ「【nest】会員登録を受け付けました」のメールを返す</li>
+            <li>事務局へ「【会員登録】○○ 様」の通知メールを送る</li>
+            <li>回答の表に1行を足し、「受付状況」を「未対応」にする</li>
+          </ul>
+        </td>
+        <td>
+          <ul>
+            <li>新しく入会する方か、すでに会員の方かを見分ける</li>
+            <li>新しい方から会費を受け取る</li>
+            <li>会員管理の画面で登録する</li>
+            <li>ログインの方法をメールで知らせる</li>
+          </ul>
+        </td>
+      </tr>
+    </table>
+
+    <h2 class="sec">用意するもの</h2>
+    <table class="spec">
+      <tr>
+        <th>回答の表</th>
+        <td>フォームを作った法人の Google アカウントのドライブにある、スプレッドシート「入会申込_回答」。</td>
+      </tr>
+      <tr>
+        <th>会員名簿</th>
+        <td>事務局でこれまで使っている名簿。新しい方か、すでに会員の方かを見分けるのに使います。</td>
+      </tr>
+      <tr>
+        <th>会員管理の画面</th>
+        <td>
+          <span class="url">https://www.nponest.com/members/admin/members</span><br />
+          スタッフ権限のある方が、会員ページにログインした状態でだけ開けます。
+        </td>
+      </tr>
+    </table>
+
+    <h2 class="sec">はじめる前に（最初の1回だけ）：受付を担当する方のスタッフ権限</h2>
+    <p>
+      会員管理の画面は、スタッフ権限のある方しか開けません。権限の無い方がログインのページでメールアドレスを入れると、
+      「このメールアドレスは、まだオンラインの会員登録が済んでいないようです」と出ます。会員の方と同じ表示なので、故障ではありません。
+    </p>
+    <ol>
+      <li>受付を担当する方が、ログインに使うメールアドレスを1つ決めて、河原に知らせます。</li>
+      <li>河原が、そのアドレスをスタッフ権限つきで登録します（最初の1人は、管理画面からは登録できないためです）。</li>
+      <li>
+        登録が済んだら、ログインのページでそのアドレスを入れ、届いたメールのリンクを押します。
+        画面の上の並びに「管理」が出ていれば、準備は終わりです。<br />
+        <span class="url">https://www.nponest.com/members/sign-in</span>
+      </li>
+    </ol>
+    <p>
+      2人目からは、権限のある方が会員一覧の「＋ 新規追加」で、「スタッフ権限」にチェックを入れて登録できます。
+      担当を外れた方は、「編集」でチェックを外します。
+    </p>
+
+    <h2 class="sec">全体の流れ</h2>
+    <ol class="flow">
+      <li><span class="flow__n">1</span><span>通知メールが届いたら、回答の表を開く</span></li>
+      <li><span class="flow__n">2</span><span>名簿と照らして、新しい方か、すでに会員の方かを見分ける</span></li>
+      <li><span class="flow__n">3</span><span>新しい方からは、会費を受け取る（会員の方は、この手順を飛ばす）</span></li>
+      <li><span class="flow__n">4</span><span>会員管理の画面で登録する</span></li>
+      <li><span class="flow__n">5</span><span>ログインの方法をメールで知らせる</span></li>
+      <li><span class="flow__n">6</span><span>回答の表に記入して、締める</span></li>
+    </ol>
+
+    <!-- STEP 1 -->
+    <section class="step">
+      <div class="step__head"><span class="step__num">1</span><h2 class="step__title">通知メールが届いたら、回答の表を開く</h2></div>
+      <div class="step__body">
+        <ol>
+          <li>事務局のメールに、件名「【会員登録】○○ 様（会員区分）」のメールが届きます。</li>
+          <li>法人の Google アカウントで、スプレッドシート「入会申込_回答」を開きます。</li>
+          <li>いちばん下の行が、今回の送信です。「受付状況」の列が「未対応」になっています。</li>
+          <li>内容を読んだら、「受付状況」を<strong>「確認中」</strong>に書き換えます。</li>
+        </ol>
+      </div>
+    </section>
+
+    <!-- STEP 2 -->
+    <section class="step">
+      <div class="step__head"><span class="step__num">2</span><h2 class="step__title">新しい方か、すでに会員の方かを見分ける</h2></div>
+      <div class="step__body">
+        <p>
+          このフォームは、新しく入会する方と、すでに会員の方（『巣箱』の案内を見て登録した方）の両方が使います。
+          フォームの上では区別がつかないので、<strong>お名前を会員名簿で探して</strong>見分けます。
+        </p>
+        <div class="branch">
+          <div class="branch__box">
+            <div class="branch__label">名簿に無い ＝ 新しく入会する方</div>
+            <p>手順 3 に進み、会費を受け取ります。</p>
+          </div>
+          <div class="branch__box branch__box--b">
+            <div class="branch__label">名簿にある ＝ すでに会員の方</div>
+            <p>手順 3 は飛ばします。「会費確認」の列に「不要」と書いて、手順 4 に進みます。</p>
+          </div>
+        </div>
+        <p>見分けた結果を「事務局メモ」の列に「新規」「既存」と書いておくと、あとで数えやすくなります。</p>
+      </div>
+    </section>
+
+    <!-- STEP 3 -->
+    <section class="step">
+      <div class="step__head"><span class="step__num">3</span><h2 class="step__title">新しい方からは、会費を受け取る</h2></div>
+      <div class="step__body">
+        <p>すでに会員の方は、この手順を飛ばします（入会金は要りません。年会費はこれまでどおりの扱いです）。</p>
+        <ol>
+          <li>
+            電話かメールで連絡し、会費の受け取り方を決めます。
+            お支払いは現金で、事務局へ持ってきていただくか、行事のときに受け取ります。
+          </li>
+          <li>会費を受け取ったら、「会費確認」の列に<strong>「入金確認済」</strong>と書きます。</li>
+        </ol>
+        <table class="spec">
+          <tr><th>会員区分</th><th>受け取る金額</th></tr>
+          <tr><td>正会員</td><td>入会金 1,000円 ＋ 年会費 2,000円（初年度は合わせて 3,000円）</td></tr>
+          <tr><td>賛助会員（個人・団体）</td><td>年会費 2,000円</td></tr>
+        </table>
+      </div>
+    </section>
+
+    <!-- STEP 4 -->
+    <section class="step">
+      <div class="step__head"><span class="step__num">4</span><h2 class="step__title">会員管理の画面で登録する</h2></div>
+      <div class="step__body">
+        <p>新しい方も、すでに会員の方も、全員を登録します。</p>
+        <ol>
+          <li>会員ページにログインし、会員管理の画面を開きます。<br /><span class="url">https://www.nponest.com/members/admin/members</span></li>
+          <li>
+            会員一覧に、同じメールアドレスの方がいないか確かめます
+            （ブラウザの検索。Windows は Ctrl＋F、Mac は ⌘＋F）。すでにいれば、登録は要りません。
+          </li>
+          <li>「＋ 新規追加」を押し、下の表のとおりに入力して「登録」を押します。</li>
+          <li>「登録しました。」と出れば終わりです。</li>
+        </ol>
+        <table class="spec">
+          <tr><th>画面の項目</th><th>入れる内容</th></tr>
+          <tr>
+            <td>メールアドレス</td>
+            <td>回答の表の「メールアドレス」を、そのまま貼り付けます。1文字でも違うと、その方はログインできません。</td>
+          </tr>
+          <tr><td>氏名</td><td>回答の表の「お名前」。</td></tr>
+          <tr>
+            <td>会員区分</td>
+            <td>
+              ふつうは「全会員」。家族会のページ（次回の案内・議事録）も見ていただく方は「家族会員」。<br />
+              ※ フォームの「正会員／賛助会員」とは別の区分です。会員ページのどこまで見られるかを決めるものです。
+            </td>
+          </tr>
+          <tr><td>スタッフ権限</td><td>チェックを入れません（入れると、その方が会員管理の画面を開けるようになります）。</td></tr>
+          <tr><td>入会日</td><td>名簿に載せる入会日。すでに会員の方は、名簿にある入会日。</td></tr>
+          <tr><td>備考</td><td>「正会員」「賛助会員（個人）」「賛助会員（団体）」のどれかを書きます。画面にこの区分の欄が無いためです。</td></tr>
+        </table>
+      </div>
+    </section>
+
+    <!-- STEP 5 -->
+    <section class="step">
+      <div class="step__head"><span class="step__num">5</span><h2 class="step__title">ログインの方法をメールで知らせる</h2></div>
+      <div class="step__body">
+        <p>
+          このメールは自動では送られません。事務局のメールから、登録したメールアドレスあてに送ります。
+          フォームの返信メールで「改めてご連絡いたします」と伝えてあるので、<strong>すでに会員の方には、このメールがその連絡を兼ねます。</strong>
+        </p>
+        <div class="copybox"><span class="copybox__label">▼ メールの文面（○○ をお名前に替えて使います）</span>件名：【nest】会員ページのご案内
+
+○○ 様
+
+NPO法人 nest 事務局です。
+会員登録フォームをお送りいただき、ありがとうございました。
+登録の手続きが済みましたので、会員ページをご利用いただけます。
+
+■ ログインの方法
+1. 次のページを開きます。
+   https://www.nponest.com/members/sign-in
+2. このメールが届いたメールアドレスを入力して、
+   「ログインリンクをメールで送る」を押します。
+3. 届いたメールの中のリンクを、15分以内に押します。
+   パスワードは要りません。
+
+メールが見当たらないときは、迷惑メールのフォルダもご確認ください。
+ご不明な点は事務局まで：093-582-7018（月〜金 9:00〜18:00、祝日も営業）
+
+NPO法人 nest 事務局</div>
+        <p>新しく入会した方には、「ありがとうございました。」のあとに「会費を確かにお受け取りしました。」の一文を足します。</p>
+      </div>
+    </section>
+
+    <!-- STEP 6 -->
+    <section class="step">
+      <div class="step__head"><span class="step__num">6</span><h2 class="step__title">回答の表に記入して、締める</h2></div>
+      <div class="step__body">
+        <table class="spec">
+          <tr><th>列</th><th>書く内容</th></tr>
+          <tr><td>nest登録日</td><td>手順 4 で登録した日。</td></tr>
+          <tr><td>会員番号</td><td>名簿で番号を付けている場合に、その番号（会員管理の画面には番号の欄がありません）。</td></tr>
+          <tr><td>受付状況</td><td><strong>「完了」</strong>に書き換えます。</td></tr>
+        </table>
+        <p>「受付状況」が「未対応」「確認中」のままの行が、まだ手続きの残っている方です。週に一度、表を上から見て確かめてください。</p>
+      </div>
+    </section>
+
+    <h2 class="sec">迷ったとき</h2>
+    <dl class="faq">
+      <dt>同じ方が、二度送信している</dt>
+      <dd>登録は一度だけです。あとの行の「事務局メモ」に「重複」と書き、「受付状況」を「完了」にします。内容が違うとき（住所など）は、新しいほうを名簿に写します。</dd>
+
+      <dt>登録を押したら「登録に失敗しました」と出た</dt>
+      <dd>同じメールアドレスの方が、すでに登録されています。会員一覧を確かめてください。</dd>
+
+      <dt>ご家族で、同じメールアドレスを使っている</dt>
+      <dd>1つのメールアドレスで登録できるのは1人です。代表の方を1人登録し、「備考」にご家族のお名前ではなく「家族で共用」とだけ書きます。</dd>
+
+      <dt>紙の申込書で届いた／メールアドレスが無い</dt>
+      <dd>会員ページはメールでログインする仕組みなので、メールアドレスの無い方は会員管理の画面に登録できません。これまでどおり名簿で管理します。</dd>
+
+      <dt>「ログインのメールが届かない」と言われた</dt>
+      <dd>
+        迷惑メールのフォルダを見ていただきます。それでも無ければ、会員一覧でその方の「編集」を開き、メールアドレスの打ち間違いが無いか確かめます。
+        リンクは15分で切れるので、切れたときはもう一度ログインのページから送り直していただきます。
+      </dd>
+
+      <dt>会員管理の画面が開けない</dt>
+      <dd>スタッフ権限が付いていません。権限のある方に、会員一覧の「編集」から「スタッフ権限」を付けてもらいます。権限のある方がいないときは、「はじめる前に」の手順で河原までご連絡ください。</dd>
+
+      <dt>登録してあるはずのアドレスなのに、どれを入れても「会員登録が済んでいないようです」と出る</dt>
+      <dd>会員の情報を置いている場所（データベース）が、しばらく使われないと自動で止まることがあります。止まっているあいだは、だれもログインできません。河原までご連絡ください。</dd>
+
+      <dt>退会の申し出があった</dt>
+      <dd>会員一覧でその方の「編集」を開き、「退会処理」を押します。その方は会員ページにログインできなくなります。</dd>
+    </dl>
+
+    <div class="callout">
+      <p>
+        <strong>個人情報の扱い：</strong>回答の表と通知メールには、住所・電話番号・生年月日が入っています。
+        表の共有先を増やさない、通知メールを転送しない、印刷したものを机に置いたままにしない、の3つを守ってください。
+      </p>
+    </div>
+
+    <div class="foot">
+      <p>会費や会員の扱いについては、事務局の中で確かめてください。</p>
+      <p>フォーム・会員ページの動きがおかしいときは、河原までご連絡ください。</p>
+    </div>
+
+  </article>
+</body>
+</html>
