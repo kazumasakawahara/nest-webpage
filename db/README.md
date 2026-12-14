@@ -35,6 +35,9 @@ INSERT INTO members (email, display_name, role, is_staff, joined_at)
 VALUES ('kazumasa.kawahara@lawnest.net', '河原一雅', 'family', true, CURRENT_DATE);
 ```
 
+2人目以降のスタッフは管理画面から付けられる。管理画面に入れる人がいなくなったときの手順は
+`docs/operations/member-management.md` の「0. 最初のスタッフの登録」。
+
 ## 6. ローカル環境変数の設定
 `.env.local` に Step 2 の値をコピー。
 
