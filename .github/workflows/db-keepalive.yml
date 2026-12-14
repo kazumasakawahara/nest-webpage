@@ -1,0 +1,23 @@
+# 会員ページのデータベース（Supabase 無料プラン）が、使われないまま自動で止まるのを防ぐ。
+# 毎日1回、本番の /api/db-ping を呼んで、いちばん軽い問い合わせを1回だけ流す。
+# 失敗すると（データベースが止まっている、など）この実行が赤くなり、GitHub から通知のメールが届く。
+# 経緯と、止まっていたときの起こし方は docs/operations/member-management.md。
+name: db-keepalive
+
+on:
+  schedule:
+    - cron: '17 21 * * *' # 毎日 6:17（日本時間）
+  workflow_dispatch:
+
+permissions: {}
+
+jobs:
+  ping:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Ping the members database through the site
+        run: |
+          curl --fail --silent --show-error --max-time 30 \
+            --retry 3 --retry-delay 20 --retry-all-errors \
+            https://www.nponest.com/api/db-ping
