@@ -144,3 +144,67 @@ describe('同じ問いに、いくつでも書ける', () => {
     expect(note.answers.q9).toBeUndefined();
   });
 });
+
+import { PAGE, STYLE, bookletBlocks, wrapText, paginate, buildPdf } from '../../src/lib/takusu-pdf';
+
+describe('冊子の PDF', () => {
+  /** どの字も幅 10 とみなす物差し */
+  const ruler = (s: string) => Array.from(s).length * 10;
+
+  it('書いた問いだけを、まとまり・問い・答えの順に並べる', () => {
+    const note = sample();
+    note.childName = 'そら';
+    note.writer = '母';
+    const blocks = bookletBlocks(note);
+    expect(blocks[0]).toEqual({ kind: 'title', text: 'そらさんのこと' });
+    expect(blocks[1].text).toBe('親が書いた記録です（書いた人：母）');
+    expect(blocks.filter((b) => b.kind === 'h2').map((b) => b.text)).toEqual(['気持ちの伝え方', '親が決めてきたこと']);
+    expect(blocks.find((b) => b.kind === 'thought')?.text).toBe('親の思い：手をかむ前に気づいてほしい');
+    expect(blocks[blocks.length - 1].kind).toBe('foot');
+  });
+
+  it('名前がなければ「わが子のこと」', () => {
+    expect(bookletBlocks(sample())[0].text).toBe('わが子のこと');
+  });
+
+  it('幅で折り返し、改行は残す。句読点は行の頭に置かない', () => {
+    expect(wrapText('あいうえおかきくけこ', 50, ruler)).toEqual(['あいうえお', 'かきくけこ']);
+    expect(wrapText('あいうえお、かきく', 50, ruler)).toEqual(['あいうえお、', 'かきく']);
+    expect(wrapText('一行目\n\n三行目', 500, ruler)).toEqual(['一行目', '', '三行目']);
+    expect(wrapText('あいうえ「かきく」', 50, ruler)).toEqual(['あいうえ', '「かきく」']);
+  });
+
+  it('長い答えは次のページへ続き、見出しをページの終わりに残さない', () => {
+    const note = emptyNote();
+    note.answers.q1 = [{ fact: Array.from({ length: 45 }, (_, i) => `${i + 1}行目`).join('\n'), thought: '', ts: 0 }];
+    note.answers.q4 = [{ fact: '写真で見せる', thought: '', ts: 0 }];
+    const pages = paginate(bookletBlocks(note), () => ruler);
+    expect(pages.length).toBeGreaterThan(1);
+    const bottom = PAGE.height - PAGE.marginBottom;
+    for (const page of pages) {
+      for (const line of page) expect(line.y + STYLE[line.kind].lineHeight).toBeLessThanOrEqual(bottom);
+      const last = page[page.length - 1];
+      expect(['h2', 'h3']).not.toContain(last.kind);
+    }
+    const all = pages.flat().filter((l) => l.kind === 'body').map((l) => l.text);
+    expect(all).toContain('45行目');
+    expect(all).toContain('写真で見せる');
+  });
+
+  it('PDF は、ページの数と、絵の置き場所の表が合っている', () => {
+    const jpeg = new Uint8Array([0xff, 0xd8, 0xff, 0xd9]);
+    const pdf = buildPdf([jpeg, jpeg], 1240, 1754);
+    const text = new TextDecoder('latin1').decode(pdf);
+    expect(text.startsWith('%PDF-1.4')).toBe(true);
+    expect(text.trimEnd().endsWith('%%EOF')).toBe(true);
+    expect(text).toContain('/Count 2');
+    // 表（xref）に書いた位置に、その番号のものが本当にある
+    const xref = Number(text.match(/startxref\n(\d+)/)![1]);
+    expect(text.slice(xref, xref + 4)).toBe('xref');
+    const rows = text.slice(xref).split('\n').slice(3, 3 + 8);
+    rows.forEach((row, i) => {
+      const at = Number(row.slice(0, 10));
+      expect(text.slice(at, at + `${i + 1} 0 obj`.length)).toBe(`${i + 1} 0 obj`);
+    });
+  });
+});
