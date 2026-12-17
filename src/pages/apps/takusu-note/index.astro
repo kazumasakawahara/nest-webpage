@@ -201,7 +201,7 @@
           saveFailed = false;
         } catch {
           // プライベートブラウズなどで保存できない時。黙って失うより、はっきり知らせる
-          if (!saveFailed) toast('このスマホに保存できませんでした。ノートを自分あてに送って、取っておいてください');
+          if (!saveFailed) toast('このスマホに保存できませんでした。ノートを自分あてに送って、保存しておいてください');
           saveFailed = true;
         }
       }
@@ -259,7 +259,7 @@
             </ul>
             ${done > 0 ? `
               <button class="btn btn--line" data-act="review">書いたものを見る</button>
-              <button class="btn btn--line" data-act="use">冊子にする・ノートを取っておく</button>` : `
+              <button class="btn btn--line" data-act="use">冊子にする・ノートを保存しておく</button>` : `
               <button class="btn btn--quiet" data-act="use">前に書いたノートを読み込む</button>`}
             <p class="small">書いたものは、このスマホの中だけに残ります。nest には届きません。</p>
             <p class="small"><a href="/members/my-note/">会員ページへ戻る</a></p>
@@ -395,12 +395,12 @@
             ${done === 0
               ? '<p class="lead">まだ何も書いていません。</p><button class="btn" data-act="start">書き始める</button>'
               : bookletHtml(true) + `
-                <button class="btn no-print" data-act="use">冊子にする・ノートを取っておく</button>
+                <button class="btn no-print" data-act="use">冊子にする・ノートを保存しておく</button>
                 ${nextUnanswered(note) ? '<button class="btn btn--line no-print" data-act="start">続きから書く</button>' : ''}`}
           </div>`);
       }
 
-      // ---------- 冊子にする・ノートを取っておく ----------
+      // ---------- 冊子にする・ノートを保存しておく ----------
       let confirmWipe = false;
       let pendingRestore: Note | null = null;
 
@@ -426,8 +426,8 @@
               </div>
             </section>
             <section class="card out">
-              <h2>ノートを取っておく</h2>
-              <p>ノートはこのスマホの中だけにあります。スマホが壊れたり、機種を替えたりすると消えてしまうので、時々、ノートを自分あてに送って取っておいてください。</p>
+              <h2>ノートを保存しておく</h2>
+              <p>ノートはこのスマホの中だけにあります。スマホが壊れたり、機種を替えたりすると消えてしまうので、時々、ノートを自分あてに送って、スマホの外にも保存しておいてください。</p>
               <button class="btn btn--line" data-act="backup">ノートを自分あてに送る</button>
             </section>
             <section class="card out">
@@ -437,7 +437,7 @@
             </section>` : ''}
             <section class="card out">
               <h2>前に書いたノートを読み込む</h2>
-              <p>自分あてに送っておいたノートのファイル（takusu-note で始まる名前）を選ぶと、このスマホで続きが書けます。機種を替えた時に使います。</p>
+              <p>保存しておいたノートのファイル（takusu-note で始まる名前）を選ぶと、このスマホで続きが書けます。機種を替えた時に使います。</p>
               ${pendingRestore ? `
                 <p><b>今このスマホにあるノートは、選んだファイルの内容に置き換わります。よろしいですか。</b></p>
                 <div class="two"><button class="btn btn--line" data-act="restore-cancel">やめる</button>
@@ -448,7 +448,7 @@
             ${done > 0 ? `
             <section class="card out">
               <h2>このスマホから消す</h2>
-              <p>書いたものを全部消します。元には戻せません。先に、ノートを自分あてに送って取っておくことをお勧めします。</p>
+              <p>書いたものを全部消します。元には戻せません。先に、ノートを自分あてに送って保存しておくことをお勧めします。</p>
               ${confirmWipe ? `
                 <div class="two"><button class="btn btn--line" data-act="wipe-cancel">やめる</button>
                   <button class="btn btn--warn" data-act="wipe-ok">本当に消す</button></div>`
@@ -650,7 +650,7 @@
             window.scrollTo(0, 0);
             return void setTimeout(() => window.print(), 100);
           case 'backup':
-            return void handOver(`takusu-note-hikae-${stamp()}.json`, toBackupJson(note), 'application/json', 'わが子を託すノート（取っておく用）');
+            return void handOver(`takusu-note-hikae-${stamp()}.json`, toBackupJson(note), 'application/json', 'わが子を託すノート（保存用）');
           case 'diary':
             return void handOver(`takusu-note-nikki-${stamp()}.md`, toDiaryMarkdown(note), 'text/markdown', 'わが子を託すノート（日記の形）');
           case 'restore-cancel': pendingRestore = null; return renderUse();
