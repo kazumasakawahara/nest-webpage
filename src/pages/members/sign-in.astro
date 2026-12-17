@@ -4,7 +4,7 @@ import SignInForm from '../../components/members/SignInForm.astro';
 import { issueMagicLink } from '../../lib/magic-link';
 import { sendMagicLinkEmail } from '../../lib/resend';
 import { recordAudit } from '../../lib/audit';
-import { MAGIC_LINK_TTL_SECONDS } from '../../lib/auth-token';
+import { MAGIC_LINK_TTL_SECONDS, ttlLabel } from '../../lib/auth-token';
 
 export const prerender = false;
 
@@ -16,8 +16,12 @@ if (Astro.request.method === 'POST') {
   const ip = Astro.request.headers.get('cf-connecting-ip') ?? null;
   const ua = Astro.request.headers.get('user-agent') ?? null;
 
+  // 画面に戻るときは、入力したメールアドレスを欄に残す（打ち直さずに直せるように）
+  const back = (m: string) =>
+    Astro.redirect(`/members/sign-in?m=${m}&email=${encodeURIComponent(email)}`, 303);
+
   if (!email || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
-    return Astro.redirect('/members/sign-in?m=invalid', 303);
+    return back('invalid');
   }
 
   const result = await issueMagicLink(email, redirect);
@@ -29,7 +33,7 @@ if (Astro.request.method === 'POST') {
       detail: { reason: 'email_not_registered', email },
       ip, userAgent: ua,
     });
-    return Astro.redirect('/members/sign-in?m=invalid', 303);
+    return back('invalid');
   }
 
   // リクエストの origin を使うことで、ローカル開発・ステージング・本番すべてで
@@ -44,7 +48,7 @@ if (Astro.request.method === 'POST') {
       to: result.member.email,
       displayName: result.member.display_name,
       magicLinkUrl,
-      expiresInMinutes: Math.floor(MAGIC_LINK_TTL_SECONDS / 60),
+      expiresIn: ttlLabel(MAGIC_LINK_TTL_SECONDS),
     });
   } catch (e) {
     await recordAudit({
@@ -56,7 +60,7 @@ if (Astro.request.method === 'POST') {
       },
       ip, userAgent: ua,
     });
-    return Astro.redirect('/members/sign-in?m=invalid', 303);
+    return back('invalid');
   }
 
   await recordAudit({
@@ -66,14 +70,28 @@ if (Astro.request.method === 'POST') {
     ip, userAgent: ua,
   });
 
-  return Astro.redirect('/members/sign-in?m=sent', 303);
+  return back('sent');
 }
 
 // GET: フォーム表示
 const redirect = Astro.url.searchParams.get('redirect') ?? '/members/';
+
+// すでにログインしている方は、ログイン画面を出さずに会員ページへ
+if (Astro.locals.member) {
+  return Astro.redirect(redirect.startsWith('/members') ? redirect : '/members/', 303);
+}
+
 const messageParam = Astro.url.searchParams.get('m');
-const message =
-  messageParam === 'sent' || messageParam === 'invalid' ? messageParam : null;
+const MESSAGES = ['sent', 'invalid', 'expired', 'used', 'badlink'] as const;
+type Message = (typeof MESSAGES)[number];
+const message: Message | null = MESSAGES.includes(messageParam as Message)
+  ? (messageParam as Message)
+  : null;
+
+// 事務局からの案内メールのリンク（?email=…）で来た方は、メールアドレスが入った状態で開く
+const emailParam = (Astro.url.searchParams.get('email') ?? '').trim().slice(0, 254);
+const email = /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(emailParam) ? emailParam : '';
+const linkHours = ttlLabel(MAGIC_LINK_TTL_SECONDS);
 ---
 
 <BaseLayout
@@ -87,11 +105,13 @@ const message =
   <section class="section">
     <div class="container container--narrow">
       <h1 class="section__title">会員ログイン</h1>
-      <p class="section__lead">
-        会員登録時のメールアドレスを入力してください。<br />
-        パスワードは不要です。届いたメールのリンクからログインできます。
-      </p>
-      <SignInForm redirect={redirect} message={message} />
+      {message !== 'sent' && (
+        <p class="section__lead">
+          会員登録のときのメールアドレスを入れて、下のボタンを押してください。<br />
+          パスワードは要りません。届いたメールのリンクを押すと、会員ページが開きます。
+        </p>
+      )}
+      <SignInForm redirect={redirect} message={message} email={email} linkHours={linkHours} />
     </div>
   </section>
 </BaseLayout>
