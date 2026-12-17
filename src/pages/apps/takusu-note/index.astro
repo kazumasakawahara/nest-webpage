@@ -303,7 +303,7 @@
               <p class="prev__head">この問いに、これまでに書いたもの（${others.length}件）</p>
               <ul>${others.map((x) => `<li><span>${esc(snippet(x.e.fact || x.e.thought))}</span>
                 <button class="fix" data-edit="${x.i}">書き直す</button></li>`).join('')}</ul>
-              <p class="small">${idx >= list.length ? '下の欄には、別のことをもう1つ書けます。' : ''}</p>
+              <p class="small">${idx >= list.length ? '下の欄に、別のことを続けて書けます。' : ''}</p>
             </div>` : ''}
             <div>
               <label class="lab" for="fact">${esc(q.answerLabel)}<small>${esc(q.answerHint)}</small></label>
@@ -314,7 +314,7 @@
               <label class="lab" for="thought">${esc(q.thoughtLabel ?? THOUGHT_LABEL)}<small>書かなくても構いません</small></label>
               <textarea id="thought" class="sub" placeholder="${esc(q.thoughtLabel ? '親としての今の気持ち' : THOUGHT_PLACEHOLDER)}">${esc(a.thought)}</textarea>
             </div>
-            <button class="btn btn--line" data-act="more">この問いに、もう1つ書く</button>
+            <button class="btn btn--line" data-act="more">もっと書く</button>
             <div class="two">
               <button class="btn btn--line" data-act="skip">後で</button>
               <button class="btn" data-act="next">${backTo === 'review' ? '書き直して戻る' : isLast ? '書き終える' : '次の問いへ'}</button>
@@ -371,7 +371,7 @@
               <div class="when"><span>${a.ts ? fmtDateJa(a.ts) + 'に記入' : ''}${writer ? `（${esc(writer)}）` : ''}</span>
                 ${withFix ? `<button class="fix no-print" data-fix="${q.id}:${i}">書き直す</button>` : ''}</div>
             </div>`).join('')
-              + (withFix ? `<button class="add no-print" data-add="${q.id}">＋ この問いに、もう1つ書く</button>` : '');
+              + (withFix ? `<button class="add no-print" data-add="${q.id}">＋ もっと書く</button>` : '');
           }).join('');
         }).join('');
         return `<article class="booklet">
@@ -550,7 +550,7 @@
             const thought = (document.getElementById('thought') as HTMLTextAreaElement).value;
             if (!fact.trim() && !thought.trim()) { toast('先に、上の欄に1つ書いてください'); return; }
             leaveQuestion();
-            toast('保存しました。もう1つ書けます');
+            toast('保存しました。続けて書けます');
             return openNew(current);
           }
           case 'next': return goNext();
