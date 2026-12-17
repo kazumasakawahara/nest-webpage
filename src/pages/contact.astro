@@ -27,12 +27,12 @@ const qrSvg = isFormReady
 
 <BaseLayout
   title="お問い合わせ"
-  description="NPO法人nestへのお問い合わせはこちらから。見学・体験のご相談もお気軽にどうぞ。"
+  description="NPO法人nestへの見学・体験のお申し込み、お問い合わせはこちらから。送ったあとの流れもご案内しています。"
 >
   <Hero
     eyebrow="Contact"
     title="お問い合わせ"
-    lead="ご相談・お問い合わせは、事務局まで。お電話またはフォームより、お気軽にどうぞ。"
+    lead="見学・体験のお申し込みも、ご相談も、こちらで承ります。お電話でもフォームでも、どちらでもかまいません。"
     size="md"
     image="/images/nest-image1/kimachiya-gaikan.webp"
     placeholderLabel="CONTACT"
@@ -84,12 +84,36 @@ const qrSvg = isFormReady
 
         <div class="contact-form reveal" data-delay="1">
           <span class="eyebrow">Inquiry Form</span>
-          <h2 id="form-title" class="contact-form__title">お問い合わせフォーム</h2>
+          <h2 id="form-title" class="contact-form__title">見学・お問い合わせフォーム</h2>
           <p class="contact-form__lead">
-            下記フォームよりお問い合わせください。担当者より後日ご連絡いたします。
+            見学や体験のお申し込みも、このフォームからどうぞ。
+            必ず書いていただくのは、お問い合わせの種別、お名前、メールアドレス、ご用件の4つです。
           </p>
+
+          <!-- 送る前に「このあとどうなるか」が分かるようにする。入会ページ（/join/）の3段階と同じ見せ方 -->
+          <div class="after">
+            <h3 class="after__title">送ったあとの流れ</h3>
+            <ol class="after__steps">
+              <li><span class="after__n">1</span><span>送信すると、入力したメールアドレスに、受け付けのお知らせが届きます。</span></li>
+              <li><span class="after__n">2</span><span>事務局で内容を確かめ、担当者からご連絡します。メールと電話のどちらがよいかは、フォームで選べます。</span></li>
+              <li><span class="after__n">3</span><span>見学・体験は、ご都合を伺って日にちを決めます。ご希望の日時があれば、フォームに書き添えてください。</span></li>
+            </ol>
+            <p class="after__note">
+              書いていただいた内容は、お問い合わせへのお返事とご連絡のためだけに使います。くわしくは<a href="/privacy/">プライバシーポリシー</a>をご覧ください。
+            </p>
+            <p class="after__note">
+              メールをお使いでない方、入力が難しい方は、お電話でどうぞ。
+              <a href={`tel:${site.tel.replaceAll('-', '')}`} class="after__tel">{site.tel}</a>（{site.telHours}）
+            </p>
+          </div>
+
           {isFormReady ? (
-            <div class="contact-form__embed">
+            <div class="contact-form__embed" id="inquiry-embed">
+              <!-- フォームが出るまでの数秒、白い空白だけにならないようにする。読み込みが済んだら消す -->
+              <p class="contact-form__loading" aria-live="polite">
+                <span class="contact-form__spinner" aria-hidden="true"></span>
+                フォームを読み込んでいます。少しお待ちください。
+              </p>
               <iframe
                 src={formEmbedUrl}
                 title="nest お問い合わせフォーム"
@@ -101,6 +125,9 @@ const qrSvg = isFormReady
                 marginwidth="0"
               >読み込んでいます…</iframe>
             </div>
+            <p class="contact-form__fallback">
+              フォームが表示されないときは、<a href={FORM_VIEW_URL} target="_blank" rel="noopener">新しい画面でフォームを開いて</a>ください。
+            </p>
           ) : (
             <IframePlaceholder
               icon="📋"
@@ -115,6 +142,13 @@ const qrSvg = isFormReady
     </div>
   </section>
 </BaseLayout>
+
+<script>
+  // フォームの読み込みが済んだら「読み込んでいます」を消す
+  const embed = document.getElementById('inquiry-embed');
+  const frame = embed?.querySelector('iframe');
+  frame?.addEventListener('load', () => embed?.classList.add('is-loaded'));
+</script>
 
 <style>
   .contact-grid {
@@ -265,6 +299,7 @@ const qrSvg = isFormReady
   }
 
   .contact-form__embed {
+    position: relative;
     border-radius: var(--radius-lg);
     overflow: hidden;
     box-shadow: var(--shadow-soft);
@@ -272,9 +307,122 @@ const qrSvg = isFormReady
   }
 
   .contact-form__embed iframe {
+    position: relative;
+    z-index: 1;
     display: block;
     width: 100%;
     border: 0;
+  }
+
+  .contact-form__loading {
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    margin: 0;
+    padding: var(--space-8) var(--space-5);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: var(--space-3);
+    font-size: 16px;
+    color: var(--color-ink-mute);
+  }
+
+  .contact-form__embed.is-loaded .contact-form__loading {
+    display: none;
+  }
+
+  .contact-form__spinner {
+    flex-shrink: 0;
+    width: 22px;
+    height: 22px;
+    border-radius: 50%;
+    border: 3px solid var(--color-line);
+    border-top-color: var(--color-green-700);
+    animation: contact-spin 0.9s linear infinite;
+  }
+
+  @keyframes contact-spin {
+    to { transform: rotate(360deg); }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .contact-form__spinner { animation: none; }
+  }
+
+  .contact-form__fallback {
+    margin-top: var(--space-3);
+    font-size: 14px;
+    color: var(--color-ink-mute);
+  }
+
+  .contact-form__fallback a,
+  .after__note a {
+    color: var(--color-green-700);
+    text-decoration: underline;
+    text-underline-offset: 3px;
+  }
+
+  .after {
+    background: var(--color-sand);
+    border-radius: var(--radius-lg);
+    padding: var(--space-5) var(--space-6);
+    margin-bottom: var(--space-5);
+  }
+
+  .after__title {
+    font-family: var(--font-serif);
+    font-size: 19px;
+    color: var(--color-green-900);
+    margin-bottom: var(--space-3);
+  }
+
+  .after__steps {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: grid;
+    gap: var(--space-3);
+  }
+
+  .after__steps li {
+    display: grid;
+    grid-template-columns: 30px 1fr;
+    gap: var(--space-3);
+    align-items: start;
+    font-size: 16px;
+    line-height: 1.8;
+    color: var(--color-ink);
+  }
+
+  .after__n {
+    width: 30px;
+    height: 30px;
+    border-radius: 50%;
+    background: var(--color-green-700);
+    color: #fff;
+    font-weight: 700;
+    font-size: 15px;
+    display: grid;
+    place-items: center;
+    margin-top: 1px;
+  }
+
+  .after__note {
+    margin-top: var(--space-3);
+    font-size: 15px;
+    line-height: 1.8;
+    color: var(--color-ink);
+  }
+
+  .after__tel {
+    font-weight: 700;
+    white-space: nowrap;
+  }
+
+  @media (max-width: 600px) {
+    .after { padding: var(--space-4) var(--space-4); }
   }
 
   @media (max-width: 980px) {
