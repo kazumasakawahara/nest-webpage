@@ -140,6 +140,7 @@
 
       .out h2 { margin: 0 0 4px; font-size: 20px; color: var(--green-dark); }
       .out p { font-size: 16px; line-height: 1.75; margin-bottom: 12px; }
+      .out .made { margin: 0; padding: 10px 14px; background: var(--hint); border-radius: 12px; }
       .fields { display: grid; gap: 12px; }
       .file { position: absolute; width: 1px; height: 1px; opacity: 0; }
       .toast {
@@ -177,6 +178,7 @@
         fmtDateJa, toDiaryMarkdown, toBackupJson, fromBackupJson,
         type Note,
       } from '../../../lib/takusu-note';
+      import { PAGE, STYLE, bookletBlocks, paginate, buildPdf, type LineKind } from '../../../lib/takusu-pdf';
 
       const app = document.getElementById('app')!;
 
@@ -190,13 +192,16 @@
         }
       }
       let saveFailed = false;
+      /** できあがった冊子（押し直した時にすぐ送れるよう取っておく）。書き直したら作り直す */
+      let pdfReady: { name: string; bytes: Uint8Array } | null = null;
       function save() {
+        pdfReady = null;
         try {
           localStorage.setItem(STORE_KEY, JSON.stringify(note));
           saveFailed = false;
         } catch {
           // プライベートブラウズなどで保存できない時。黙って失うより、はっきり知らせる
-          if (!saveFailed) toast('このスマホに保存できませんでした。控えを取ってください');
+          if (!saveFailed) toast('このスマホに保存できませんでした。ノートを自分あてに送って、保存しておいてください');
           saveFailed = true;
         }
       }
@@ -254,8 +259,8 @@
             </ul>
             ${done > 0 ? `
               <button class="btn btn--line" data-act="review">書いたものを見る</button>
-              <button class="btn btn--line" data-act="use">冊子にする・控えを取る</button>` : `
-              <button class="btn btn--quiet" data-act="use">前に取った控えから戻す</button>`}
+              <button class="btn btn--line" data-act="use">冊子にする・ノートを保存しておく</button>` : `
+              <button class="btn btn--quiet" data-act="use">前に書いたノートを読み込む</button>`}
             <p class="small">書いたものは、このスマホの中だけに残ります。nest には届きません。</p>
             <p class="small"><a href="/members/my-note/">会員ページへ戻る</a></p>
           </div>`);
@@ -390,12 +395,12 @@
             ${done === 0
               ? '<p class="lead">まだ何も書いていません。</p><button class="btn" data-act="start">書き始める</button>'
               : bookletHtml(true) + `
-                <button class="btn no-print" data-act="use">冊子にする・控えを取る</button>
+                <button class="btn no-print" data-act="use">冊子にする・ノートを保存しておく</button>
                 ${nextUnanswered(note) ? '<button class="btn btn--line no-print" data-act="start">続きから書く</button>' : ''}`}
           </div>`);
       }
 
-      // ---------- 冊子にする・控えを取る ----------
+      // ---------- 冊子にする・ノートを保存しておく ----------
       let confirmWipe = false;
       let pendingRestore: Note | null = null;
 
@@ -407,19 +412,23 @@
             ${done > 0 ? `
             <section class="card out">
               <h2>冊子にする</h2>
-              <p>印刷するか、PDF にして、支援する人に渡せます。表紙に入れる名前は、書かなくても構いません。</p>
+              <p>書いたものを1つの冊子（PDF）にして、LINE やメールで支援する人に送れます。表紙に入れる名前は、書かなくても構いません。</p>
               <div class="fields">
                 <div><label class="lab" for="childName">お子さんの呼び名<small>例：そら</small></label>
                   <input type="text" id="childName" maxlength="40" value="${esc(note.childName)}" /></div>
                 <div><label class="lab" for="writer">書いた人<small>例：母</small></label>
                   <input type="text" id="writer" maxlength="40" value="${esc(note.writer)}" /></div>
-                <button class="btn" data-act="print">印刷・PDF にする</button>
+                ${pdfReady ? `
+                <p class="made"><b>冊子ができました。</b>下のボタンを押して、送り先を選んでください。</p>
+                <button class="btn" data-act="pdf-send">冊子を送る</button>` : `
+                <button class="btn" data-act="pdf">冊子を作って送る</button>`}
+                <button class="btn btn--quiet" data-act="print">紙に印刷する</button>
               </div>
             </section>
             <section class="card out">
-              <h2>控えを取っておく</h2>
-              <p>ノートはこのスマホの中だけにあります。機種を替える前や、時々、控えを自分あてに送っておいてください。</p>
-              <button class="btn btn--line" data-act="backup">控えを自分に送る</button>
+              <h2>ノートを保存しておく</h2>
+              <p>ノートはこのスマホの中だけにあります。スマホが壊れたり、機種を替えたりすると消えてしまうので、時々、ノートを自分あてに送って、スマホの外にも保存しておいてください。</p>
+              <button class="btn btn--line" data-act="backup">ノートを自分あてに送る</button>
             </section>
             <section class="card out">
               <h2>「わが子のバイブル」へ渡す</h2>
@@ -427,19 +436,19 @@
               <button class="btn btn--line" data-act="diary">バイブル用に書き出す</button>
             </section>` : ''}
             <section class="card out">
-              <h2>控えから戻す</h2>
-              <p>前に取った控え（takusu-note で始まるファイル）を選ぶと、ノートが元に戻ります。</p>
+              <h2>前に書いたノートを読み込む</h2>
+              <p>保存しておいたノートのファイル（takusu-note で始まる名前）を選ぶと、このスマホで続きが書けます。機種を替えた時に使います。</p>
               ${pendingRestore ? `
-                <p><b>今このスマホにあるノートは、控えの内容に置き換わります。よろしいですか。</b></p>
+                <p><b>今このスマホにあるノートは、選んだファイルの内容に置き換わります。よろしいですか。</b></p>
                 <div class="two"><button class="btn btn--line" data-act="restore-cancel">やめる</button>
                   <button class="btn" data-act="restore-ok">置き換える</button></div>` : `
-                <label class="btn btn--quiet" for="restore" style="display:grid;place-items:center">控えのファイルを選ぶ</label>
+                <label class="btn btn--quiet" for="restore" style="display:grid;place-items:center">ノートのファイルを選ぶ</label>
                 <input class="file" type="file" id="restore" accept=".json,application/json,text/plain" />`}
             </section>
             ${done > 0 ? `
             <section class="card out">
               <h2>このスマホから消す</h2>
-              <p>書いたものを全部消します。元には戻せません。先に控えを取ることをお勧めします。</p>
+              <p>書いたものを全部消します。元には戻せません。先に、ノートを自分あてに送って保存しておくことをお勧めします。</p>
               ${confirmWipe ? `
                 <div class="two"><button class="btn btn--line" data-act="wipe-cancel">やめる</button>
                   <button class="btn btn--warn" data-act="wipe-ok">本当に消す</button></div>`
@@ -458,16 +467,21 @@
         save();
       }
 
-      /** ファイルとして渡す。共有の画面が出せるスマホではそれを使い、だめなら保存する */
-      async function handOver(filename: string, text: string, mime: string, title: string) {
-        const file = new File([text], filename, { type: mime });
+      /**
+       * ファイルとして渡す。共有の画面が出せるスマホではそれを使い、だめなら保存する。
+       * 押してから時間がたっていて共有の画面を開けなかった時は 'again' を返す（もう一度押してもらう）。
+       */
+      async function handOver(filename: string, data: string | Uint8Array, mime: string, title: string): Promise<'done' | 'again'> {
+        const file = new File([data as BlobPart], filename, { type: mime });
         const nav = navigator as Navigator & { canShare?: (d: ShareData) => boolean };
         if (nav.share && nav.canShare?.({ files: [file] })) {
           try {
             await nav.share({ files: [file], title });
-            return;
+            return 'done';
           } catch (e) {
-            if ((e as Error).name === 'AbortError') return; // 自分で閉じた
+            const name = (e as Error).name;
+            if (name === 'AbortError') return 'done'; // 自分で閉じた
+            if (name === 'NotAllowedError') return 'again';
           }
         }
         const url = URL.createObjectURL(file);
@@ -479,6 +493,70 @@
         a.remove();
         setTimeout(() => URL.revokeObjectURL(url), 1000);
         toast('ファイルを保存しました');
+        return 'done';
+      }
+
+      // ---------- 冊子を PDF にする ----------
+      const FONT = "system-ui, -apple-system, 'Hiragino Kaku Gothic ProN', 'Yu Gothic', 'Meiryo', 'Noto Sans JP', 'Noto Sans CJK JP', sans-serif";
+      const COLOR: Record<LineKind, string> = {
+        title: '#1a3d18', meta: '#5a5448', h2: '#1a3d18', h3: '#2d5a27',
+        body: '#2a2620', thought: '#2a2620', when: '#6e6757', foot: '#6e6757',
+      };
+      const fontOf = (kind: LineKind) => `${STYLE[kind].bold ? '700' : '400'} ${STYLE[kind].size}px ${FONT}`;
+
+      async function makePdf(): Promise<Uint8Array> {
+        const canvas = document.createElement('canvas');
+        canvas.width = PAGE.width;
+        canvas.height = PAGE.height;
+        const ctx = canvas.getContext('2d')!;
+        ctx.textBaseline = 'middle';
+        const pages = paginate(bookletBlocks(note), (kind) => {
+          const font = fontOf(kind);
+          return (s) => { ctx.font = font; return ctx.measureText(s).width; };
+        });
+        const right = PAGE.width - PAGE.marginX;
+        const jpegs: Uint8Array[] = [];
+        for (let i = 0; i < pages.length; i++) {
+          ctx.fillStyle = '#ffffff';
+          ctx.fillRect(0, 0, PAGE.width, PAGE.height);
+          for (const line of pages[i]) {
+            const st = STYLE[line.kind];
+            if (line.kind === 'thought') {
+              // 「親の思い」は薄い色の地に、左に線を引いて、事実と見分けられるようにする
+              ctx.fillStyle = '#f5f1e4';
+              ctx.fillRect(PAGE.marginX, line.y, right - PAGE.marginX, st.lineHeight);
+              ctx.fillStyle = '#c9b45a';
+              ctx.fillRect(PAGE.marginX, line.y, 7, st.lineHeight);
+            }
+            if (line.kind === 'foot' && line.first) {
+              ctx.fillStyle = '#ddd5c0';
+              ctx.fillRect(PAGE.marginX, line.y - 14, right - PAGE.marginX, 2);
+            }
+            ctx.font = fontOf(line.kind);
+            ctx.fillStyle = COLOR[line.kind];
+            ctx.textAlign = 'left';
+            ctx.fillText(line.text, PAGE.marginX + st.indent, line.y + st.lineHeight / 2);
+            if (line.kind === 'h2') {
+              ctx.fillStyle = '#1a3d18';
+              ctx.fillRect(PAGE.marginX, line.y + st.lineHeight + 2, right - PAGE.marginX, 3);
+            }
+          }
+          ctx.font = `400 20px ${FONT}`;
+          ctx.fillStyle = '#6e6757';
+          ctx.textAlign = 'center';
+          ctx.fillText(`${i + 1} / ${pages.length}`, PAGE.width / 2, PAGE.height - 64);
+          const blob = await new Promise<Blob>((ok, ng) =>
+            canvas.toBlob((b) => (b ? ok(b) : ng(new Error('toBlob'))), 'image/jpeg', 0.85));
+          jpegs.push(new Uint8Array(await blob.arrayBuffer()));
+        }
+        return buildPdf(jpegs, PAGE.width, PAGE.height);
+      }
+
+      async function sendPdf() {
+        if (!pdfReady) return;
+        const result = await handOver(pdfReady.name, pdfReady.bytes, 'application/pdf', 'わが子を託すノート（冊子）');
+        // 作るのに時間がかかって共有の画面が開けなかった時は、「冊子を送る」のボタンを出す
+        if (result === 'again') renderUse();
       }
 
       const stamp = () => {
@@ -498,7 +576,7 @@
         const input = e.target as HTMLInputElement;
         if (input.id !== 'restore' || !input.files?.[0]) return;
         const restored = fromBackupJson(await input.files[0].text());
-        if (!restored) { toast('このノートの控えではないようです'); input.value = ''; return; }
+        if (!restored) { toast('このノートのファイルではないようです'); input.value = ''; return; }
         if (answeredCount(note) === 0) {
           note = restored; save(); toast('ノートを戻しました'); renderHome();
         } else {
@@ -506,7 +584,7 @@
         }
       });
 
-      app.addEventListener('click', (e) => {
+      app.addEventListener('click', async (e) => {
         const el = (e.target as HTMLElement).closest<HTMLElement>('[data-act],[data-theme],[data-fix],[data-add],[data-edit]');
         if (!el) return;
         if (el.dataset.theme) {
@@ -554,6 +632,17 @@
             return openNew(current);
           }
           case 'next': return goNext();
+          case 'pdf':
+            keepNames();
+            toast('冊子を作っています');
+            try {
+              pdfReady = { name: `takusu-note-sasshi-${stamp()}.pdf`, bytes: await makePdf() };
+            } catch {
+              pdfReady = null;
+              return toast('冊子を作れませんでした。「紙に印刷する」をお試しください');
+            }
+            return void sendPdf();
+          case 'pdf-send': return void sendPdf();
           case 'print':
             keepNames();
             app.innerHTML = `<div class="in">${bookletHtml(false)}
@@ -561,7 +650,7 @@
             window.scrollTo(0, 0);
             return void setTimeout(() => window.print(), 100);
           case 'backup':
-            return void handOver(`takusu-note-hikae-${stamp()}.json`, toBackupJson(note), 'application/json', 'わが子を託すノートの控え');
+            return void handOver(`takusu-note-hikae-${stamp()}.json`, toBackupJson(note), 'application/json', 'わが子を託すノート（保存用）');
           case 'diary':
             return void handOver(`takusu-note-nikki-${stamp()}.md`, toDiaryMarkdown(note), 'text/markdown', 'わが子を託すノート（日記の形）');
           case 'restore-cancel': pendingRestore = null; return renderUse();
