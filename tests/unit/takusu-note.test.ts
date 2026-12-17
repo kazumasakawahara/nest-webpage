@@ -208,3 +208,94 @@ describe('冊子の PDF', () => {
     });
   });
 });
+
+import { MOSHIMO } from '../../src/lib/moshimo-note';
+import { TAKUSU } from '../../src/lib/takusu-note';
+
+describe('もしもの時のノート', () => {
+  const qs = MOSHIMO.themes.flatMap((t) => t.questions);
+
+  it('6つのまとまりで18問。id は重ならず、わが子を託すノートとも重ならない', () => {
+    expect(MOSHIMO.themes).toHaveLength(6);
+    expect(qs).toHaveLength(18);
+    const ids = new Set(qs.map((q) => q.id));
+    expect(ids.size).toBe(18);
+    for (const q of ALL_QUESTIONS) expect(ids.has(q.id)).toBe(false);
+    expect(MOSHIMO.storeKey).not.toBe(TAKUSU.storeKey);
+  });
+
+  it('1枚にするまとまり（最初の1日）が実際にある', () => {
+    expect(MOSHIMO.themes.some((t) => t.key === MOSHIMO.quick?.themeKey)).toBe(true);
+  });
+
+  it('保存用のファイルは、もう1冊のノートでは読み込めない', () => {
+    const note = emptyNote();
+    note.writer = '母';
+    note.answers.m2 = [{ fact: 'まず妹に来てもらう', thought: '', ts: 1 }];
+    const file = toBackupJson(note, MOSHIMO);
+    expect(fromBackupJson(file, MOSHIMO)?.answers.m2?.[0].fact).toBe('まず妹に来てもらう');
+    expect(fromBackupJson(file)).toBeNull();
+    expect(fromBackupJson(toBackupJson(sample()), MOSHIMO)).toBeNull();
+  });
+
+  it('次の問いと冊子は、このノートの問いで組む', () => {
+    const note = emptyNote();
+    note.writer = '花子';
+    note.answers.m1 = [{ fact: '長女', thought: '', ts: 0 }];
+    note.answers.m9 = [{ fact: '地元の銀行', thought: '通帳はたんす', ts: 0 }];
+    expect(nextUnanswered(note, MOSHIMO)?.id).toBe('m2');
+    const all = bookletBlocks(note, MOSHIMO);
+    expect(all[0].text).toBe('もしもの時のノート');
+    expect(all[1].text).toBe('花子が、自分のことを書きました');
+    expect(all.filter((b) => b.kind === 'h2').map((b) => b.text)).toEqual(['最初の1日', '手続きの手がかり']);
+    expect(all.find((b) => b.kind === 'thought')?.text).toBe('補足：通帳はたんす');
+    const one = bookletBlocks(note, MOSHIMO, { themeKey: 'saisho', title: 'もしもの時、最初の1日' });
+    expect(one[0].text).toBe('もしもの時、最初の1日');
+    expect(one.filter((b) => b.kind === 'h2').map((b) => b.text)).toEqual(['最初の1日']);
+  });
+});
+
+import { hasContent, photoIdsOf, photosFromBackup } from '../../src/lib/takusu-note';
+import { fitPhoto, PHOTO_MAX } from '../../src/lib/takusu-pdf';
+
+describe('写真', () => {
+  const withPhoto = (): Note => {
+    const note = emptyNote();
+    note.answers.m5 = [{ fact: '', thought: '', ts: 5, photos: ['p1', 'p2'] }];
+    note.answers.m1 = [{ fact: '長女', thought: '', ts: 1 }];
+    return note;
+  };
+
+  it('写真だけの答えも、書いたことにする。読み直しても写真の番号が残る', () => {
+    const note = withPhoto();
+    expect(hasContent(note.answers.m5[0])).toBe(true);
+    pruneEmpty(note);
+    expect(note.answers.m5).toHaveLength(1);
+    expect(photoIdsOf(note).sort()).toEqual(['p1', 'p2']);
+    const again = parseNote(JSON.parse(JSON.stringify(note)), MOSHIMO);
+    expect(again.answers.m5[0].photos).toEqual(['p1', 'p2']);
+    expect(again.answers.m1[0].photos).toBeUndefined();
+  });
+
+  it('保存用のファイルに写真を入れて、取り出せる。絵でないものは受け取らない', () => {
+    const file = toBackupJson(withPhoto(), MOSHIMO, { p1: 'data:image/jpeg;base64,AAAA', p2: 'javascript:alert(1)' });
+    expect(photosFromBackup(file, MOSHIMO)).toEqual({ p1: 'data:image/jpeg;base64,AAAA' });
+    expect(photosFromBackup(file)).toEqual({});
+    expect(fromBackupJson(file, MOSHIMO)?.answers.m5[0].photos).toEqual(['p1', 'p2']);
+  });
+
+  it('冊子では、文の次に写真を置く。大きい写真は上限に収め、読めない写真は飛ばす', () => {
+    const note = withPhoto();
+    note.answers.m5[0].fact = '内科は駅前の医院';
+    const blocks = bookletBlocks(note, MOSHIMO);
+    const i = blocks.findIndex((b) => b.text === '内科は駅前の医院');
+    expect(blocks.slice(i + 1, i + 3)).toEqual([{ kind: 'photo', text: 'p1' }, { kind: 'photo', text: 'p2' }]);
+    expect(fitPhoto(1400, 1050)).toEqual({ width: 560, height: 420 });
+    expect(fitPhoto(1050, 1400).height).toBe(PHOTO_MAX.height);
+    expect(fitPhoto(200, 100)).toEqual({ width: 200, height: 100 });
+    const pages = paginate(blocks, () => (s: string) => Array.from(s).length * 10, (id) => (id === 'p1' ? 400 : 0));
+    const photos = pages.flat().filter((l) => l.kind === 'photo');
+    expect(photos.map((l) => l.text)).toEqual(['p1']);
+    expect(photos[0].height).toBe(400);
+  });
+});

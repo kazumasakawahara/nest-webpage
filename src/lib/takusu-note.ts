@@ -191,6 +191,72 @@ export const THEMES: Theme[] = [
 export const ALL_QUESTIONS: Question[] = THEMES.flatMap((t) => t.questions);
 
 /**
+ * ノート1冊ぶんの決まりごと。画面（src/components/apps/NoteApp.astro）は、これを受け取って動く。
+ * 「わが子を託すノート」と「もしもの時のノート」は、問いと言葉が違うだけで、作りは同じ。
+ */
+export interface Book {
+  /** 保存するファイルの名前の頭と、保存したファイルの見分けに使う */
+  id: string;
+  /** 端末の中の置き場所の名前（localStorage のキー） */
+  storeKey: string;
+  title: string;
+  /** はじめの画面の最初の一文 */
+  lead: string;
+  /** はじめの画面に出す注意書き（なければ出さない） */
+  caution?: string;
+  themes: Theme[];
+  /** 2つ目の欄のふつうの見出しと、欄の中の薄い文字 */
+  thoughtLabel: string;
+  thoughtPlaceholder: string;
+  /** 問いに専用の見出し（thoughtLabel）がある時の、欄の中の薄い文字 */
+  ownThoughtPlaceholder: string;
+  /** 冊子で、2つ目の欄の中身の頭に付ける言葉 */
+  thoughtPrefix: string;
+  /** 冊子の表紙に入れる名前の欄 */
+  nameFields: { key: 'childName' | 'writer'; label: string; example: string }[];
+  /** 「冊子にする」の説明 */
+  bookletIntro: string;
+  bookletTitle: (note: Note) => string;
+  bookletMeta: (note: Note) => string;
+  bookletFoot: string;
+  /** 「日記からつくる、わが子のバイブル」の形で書き出せるか */
+  diary: boolean;
+  /** 1つのまとまりだけを1枚にして渡す（「最初の1日」など）。なければ出さない */
+  quick?: { themeKey: string; heading: string; text: string; button: string; title: string };
+  /** 「冊子にする」の画面の下に出す、関連する案内（なければ出さない） */
+  more?: { heading: string; text: string; href: string; label: string };
+  /** 写真を付ける所に出す一言 */
+  photoHint: string;
+  /** はじめの画面の下に出す、戻り先 */
+  back: { href: string; label: string };
+}
+
+export const TAKUSU: Book = {
+  id: 'takusu-note',
+  storeKey: 'takusu-note-v1',
+  title: 'わが子を託すノート',
+  lead: 'お子さんのことを、話して残すノートです。1つ答えるのに2〜3分。今日は1つだけでも大丈夫です。',
+  themes: THEMES,
+  thoughtLabel: THOUGHT_LABEL,
+  thoughtPlaceholder: THOUGHT_PLACEHOLDER,
+  ownThoughtPlaceholder: '親としての今の気持ち',
+  thoughtPrefix: '親の思い',
+  nameFields: [
+    { key: 'childName', label: 'お子さんの呼び名', example: 'そら' },
+    { key: 'writer', label: '書いた人', example: '母' },
+  ],
+  bookletIntro: '書いたものを1つの冊子（PDF）にして、LINE やメールで支援する人に送れます。表紙に入れる名前は、書かなくても構いません。',
+  bookletTitle: (note) => (note.childName.trim() ? `${note.childName.trim()}さんのこと` : 'わが子のこと'),
+  bookletMeta: (note) => `親が書いた記録です${note.writer.trim() ? `（書いた人：${note.writer.trim()}）` : ''}`,
+  bookletFoot: '書いた日の様子です。本人は変わっていきます。今の気持ちは、いつも本人に確かめてください。「親の思い」は親の受けとめで、本人の事実とは分けて書いてあります。',
+  diary: true,
+  photoHint: 'お気に入りの物、落ち着く場所、薬など、見れば分かるものを撮って付けられます。',
+  back: { href: '/members/my-note/', label: '会員ページへ戻る' },
+};
+
+const questionsOf = (book: Book): Question[] => book.themes.flatMap((t) => t.questions);
+
+/**
  * 1つの問いへの答え1件。fact＝あったこと、thought＝おもったこと。
  * 1つの問いに、いくつでも書ける（希望どおりにしなかったことは1つとは限らない）。
  */
@@ -199,6 +265,18 @@ export interface Answer {
   thought: string;
   /** 最後に書いた時刻（ミリ秒） */
   ts: number;
+  /** 付けた写真の番号。写真そのものは端末の別の置き場所（src/lib/note-photos.ts）にある */
+  photos?: string[];
+}
+
+/** 文か写真が、1つでも入っているか */
+export function hasContent(a: Answer): boolean {
+  return a.fact.trim() !== '' || a.thought.trim() !== '' || (a.photos?.length ?? 0) > 0;
+}
+
+/** ノートに付いている写真の番号を、すべて集める */
+export function photoIdsOf(note: Note): string[] {
+  return Object.values(note.answers).flatMap((list) => list.flatMap((a) => a.photos ?? []));
 }
 
 export interface Note {
@@ -221,14 +299,16 @@ function readAnswer(a: unknown): Answer | null {
   const fact = typeof ar.fact === 'string' ? ar.fact : '';
   const thought = typeof ar.thought === 'string' ? ar.thought : '';
   const ts = typeof ar.ts === 'number' && Number.isFinite(ar.ts) ? ar.ts : 0;
-  return fact.trim() || thought.trim() ? { fact, thought, ts } : null;
+  const photos = Array.isArray(ar.photos) ? ar.photos.filter((p): p is string => typeof p === 'string' && p !== '') : [];
+  const answer: Answer = photos.length ? { fact, thought, ts, photos } : { fact, thought, ts };
+  return hasContent(answer) ? answer : null;
 }
 
 /**
- * 保存されていた値や、控えのファイルの中身を、壊れていても落ちない形で読む。
+ * 保存されていた値や、保存用のファイルの中身を、壊れていても落ちない形で読む。
  * 1つの問いに1件だけだった頃の形（配列でない）も読める。
  */
-export function parseNote(raw: unknown): Note {
+export function parseNote(raw: unknown, book: Book = TAKUSU): Note {
   const note = emptyNote();
   if (!raw || typeof raw !== 'object') return note;
   const r = raw as Record<string, unknown>;
@@ -236,7 +316,7 @@ export function parseNote(raw: unknown): Note {
   if (typeof r.writer === 'string') note.writer = r.writer.slice(0, 40);
   const answers = r.answers;
   if (answers && typeof answers === 'object') {
-    for (const q of ALL_QUESTIONS) {
+    for (const q of questionsOf(book)) {
       const v = (answers as Record<string, unknown>)[q.id];
       const list = (Array.isArray(v) ? v : [v]).map(readAnswer).filter((a): a is Answer => a !== null);
       if (list.length) note.answers[q.id] = list;
@@ -248,7 +328,7 @@ export function parseNote(raw: unknown): Note {
 /** 中身が空になった答えを取り除く（書いて消した時など） */
 export function pruneEmpty(note: Note): void {
   for (const id of Object.keys(note.answers)) {
-    const kept = note.answers[id].filter((a) => a.fact.trim() !== '' || a.thought.trim() !== '');
+    const kept = note.answers[id].filter(hasContent);
     if (kept.length) note.answers[id] = kept;
     else delete note.answers[id];
   }
@@ -256,7 +336,7 @@ export function pruneEmpty(note: Note): void {
 
 /** その問いに書いてある答え（空のものは除く） */
 export function entriesOf(note: Note, id: string): Answer[] {
-  return (note.answers[id] ?? []).filter((a) => a.fact.trim() !== '' || a.thought.trim() !== '');
+  return (note.answers[id] ?? []).filter(hasContent);
 }
 
 export function isAnswered(note: Note, id: string): boolean {
@@ -268,8 +348,8 @@ export function answeredCount(note: Note, questions: Question[] = ALL_QUESTIONS)
 }
 
 /** まだ書いていない最初の問い。全部書いてあれば null */
-export function nextUnanswered(note: Note): Question | null {
-  return ALL_QUESTIONS.find((q) => !isAnswered(note, q.id)) ?? null;
+export function nextUnanswered(note: Note, book: Book = TAKUSU): Question | null {
+  return questionsOf(book).find((q) => !isAnswered(note, q.id)) ?? null;
 }
 
 export function fmtDateJa(ts: number): string {
@@ -320,17 +400,34 @@ export function toDiaryMarkdown(note: Note): string {
   return parts.join('\n\n') + (parts.length ? '\n' : '');
 }
 
-/** 控え（機種を替える時などに自分あてに送っておくもの）。そのまま読み戻せる */
-export function toBackupJson(note: Note): string {
-  return JSON.stringify({ app: 'takusu-note', version: 2, note }, null, 2);
+/** 保存用のファイル（機種を替える時などに自分あてに送っておくもの）。そのまま読み戻せる */
+export function toBackupJson(note: Note, book: Book = TAKUSU, photos: Record<string, string> = {}): string {
+  // photos は、写真の番号から中身（data: で始まる文字列）への対応。写真がなければ入れない
+  const body = Object.keys(photos).length ? { app: book.id, version: 3, note, photos } : { app: book.id, version: 2, note };
+  return JSON.stringify(body, null, 2);
 }
 
-/** 控えの中身を読む。このノートの控えでなければ null */
-export function fromBackupJson(text: string): Note | null {
+/** 保存用のファイルに入っている写真（番号から中身への対応）。なければ空 */
+export function photosFromBackup(text: string, book: Book = TAKUSU): Record<string, string> {
   try {
     const parsed = JSON.parse(text);
-    if (!parsed || parsed.app !== 'takusu-note' || !parsed.note) return null;
-    return parseNote(parsed.note);
+    if (!parsed || parsed.app !== book.id || !parsed.photos || typeof parsed.photos !== 'object') return {};
+    const out: Record<string, string> = {};
+    for (const [id, data] of Object.entries(parsed.photos)) {
+      if (typeof data === 'string' && data.startsWith('data:image/')) out[id] = data;
+    }
+    return out;
+  } catch {
+    return {};
+  }
+}
+
+/** 保存用のファイルの中身を読む。このノートのものでなければ null */
+export function fromBackupJson(text: string, book: Book = TAKUSU): Note | null {
+  try {
+    const parsed = JSON.parse(text);
+    if (!parsed || parsed.app !== book.id || !parsed.note) return null;
+    return parseNote(parsed.note, book);
   } catch {
     return null;
   }

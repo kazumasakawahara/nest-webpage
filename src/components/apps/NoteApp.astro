@@ -1,0 +1,840 @@
+---
+/**
+ * スマホで話して残すノートの画面。問いと言葉は book（src/lib/note-books.ts）で決まる。
+ * 「わが子を託すノート」（/apps/takusu-note/）と「もしもの時のノート」（/apps/moshimo-note/）が使う。
+ */
+import { BOOKS } from '~/lib/note-books';
+
+interface Props {
+  book: 'takusu' | 'moshimo';
+  description: string;
+}
+const { book, description } = Astro.props;
+const title = BOOKS[book].title;
+---
+<!doctype html>
+<html lang="ja" data-book={book}>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <title>{title}</title>
+    <meta name="description" content={description} />
+    <meta name="robots" content="noindex, nofollow" />
+    <meta name="theme-color" content="#1a3d18" />
+    <style is:global>
+      /* 単体で動くアプリ。サイトの global.css は読み込まない。
+         高齢の親御さんがスマホで使うので、文字は大きく、ボタンは1画面に少なく。 */
+      :root {
+        --cream: #faf6ef;
+        --paper: #ffffff;
+        --ink: #2a2620;
+        --ink-soft: #5a5448;
+        --green: #2d5a27;
+        --green-dark: #1a3d18;
+        --sand: #f0ead8;
+        --line: #ddd5c0;
+        --hint: #fff6d6;
+        --thought: #f5f1e4;
+        --warn: #8a2a1a;
+      }
+      * { box-sizing: border-box; }
+      html, body { margin: 0; }
+      body {
+        background: var(--cream);
+        color: var(--ink);
+        font-family: system-ui, -apple-system, 'Hiragino Kaku Gothic ProN', 'Yu Gothic', 'Meiryo', sans-serif;
+        -webkit-text-size-adjust: 100%;
+        line-height: 1.8;
+      }
+      #app { max-width: 640px; margin: 0 auto; min-height: 100vh; padding: 0 0 56px; }
+      .bar {
+        position: sticky; top: 0; z-index: 5;
+        display: flex; align-items: center; justify-content: space-between; gap: 10px;
+        min-height: 56px; padding: 8px 16px;
+        background: var(--green-dark); color: var(--cream);
+      }
+      .bar h1 { margin: 0; font-size: 18px; font-weight: 700; }
+      .bar .count { font-size: 15px; white-space: nowrap; }
+      .bar button {
+        min-height: 40px; padding: 0 14px; font-size: 15px; font-weight: 700;
+        color: var(--cream); background: transparent;
+        border: 1px solid rgba(250, 246, 239, 0.6); border-radius: 999px;
+      }
+      .in { padding: 20px 16px; display: grid; gap: 16px; }
+      button { font-family: inherit; cursor: pointer; touch-action: manipulation; }
+      button:active { opacity: 0.7; }
+      button:focus-visible, a:focus-visible, textarea:focus-visible, input:focus-visible {
+        outline: 3px solid #d97757; outline-offset: 2px;
+      }
+      p { margin: 0; }
+      h1:focus { outline: none; }
+      .lead { font-size: 18px; }
+      .small { font-size: 15px; color: var(--ink-soft); line-height: 1.75; }
+
+      .btn {
+        display: block; width: 100%; min-height: 56px; padding: 12px 18px;
+        font-size: 19px; font-weight: 700; text-align: center; text-decoration: none;
+        color: #fff; background: var(--green); border: 2px solid var(--green); border-radius: 999px;
+      }
+      .btn--line { color: var(--green-dark); background: var(--paper); }
+      .btn--quiet { min-height: 48px; font-size: 16px; color: var(--ink-soft); background: transparent; border-color: var(--line); }
+      .btn--warn { color: #fff; background: var(--warn); border-color: var(--warn); }
+      .two { display: grid; grid-template-columns: 1fr 1.4fr; gap: 10px; }
+
+      .card { background: var(--paper); border: 1px solid var(--line); border-radius: 14px; padding: 16px; }
+      .prog { font-size: 17px; }
+      .prog b { font-size: 24px; color: var(--green); }
+      .track { height: 10px; margin-top: 10px; background: var(--sand); border-radius: 9px; overflow: hidden; }
+      .track i { display: block; height: 100%; background: var(--green); border-radius: 9px; }
+
+      .themes { display: grid; gap: 10px; margin: 0; padding: 0; list-style: none; }
+      .theme {
+        display: flex; align-items: center; justify-content: space-between; gap: 12px;
+        width: 100%; min-height: 72px; padding: 12px 16px; text-align: left;
+        color: var(--ink); background: var(--paper); border: 1px solid var(--line); border-radius: 14px;
+      }
+      .theme b { display: block; font-size: 20px; color: var(--green-dark); line-height: 1.4; }
+      .theme span { font-size: 15px; color: var(--ink-soft); line-height: 1.5; }
+      .theme em {
+        flex: none; font-style: normal; font-size: 15px; padding: 4px 12px;
+        background: var(--sand); border-radius: 999px; white-space: nowrap;
+      }
+      .theme em.done { background: var(--green); color: #fff; }
+
+      .q { font-size: 24px; font-weight: 700; line-height: 1.55; color: var(--green-dark); }
+      .ex { font-size: 16px; color: var(--ink-soft); line-height: 1.7; }
+      label.lab { display: block; font-size: 18px; font-weight: 700; margin-bottom: 6px; }
+      label.lab small { display: block; font-size: 15px; font-weight: 400; color: var(--ink-soft); }
+      textarea, input[type='text'] {
+        display: block; width: 100%; font: inherit; font-size: 18px; line-height: 1.7; color: var(--ink);
+        padding: 12px 14px; background: var(--paper); border: 2px solid var(--green); border-radius: 14px;
+      }
+      textarea { min-height: 150px; resize: vertical; }
+      textarea.sub { min-height: 96px; border: 1px solid #b9b19c; }
+      input[type='text'] { border: 1px solid #b9b19c; }
+      .mic {
+        display: flex; align-items: center; gap: 12px; padding: 12px 14px;
+        font-size: 16px; line-height: 1.6; background: var(--hint); border-radius: 12px;
+      }
+      .mic svg { flex: none; width: 40px; height: 40px; }
+
+      /* 冊子（書いたものを見る。印刷もこの形） */
+      .booklet { background: var(--paper); border: 1px solid var(--line); border-radius: 8px; padding: 20px 18px; }
+      .booklet__title { margin: 0; font-size: 22px; color: var(--green-dark); }
+      .booklet__meta { font-size: 14px; color: var(--ink-soft); margin-top: 4px; }
+      .booklet h2 {
+        margin: 22px 0 8px; padding-bottom: 6px; font-size: 20px; color: var(--green-dark);
+        border-bottom: 2px solid var(--green-dark);
+      }
+      .entry { margin-top: 14px; break-inside: avoid; }
+      .qhead { margin: 16px 0 0; font-size: 16px; color: var(--green); break-after: avoid; }
+      .qhead + .entry { margin-top: 4px; }
+      .entry + .entry { padding-top: 12px; border-top: 1px dashed var(--line); }
+      .add { margin-top: 10px; min-height: 40px; padding: 0 14px; font-size: 15px; font-weight: 700; color: var(--green-dark); background: var(--paper); border: 1px dashed var(--green); border-radius: 999px; }
+      .prev__head { font-size: 16px; font-weight: 700; }
+      .prev ul { margin: 8px 0 0; padding: 0; list-style: none; display: grid; gap: 8px; }
+      .prev li { display: flex; align-items: center; justify-content: space-between; gap: 10px; font-size: 16px; line-height: 1.6; }
+      .prev li .fix { flex: none; }
+      .entry p { font-size: 17px; white-space: pre-wrap; }
+      .entry .thought {
+        margin-top: 8px; padding: 8px 12px; font-size: 16px;
+        background: var(--thought); border-left: 4px solid #c9b45a;
+      }
+      .entry .when { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-top: 6px; font-size: 13px; color: #6e6757; }
+      .fix {
+        min-height: 36px; padding: 0 14px; font-size: 14px; font-weight: 700;
+        color: var(--green-dark); background: var(--paper); border: 1px solid var(--green); border-radius: 999px;
+      }
+      .booklet__foot { margin-top: 22px; padding-top: 10px; font-size: 13px; color: #6e6757; border-top: 1px solid var(--line); line-height: 1.7; }
+
+      .out h2 { margin: 0 0 4px; font-size: 20px; color: var(--green-dark); }
+      .out p { font-size: 16px; line-height: 1.75; margin-bottom: 12px; }
+      .photo-add { display: grid; gap: 10px; }
+      .pics { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 8px; }
+      .pic { display: grid; gap: 6px; justify-items: start; }
+      .pic img { display: block; max-width: 100%; width: 220px; max-height: 220px; object-fit: contain; background: #fff; border: 1px solid var(--line); border-radius: 8px; }
+      .booklet .pic img { width: auto; max-width: 100%; max-height: 300px; }
+      .caution { margin: 0; padding: 12px 14px; font-size: 16px; line-height: 1.7; background: var(--hint); border-left: 5px solid #c9b45a; border-radius: 8px; }
+      .out .made { margin: 0; padding: 10px 14px; background: var(--hint); border-radius: 12px; }
+      .fields { display: grid; gap: 12px; }
+      .file { position: absolute; width: 1px; height: 1px; opacity: 0; }
+      .toast {
+        position: fixed; left: 50%; bottom: 24px; transform: translateX(-50%); z-index: 20;
+        max-width: 90vw; padding: 12px 20px; font-size: 16px; color: #fff;
+        background: var(--green-dark); border-radius: 999px;
+      }
+      [hidden] { display: none !important; }
+
+      @media print {
+        body { background: #fff; }
+        #app { max-width: none; padding: 0; }
+        .no-print, .bar, .toast { display: none !important; }
+        .in { padding: 0; }
+        .booklet { border: 0; padding: 0; }
+        .entry p { font-size: 12pt; }
+        .entry .thought { font-size: 11pt; }
+      }
+    </style>
+  </head>
+  <body>
+    <div id="app"></div>
+    <noscript>このノートを使うには、ブラウザの JavaScript を有効にしてください。</noscript>
+
+    <script>
+      // ======================================================================
+      // スマホで話して残すノート（わが子を託すノート／もしもの時のノート）
+      // 保存は端末の中（localStorage）だけ。サーバーには何も送らない。
+      // 問いと書き出しの組み立ては src/lib/takusu-note.ts。
+      // ======================================================================
+      import {
+        TAKUSU, emptyNote, isAnswered, pruneEmpty, fmtDateJa, toDiaryMarkdown, photoIdsOf, photosFromBackup,
+        parseNote as parseNoteOf, answeredCount as countAnswered, nextUnanswered as nextUnansweredOf,
+        toBackupJson as toBackupJsonOf, fromBackupJson as fromBackupJsonOf,
+        type Note, type Question,
+      } from '../../lib/takusu-note';
+      import { BOOKS } from '../../lib/note-books';
+      import { PAGE, STYLE, bookletBlocks, paginate, buildPdf, fitPhoto, type LineKind } from '../../lib/takusu-pdf';
+      import {
+        putPhoto, getPhoto, deletePhotos, newPhotoId, shrinkPhoto, readImage, blobToDataUrl, dataUrlToBlob,
+      } from '../../lib/note-photos';
+
+      // どのノートかは <html data-book> で決まる
+      const book = BOOKS[document.documentElement.dataset.book ?? ''] ?? TAKUSU;
+      const THEMES = book.themes;
+      const ALL_QUESTIONS: Question[] = THEMES.flatMap((t) => t.questions);
+      const STORE_KEY = book.storeKey;
+      const parseNote = (raw: unknown) => parseNoteOf(raw, book);
+      const answeredCount = (n: Note, questions: Question[] = ALL_QUESTIONS) => countAnswered(n, questions);
+      const nextUnanswered = (n: Note) => nextUnansweredOf(n, book);
+      const toBackupJson = (n: Note, photos: Record<string, string> = {}) => toBackupJsonOf(n, book, photos);
+      const fromBackupJson = (text: string) => fromBackupJsonOf(text, book);
+
+      const app = document.getElementById('app')!;
+
+      // ---------- 保存 ----------
+      function load(): Note {
+        try {
+          const raw = localStorage.getItem(STORE_KEY);
+          return raw ? parseNote(JSON.parse(raw)) : emptyNote();
+        } catch {
+          return emptyNote();
+        }
+      }
+      let saveFailed = false;
+      /** できあがった冊子（押し直した時にすぐ送れるよう取っておく）。書き直したら作り直す */
+      let pdfReady: { name: string; bytes: Uint8Array; which: 'all' | 'quick' } | null = null;
+      function save() {
+        pdfReady = null;
+        try {
+          localStorage.setItem(STORE_KEY, JSON.stringify(note));
+          saveFailed = false;
+        } catch {
+          // プライベートブラウズなどで保存できない時。黙って失うより、はっきり知らせる
+          if (!saveFailed) toast('このスマホに保存できませんでした。ノートを自分あてに送って、保存しておいてください');
+          saveFailed = true;
+        }
+      }
+      let note = load();
+
+      // ---------- 小物 ----------
+      function esc(s: string): string {
+        return s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+      }
+      let toastTimer = 0;
+      function toast(msg: string) {
+        document.querySelectorAll('.toast').forEach((el) => el.remove());
+        const el = document.createElement('div');
+        el.className = 'toast';
+        el.setAttribute('role', 'status');
+        el.textContent = msg;
+        document.body.appendChild(el);
+        clearTimeout(toastTimer);
+        toastTimer = window.setTimeout(() => el.remove(), 3200);
+      }
+      function show(html: string) {
+        app.innerHTML = html;
+        window.scrollTo(0, 0);
+        app.querySelector<HTMLElement>('h1')?.focus?.();
+        void fillPhotos();
+      }
+
+      // ---------- 写真 ----------
+      // 写真は端末の中の別の置き場所にあるので、画面に出す時に読み込んで <img data-photo> にはめる
+      const photoUrls = new Map<string, string>();
+      async function photoUrl(id: string): Promise<string | null> {
+        const known = photoUrls.get(id);
+        if (known) return known;
+        const blob = await getPhoto(id);
+        if (!blob) return null;
+        const url = URL.createObjectURL(blob);
+        photoUrls.set(id, url);
+        return url;
+      }
+      async function fillPhotos() {
+        const imgs = [...app.querySelectorAll<HTMLImageElement>('img[data-photo]')];
+        await Promise.all(imgs.map(async (img) => {
+          const url = await photoUrl(img.dataset.photo!);
+          if (url) img.src = url;
+          else img.closest('.pic')?.remove(); // 写真が見つからない時は、枠ごと出さない
+        }));
+      }
+      const picsHtml = (ids: string[] | undefined, withRemove: boolean) => (ids?.length ? `<div class="pics">${ids.map((id) =>
+        `<span class="pic"><img data-photo="${esc(id)}" alt="付けた写真" />${withRemove ? `<button class="fix" data-unphoto="${esc(id)}">外す</button>` : ''}</span>`).join('')}</div>` : '');
+      const MIC_SVG =
+        '<svg viewBox="0 0 40 40" aria-hidden="true"><circle cx="20" cy="20" r="20" fill="#1a3d18"/>' +
+        '<rect x="15.5" y="9" width="9" height="15" rx="4.5" fill="#ffd25e"/>' +
+        '<path d="M12 20a8 8 0 0 0 16 0M20 28v4" fill="none" stroke="#ffd25e" stroke-width="2.2" stroke-linecap="round"/></svg>';
+
+      // ---------- はじめの画面 ----------
+      function renderHome() {
+        const total = ALL_QUESTIONS.length;
+        const done = answeredCount(note);
+        const next = nextUnanswered(note);
+        const startLabel = done === 0 ? '書き始める' : next ? '続きから書く' : '書いたものを見る';
+        show(`
+          <header class="bar"><h1 tabindex="-1">${esc(book.title)}</h1></header>
+          <div class="in">
+            <p class="lead">${esc(book.lead)}</p>
+            ${book.caution ? `<p class="caution">${esc(book.caution)}</p>` : ''}
+            <div class="card prog">
+              ${total}の問いのうち <b>${done}</b> つ書きました
+              <div class="track" role="img" aria-label="${total}問のうち${done}問"><i style="width:${Math.round((done / total) * 100)}%"></i></div>
+            </div>
+            <button class="btn" data-act="start">${startLabel}</button>
+            <ul class="themes">
+              ${THEMES.map((t) => {
+                const n = answeredCount(note, t.questions);
+                const all = n === t.questions.length;
+                return `<li><button class="theme" data-theme="${t.key}">
+                  <span><b>${esc(t.title)}</b><span>${esc(t.sub)}</span></span>
+                  <em class="${all ? 'done' : ''}">${n}/${t.questions.length}</em>
+                </button></li>`;
+              }).join('')}
+            </ul>
+            ${done > 0 ? `
+              <button class="btn btn--line" data-act="review">書いたものを見る</button>
+              <button class="btn btn--line" data-act="use">冊子にする・ノートを保存しておく</button>` : `
+              <button class="btn btn--quiet" data-act="use">前に書いたノートを読み込む</button>`}
+            <p class="small">書いたものは、このスマホの中だけに残ります。nest には届きません。</p>
+            <p class="small"><a href="${book.back.href}">${esc(book.back.label)}</a></p>
+          </div>`);
+      }
+
+      // ---------- 問いの画面 ----------
+      // 1つの問いに、いくつでも書ける。curIdx は今書いている1件の位置で、
+      // まだ書いていない新しい1件なら、その問いの件数と同じ数になる。
+      let current = ALL_QUESTIONS[0].id;
+      let curIdx = 0;
+      let backTo: 'home' | 'review' = 'home';
+
+      /** その問いの「新しい1件」を書く画面を開く */
+      function openNew(id: string) {
+        pruneEmpty(note);
+        renderQuestion(id, (note.answers[id] ?? []).length);
+      }
+
+      function snippet(s: string): string {
+        const t = s.replace(/\s+/g, ' ').trim();
+        return t.length > 34 ? t.slice(0, 34) + '…' : t;
+      }
+
+      function renderQuestion(id: string, idx: number) {
+        current = id;
+        curIdx = idx;
+        const theme = THEMES.find((t) => t.questions.some((q) => q.id === id))!;
+        const qi = theme.questions.findIndex((q) => q.id === id);
+        const q = theme.questions[qi];
+        const list = note.answers[id] ?? [];
+        const a = list[idx] ?? { fact: '', thought: '', ts: 0 };
+        const others = list.map((e, i) => ({ e, i })).filter((x) => x.i !== idx);
+        const isLast = ALL_QUESTIONS[ALL_QUESTIONS.length - 1].id === id;
+        show(`
+          <header class="bar">
+            <h1 tabindex="-1">${esc(theme.title)}</h1>
+            <span class="count">${qi + 1} / ${theme.questions.length}</span>
+            <button data-act="leave">やめる</button>
+          </header>
+          <div class="in">
+            <p class="q">${esc(q.text)}</p>
+            <p class="ex">例えば：${esc(q.example)}</p>
+            ${others.length ? `
+            <div class="card prev">
+              <p class="prev__head">この問いに、これまでに書いたもの（${others.length}件）</p>
+              <ul>${others.map((x) => `<li><span>${esc(snippet(x.e.fact || x.e.thought) || '（写真）')}</span>
+                <button class="fix" data-edit="${x.i}">書き直す</button></li>`).join('')}</ul>
+              <p class="small">${idx >= list.length ? '下の欄に、別のことを続けて書けます。' : ''}</p>
+            </div>` : ''}
+            <div>
+              <label class="lab" for="fact">${esc(q.answerLabel)}<small>${esc(q.answerHint)}</small></label>
+              <textarea id="fact" placeholder="ここを押して、話してください">${esc(a.fact)}</textarea>
+            </div>
+            <div class="mic">${MIC_SVG}<span>キーボードの<b>マイクの印</b>を押すと、話した言葉が文字になります。指で打っても構いません。</span></div>
+            <div class="photo-add">
+              ${picsHtml(a.photos, true)}
+              <label class="btn btn--line" for="photo">写真を付ける</label>
+              <input class="file" type="file" id="photo" accept="image/*" />
+              <p class="small">${esc(book.photoHint)}</p>
+            </div>
+            <div>
+              <label class="lab" for="thought">${esc(q.thoughtLabel ?? book.thoughtLabel)}<small>書かなくても構いません</small></label>
+              <textarea id="thought" class="sub" placeholder="${esc(q.thoughtLabel ? book.ownThoughtPlaceholder : book.thoughtPlaceholder)}">${esc(a.thought)}</textarea>
+            </div>
+            <button class="btn btn--line" data-act="more">もっと書く</button>
+            <div class="two">
+              <button class="btn btn--line" data-act="skip">後で</button>
+              <button class="btn" data-act="next">${backTo === 'review' ? '書き直して戻る' : isLast ? '書き終える' : '次の問いへ'}</button>
+            </div>
+            <p class="small">同じ問いに、いくつでも書けます。書いたそばから、このスマホに保存されます。</p>
+          </div>`);
+      }
+
+      /** 画面の欄の中身を note に写す。書いた時だけ日付を新しくする。
+          空にした1件は、ここでは消さない（打ち直しの途中かもしれない）。画面を離れる時に pruneEmpty で消す。 */
+      function keepAnswer() {
+        const fact = (document.getElementById('fact') as HTMLTextAreaElement | null)?.value;
+        const thought = (document.getElementById('thought') as HTMLTextAreaElement | null)?.value;
+        if (fact === undefined || thought === undefined) return;
+        const list = note.answers[current] ?? [];
+        const before = list[curIdx];
+        const empty = !fact.trim() && !thought.trim();
+        if (!before && empty) return;
+        if (before && before.fact === fact && before.thought === thought) return;
+        list[curIdx] = { fact, thought, ts: empty ? (before?.ts ?? 0) : Date.now() };
+        if (before?.photos?.length) list[curIdx].photos = before.photos;
+        note.answers[current] = list;
+        save();
+      }
+
+      /** 問いの画面を離れる時の後始末 */
+      function leaveQuestion() {
+        keepAnswer();
+        pruneEmpty(note);
+        save();
+      }
+
+      function goNext() {
+        leaveQuestion();
+        if (backTo === 'review') { backTo = 'home'; return renderReview(); }
+        const i = ALL_QUESTIONS.findIndex((q) => q.id === current);
+        const next = ALL_QUESTIONS[i + 1];
+        if (next) return openNew(next.id);
+        toast('お疲れさまでした');
+        renderReview();
+      }
+
+      // ---------- 書いたものを見る（冊子） ----------
+      function bookletHtml(withFix: boolean): string {
+        const writer = note.writer.trim();
+        const sections = THEMES.map((t) => {
+          const qs = t.questions.filter((q) => isAnswered(note, q.id));
+          if (!qs.length) return '';
+          return `<h2>${esc(t.title)}</h2>` + qs.map((q) => {
+            const list = note.answers[q.id] ?? [];
+            return `<h3 class="qhead">${esc(q.short)}</h3>` + list.map((a, i) => `<div class="entry">
+              ${a.fact.trim() ? `<p>${esc(a.fact.trim())}</p>` : ''}
+              ${picsHtml(a.photos, false)}
+              ${a.thought.trim() ? `<p class="thought">${esc(book.thoughtPrefix)}：${esc(a.thought.trim())}</p>` : ''}
+              <div class="when"><span>${a.ts ? fmtDateJa(a.ts) + 'に記入' : ''}${writer ? `（${esc(writer)}）` : ''}</span>
+                ${withFix ? `<button class="fix no-print" data-fix="${q.id}:${i}">書き直す</button>` : ''}</div>
+            </div>`).join('')
+              + (withFix ? `<button class="add no-print" data-add="${q.id}">＋ もっと書く</button>` : '');
+          }).join('');
+        }).join('');
+        return `<article class="booklet">
+          <h1 class="booklet__title">${esc(book.bookletTitle(note))}</h1>
+          <p class="booklet__meta">${esc(book.bookletMeta(note))}</p>
+          ${sections}
+          <p class="booklet__foot">${esc(book.bookletFoot)}</p>
+        </article>`;
+      }
+
+      function renderReview() {
+        const done = answeredCount(note);
+        show(`
+          <header class="bar"><h1 tabindex="-1">書いたものを見る</h1><button data-act="home">戻る</button></header>
+          <div class="in">
+            ${done === 0
+              ? '<p class="lead">まだ何も書いていません。</p><button class="btn" data-act="start">書き始める</button>'
+              : bookletHtml(true) + `
+                <button class="btn no-print" data-act="use">冊子にする・ノートを保存しておく</button>
+                ${nextUnanswered(note) ? '<button class="btn btn--line no-print" data-act="start">続きから書く</button>' : ''}`}
+          </div>`);
+      }
+
+      // ---------- 冊子にする・ノートを保存しておく ----------
+      let confirmWipe = false;
+      let pendingRestore: { note: Note; photos: Record<string, string> } | null = null;
+
+      function renderUse() {
+        const done = answeredCount(note);
+        show(`
+          <header class="bar"><h1 tabindex="-1">ノートを使う</h1><button data-act="home">戻る</button></header>
+          <div class="in">
+            ${done > 0 ? `
+            <section class="card out">
+              <h2>冊子にする</h2>
+              <p>${esc(book.bookletIntro)}</p>
+              <div class="fields">
+                ${book.nameFields.map((f) => `<div><label class="lab" for="${f.key}">${esc(f.label)}<small>例：${esc(f.example)}</small></label>
+                  <input type="text" id="${f.key}" maxlength="40" value="${esc(note[f.key])}" /></div>`).join('')}
+                ${pdfReady?.which === 'all' ? `
+                <p class="made"><b>冊子ができました。</b>下のボタンを押して、送り先を選んでください。</p>
+                <button class="btn" data-act="pdf-send">冊子を送る</button>` : `
+                <button class="btn" data-act="pdf">冊子を作って送る</button>`}
+                <button class="btn btn--quiet" data-act="print">紙に印刷する</button>
+              </div>
+            </section>
+            ${book.quick && answeredCount(note, THEMES.find((t) => t.key === book.quick!.themeKey)?.questions ?? []) > 0 ? `
+            <section class="card out">
+              <h2>${esc(book.quick.heading)}</h2>
+              <p>${esc(book.quick.text)}</p>
+              ${pdfReady?.which === 'quick' ? `
+              <p class="made"><b>1枚ができました。</b>下のボタンを押して、送り先を選んでください。</p>
+              <button class="btn" data-act="pdf-send">1枚を送る</button>` : `
+              <button class="btn btn--line" data-act="pdf-quick">${esc(book.quick.button)}</button>`}
+            </section>` : ''}
+            <section class="card out">
+              <h2>ノートを保存しておく</h2>
+              <p>ノートはこのスマホの中だけにあります。スマホが壊れたり、機種を替えたりすると消えてしまうので、時々、ノートを自分あてに送って、スマホの外にも保存しておいてください。</p>
+              <button class="btn btn--line" data-act="backup">ノートを自分あてに送る</button>
+            </section>
+            ${book.diary ? `
+            <section class="card out">
+              <h2>「わが子のバイブル」へ渡す</h2>
+              <p>パソコンで「日記からつくる、わが子のバイブル」を作っているご家族や支援者に、日記の形で渡せます。</p>
+              <button class="btn btn--line" data-act="diary">バイブル用に書き出す</button>
+            </section>` : ''}
+            ${book.more ? `
+            <section class="card out">
+              <h2>${esc(book.more.heading)}</h2>
+              <p>${esc(book.more.text)}</p>
+              <p><a href="${book.more.href}">${esc(book.more.label)}</a></p>
+            </section>` : ''}` : ''}
+            <section class="card out">
+              <h2>前に書いたノートを読み込む</h2>
+              <p>保存しておいたノートのファイル（${book.id} で始まる名前）を選ぶと、このスマホで続きが書けます。機種を替えた時に使います。</p>
+              ${pendingRestore ? `
+                <p><b>今このスマホにあるノートは、選んだファイルの内容に置き換わります。よろしいですか。</b></p>
+                <div class="two"><button class="btn btn--line" data-act="restore-cancel">やめる</button>
+                  <button class="btn" data-act="restore-ok">置き換える</button></div>` : `
+                <label class="btn btn--quiet" for="restore" style="display:grid;place-items:center">ノートのファイルを選ぶ</label>
+                <input class="file" type="file" id="restore" accept=".json,application/json,text/plain" />`}
+            </section>
+            ${done > 0 ? `
+            <section class="card out">
+              <h2>このスマホから消す</h2>
+              <p>書いたものを全部消します。元には戻せません。先に、ノートを自分あてに送って保存しておくことをお勧めします。</p>
+              ${confirmWipe ? `
+                <div class="two"><button class="btn btn--line" data-act="wipe-cancel">やめる</button>
+                  <button class="btn btn--warn" data-act="wipe-ok">本当に消す</button></div>`
+                : '<button class="btn btn--quiet" data-act="wipe">全部消す</button>'}
+            </section>` : ''}
+            <p class="small">どのボタンを押しても、nest には何も送られません。</p>
+          </div>`);
+      }
+
+      function keepNames() {
+        let found = false;
+        for (const f of book.nameFields) {
+          const el = document.getElementById(f.key) as HTMLInputElement | null;
+          if (!el) continue;
+          note[f.key] = el.value.trim();
+          found = true;
+        }
+        if (found) save();
+      }
+
+      /**
+       * ファイルとして渡す。共有の画面が出せるスマホではそれを使い、だめなら保存する。
+       * 押してから時間がたっていて共有の画面を開けなかった時は 'again' を返す（もう一度押してもらう）。
+       */
+      async function handOver(filename: string, data: string | Uint8Array, mime: string, title: string): Promise<'done' | 'again'> {
+        const file = new File([data as BlobPart], filename, { type: mime });
+        const nav = navigator as Navigator & { canShare?: (d: ShareData) => boolean };
+        if (nav.share && nav.canShare?.({ files: [file] })) {
+          try {
+            await nav.share({ files: [file], title });
+            return 'done';
+          } catch (e) {
+            const name = (e as Error).name;
+            if (name === 'AbortError') return 'done'; // 自分で閉じた
+            if (name === 'NotAllowedError') return 'again';
+          }
+        }
+        const url = URL.createObjectURL(file);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = filename;
+        document.body.appendChild(a);
+        a.click();
+        a.remove();
+        setTimeout(() => URL.revokeObjectURL(url), 1000);
+        toast('ファイルを保存しました');
+        return 'done';
+      }
+
+      /** 保存しておいたノートを、写真ごと戻す */
+      async function restoreNote(restored: Note, photos: Record<string, string>) {
+        await deletePhotos(photoIdsOf(note));
+        for (const [id, data] of Object.entries(photos)) {
+          try { await putPhoto(id, await dataUrlToBlob(data)); } catch { /* 戻せない写真は飛ばす */ }
+        }
+        photoUrls.clear();
+        note = restored;
+        save();
+      }
+
+      // ---------- 冊子を PDF にする ----------
+      const FONT = "system-ui, -apple-system, 'Hiragino Kaku Gothic ProN', 'Yu Gothic', 'Meiryo', 'Noto Sans JP', 'Noto Sans CJK JP', sans-serif";
+      const COLOR: Record<LineKind, string> = {
+        title: '#1a3d18', meta: '#5a5448', h2: '#1a3d18', h3: '#2d5a27',
+        body: '#2a2620', thought: '#2a2620', photo: '#2a2620', when: '#6e6757', foot: '#6e6757',
+      };
+      const fontOf = (kind: LineKind) => `${STYLE[kind].bold ? '700' : '400'} ${STYLE[kind].size}px ${FONT}`;
+
+      async function makePdf(only?: { themeKey: string; title: string }): Promise<Uint8Array> {
+        const canvas = document.createElement('canvas');
+        canvas.width = PAGE.width;
+        canvas.height = PAGE.height;
+        const ctx = canvas.getContext('2d')!;
+        ctx.textBaseline = 'middle';
+        const blocks = bookletBlocks(note, book, only);
+        // 写真は先に読み込んで、冊子に置く大きさを決めておく
+        const pics = new Map<string, { img: HTMLImageElement; width: number; height: number }>();
+        for (const b of blocks) {
+          if (b.kind !== 'photo') continue;
+          try {
+            const blob = await getPhoto(b.text);
+            if (!blob) continue;
+            const img = await readImage(blob);
+            pics.set(b.text, { img, ...fitPhoto(img.naturalWidth, img.naturalHeight) });
+          } catch { /* 読めない写真は飛ばす */ }
+        }
+        const pages = paginate(blocks, (kind) => {
+          const font = fontOf(kind);
+          return (s) => { ctx.font = font; return ctx.measureText(s).width; };
+        }, (id) => pics.get(id)?.height ?? 0);
+        const right = PAGE.width - PAGE.marginX;
+        const jpegs: Uint8Array[] = [];
+        for (let i = 0; i < pages.length; i++) {
+          ctx.fillStyle = '#ffffff';
+          ctx.fillRect(0, 0, PAGE.width, PAGE.height);
+          for (const line of pages[i]) {
+            const st = STYLE[line.kind];
+            if (line.kind === 'photo') {
+              const pic = pics.get(line.text);
+              if (pic) {
+                ctx.drawImage(pic.img, PAGE.marginX, line.y, pic.width, pic.height);
+                ctx.strokeStyle = '#ddd5c0';
+                ctx.lineWidth = 2;
+                ctx.strokeRect(PAGE.marginX, line.y, pic.width, pic.height);
+              }
+              continue;
+            }
+            if (line.kind === 'thought') {
+              // 「親の思い」は薄い色の地に、左に線を引いて、事実と見分けられるようにする
+              ctx.fillStyle = '#f5f1e4';
+              ctx.fillRect(PAGE.marginX, line.y, right - PAGE.marginX, st.lineHeight);
+              ctx.fillStyle = '#c9b45a';
+              ctx.fillRect(PAGE.marginX, line.y, 7, st.lineHeight);
+            }
+            if (line.kind === 'foot' && line.first) {
+              ctx.fillStyle = '#ddd5c0';
+              ctx.fillRect(PAGE.marginX, line.y - 14, right - PAGE.marginX, 2);
+            }
+            ctx.font = fontOf(line.kind);
+            ctx.fillStyle = COLOR[line.kind];
+            ctx.textAlign = 'left';
+            ctx.fillText(line.text, PAGE.marginX + st.indent, line.y + st.lineHeight / 2);
+            if (line.kind === 'h2') {
+              ctx.fillStyle = '#1a3d18';
+              ctx.fillRect(PAGE.marginX, line.y + st.lineHeight + 2, right - PAGE.marginX, 3);
+            }
+          }
+          ctx.font = `400 20px ${FONT}`;
+          ctx.fillStyle = '#6e6757';
+          ctx.textAlign = 'center';
+          ctx.fillText(`${i + 1} / ${pages.length}`, PAGE.width / 2, PAGE.height - 64);
+          const blob = await new Promise<Blob>((ok, ng) =>
+            canvas.toBlob((b) => (b ? ok(b) : ng(new Error('toBlob'))), 'image/jpeg', 0.85));
+          jpegs.push(new Uint8Array(await blob.arrayBuffer()));
+        }
+        return buildPdf(jpegs, PAGE.width, PAGE.height);
+      }
+
+      async function sendPdf() {
+        if (!pdfReady) return;
+        const result = await handOver(pdfReady.name, pdfReady.bytes, 'application/pdf', pdfReady.which === 'quick' ? book.quick!.title : `${book.title}（冊子）`);
+        // 作るのに時間がかかって共有の画面が開けなかった時は、「冊子を送る」のボタンを出す
+        if (result === 'again') renderUse();
+      }
+
+      const stamp = () => {
+        const d = new Date();
+        const p = (n: number) => String(n).padStart(2, '0');
+        return `${d.getFullYear()}${p(d.getMonth() + 1)}${p(d.getDate())}`;
+      };
+
+      // ---------- 操作 ----------
+      app.addEventListener('input', (e) => {
+        const id = (e.target as HTMLElement).id;
+        if (id === 'fact' || id === 'thought') keepAnswer();
+        if (id === 'childName' || id === 'writer') keepNames();
+      });
+
+      app.addEventListener('change', async (e) => {
+        const input = e.target as HTMLInputElement;
+        if (input.id === 'photo' && input.files?.[0]) {
+          // 写真を小さくして端末にしまい、今書いている1件に付ける
+          keepAnswer();
+          toast('写真を付けています');
+          try {
+            const id = newPhotoId(book.id);
+            await putPhoto(id, await shrinkPhoto(input.files[0]));
+            const list = note.answers[current] ?? [];
+            const entry = list[curIdx] ?? { fact: '', thought: '', ts: 0 };
+            entry.photos = [...(entry.photos ?? []), id];
+            entry.ts = Date.now();
+            list[curIdx] = entry;
+            note.answers[current] = list;
+            save();
+            toast('写真を付けました');
+          } catch {
+            toast('写真を付けられませんでした');
+          }
+          return renderQuestion(current, curIdx);
+        }
+        if (input.id !== 'restore' || !input.files?.[0]) return;
+        const text = await input.files[0].text();
+        const restored = fromBackupJson(text);
+        if (!restored) { toast('このノートのファイルではないようです'); input.value = ''; return; }
+        const photos = photosFromBackup(text, book);
+        if (answeredCount(note) === 0) {
+          await restoreNote(restored, photos); toast('ノートを戻しました'); renderHome();
+        } else {
+          pendingRestore = { note: restored, photos }; renderUse();
+        }
+      });
+
+      app.addEventListener('click', async (e) => {
+        const el = (e.target as HTMLElement).closest<HTMLElement>('[data-act],[data-theme],[data-fix],[data-add],[data-edit],[data-unphoto]');
+        if (!el) return;
+        if (el.dataset.theme) {
+          const t = THEMES.find((x) => x.key === el.dataset.theme)!;
+          const q = t.questions.find((x) => !isAnswered(note, x.id)) ?? t.questions[0];
+          backTo = 'home';
+          return openNew(q.id);
+        }
+        if (el.dataset.fix) {
+          const [id, i] = el.dataset.fix.split(':');
+          backTo = 'review';
+          return renderQuestion(id, Number(i));
+        }
+        if (el.dataset.add) { backTo = 'review'; return openNew(el.dataset.add); }
+        if (el.dataset.unphoto) {
+          keepAnswer();
+          const entry = (note.answers[current] ?? [])[curIdx];
+          if (entry?.photos) {
+            entry.photos = entry.photos.filter((id) => id !== el.dataset.unphoto);
+            if (!entry.photos.length) delete entry.photos;
+            await deletePhotos([el.dataset.unphoto]);
+            save();
+          }
+          return renderQuestion(current, curIdx);
+        }
+        if (el.dataset.edit) {
+          // 同じ問いの、前に書いた1件を直す。今の欄を保存してから移る
+          const target = (note.answers[current] ?? [])[Number(el.dataset.edit)];
+          leaveQuestion();
+          const at = (note.answers[current] ?? []).indexOf(target);
+          return renderQuestion(current, at >= 0 ? at : (note.answers[current] ?? []).length);
+        }
+        switch (el.dataset.act) {
+          case 'home': confirmWipe = false; pendingRestore = null; return renderHome();
+          case 'start': {
+            const next = nextUnanswered(note);
+            backTo = 'home';
+            return next ? openNew(next.id) : renderReview();
+          }
+          case 'review': return renderReview();
+          case 'use': return renderUse();
+          case 'leave': leaveQuestion(); if (backTo === 'review') { backTo = 'home'; return renderReview(); } return renderHome();
+          case 'skip': {
+            leaveQuestion();
+            if (backTo === 'review') { backTo = 'home'; return renderReview(); }
+            const i = ALL_QUESTIONS.findIndex((q) => q.id === current);
+            const next = ALL_QUESTIONS[i + 1];
+            return next ? openNew(next.id) : renderHome();
+          }
+          case 'more': {
+            const fact = (document.getElementById('fact') as HTMLTextAreaElement).value;
+            const thought = (document.getElementById('thought') as HTMLTextAreaElement).value;
+            const hasPhoto = ((note.answers[current] ?? [])[curIdx]?.photos?.length ?? 0) > 0;
+            if (!fact.trim() && !thought.trim() && !hasPhoto) { toast('先に、上の欄に1つ書いてください'); return; }
+            leaveQuestion();
+            toast('保存しました。続けて書けます');
+            return openNew(current);
+          }
+          case 'next': return goNext();
+          case 'pdf':
+          case 'pdf-quick': {
+            keepNames();
+            const quick = el.dataset.act === 'pdf-quick' && book.quick ? book.quick : null;
+            toast(quick ? '1枚を作っています' : '冊子を作っています');
+            try {
+              pdfReady = quick
+                ? { name: `${book.id}-saisho-${stamp()}.pdf`, bytes: await makePdf(quick), which: 'quick' }
+                : { name: `${book.id}-sasshi-${stamp()}.pdf`, bytes: await makePdf(), which: 'all' };
+            } catch {
+              pdfReady = null;
+              return toast('冊子を作れませんでした。「紙に印刷する」をお試しください');
+            }
+            return void sendPdf();
+          }
+          case 'pdf-send': return void sendPdf();
+          case 'print':
+            keepNames();
+            app.innerHTML = `<div class="in">${bookletHtml(false)}
+              <button class="btn no-print" data-act="use">戻る</button></div>`;
+            window.scrollTo(0, 0);
+            await fillPhotos();
+            return void setTimeout(() => window.print(), 300);
+          case 'backup':
+          {
+            // 写真も一緒に入れる
+            const photos: Record<string, string> = {};
+            for (const id of photoIdsOf(note)) {
+              const blob = await getPhoto(id);
+              if (blob) photos[id] = await blobToDataUrl(blob);
+            }
+            return void handOver(`${book.id}-hikae-${stamp()}.json`, toBackupJson(note, photos), 'application/json', `${book.title}（保存用）`);
+          }
+          case 'diary':
+            return void handOver(`${book.id}-nikki-${stamp()}.md`, toDiaryMarkdown(note), 'text/markdown', `${book.title}（日記の形）`);
+          case 'restore-cancel': pendingRestore = null; return renderUse();
+          case 'restore-ok':
+            if (pendingRestore) {
+              const r = pendingRestore;
+              pendingRestore = null;
+              await restoreNote(r.note, r.photos);
+              toast('ノートを戻しました');
+            }
+            return renderHome();
+          case 'wipe': confirmWipe = true; return renderUse();
+          case 'wipe-cancel': confirmWipe = false; return renderUse();
+          case 'wipe-ok':
+            await deletePhotos(photoIdsOf(note));
+            note = emptyNote(); confirmWipe = false;
+            try { localStorage.removeItem(STORE_KEY); } catch { /* 保存できない環境 */ }
+            toast('消しました');
+            return renderHome();
+        }
+      });
+
+      // 画面を閉じる・切り替える時にも、書きかけを写しておく
+      document.addEventListener('visibilitychange', () => { if (document.hidden) keepAnswer(); });
+
+      renderHome();
+    </script>
+  </body>
+</html>
