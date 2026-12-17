@@ -302,7 +302,7 @@
             <div class="card prev">
               <p class="prev__head">この問いに、これまでに書いたもの（${others.length}件）</p>
               <ul>${others.map((x) => `<li><span>${esc(snippet(x.e.fact || x.e.thought))}</span>
-                <button class="fix" data-edit="${x.i}">直す</button></li>`).join('')}</ul>
+                <button class="fix" data-edit="${x.i}">書き直す</button></li>`).join('')}</ul>
               <p class="small">${idx >= list.length ? '下の欄には、別のことをもう1つ書けます。' : ''}</p>
             </div>` : ''}
             <div>
@@ -317,7 +317,7 @@
             <button class="btn btn--line" data-act="more">この問いに、もう1つ書く</button>
             <div class="two">
               <button class="btn btn--line" data-act="skip">後で</button>
-              <button class="btn" data-act="next">${backTo === 'review' ? '直して戻る' : isLast ? '書き終える' : '次の問いへ'}</button>
+              <button class="btn" data-act="next">${backTo === 'review' ? '書き直して戻る' : isLast ? '書き終える' : '次の問いへ'}</button>
             </div>
             <p class="small">同じ問いに、いくつでも書けます。書いたそばから、このスマホに保存されます。</p>
           </div>`);
@@ -369,7 +369,7 @@
               ${a.fact.trim() ? `<p>${esc(a.fact.trim())}</p>` : ''}
               ${a.thought.trim() ? `<p class="thought">親の思い：${esc(a.thought.trim())}</p>` : ''}
               <div class="when"><span>${a.ts ? fmtDateJa(a.ts) + 'に記入' : ''}${writer ? `（${esc(writer)}）` : ''}</span>
-                ${withFix ? `<button class="fix no-print" data-fix="${q.id}:${i}">直す</button>` : ''}</div>
+                ${withFix ? `<button class="fix no-print" data-fix="${q.id}:${i}">書き直す</button>` : ''}</div>
             </div>`).join('')
               + (withFix ? `<button class="add no-print" data-add="${q.id}">＋ この問いに、もう1つ書く</button>` : '');
           }).join('');
