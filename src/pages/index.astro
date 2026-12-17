@@ -60,6 +60,36 @@ const services = [
   },
 ];
 
+// はじめて来た人が、自分に近い入口をすぐ選べるようにする（写真のすぐ下に置く）
+const entrances = [
+  {
+    title: '利用を考えている方へ',
+    body: 'ご本人やご家族で、はたらく場所や暮らす場所をさがしている方。見学・体験から始められます。',
+    links: [
+      { label: 'はたらく（就労継続支援B型）', href: '/b-type/' },
+      { label: '暮らす（グループホーム）', href: '/group-home/' },
+      { label: '見学・体験を申し込む', href: '/contact/' },
+    ],
+  },
+  {
+    title: '親なき後が気になる方へ',
+    body: '親がいなくなったあとの、わが子の暮らしのこと。備えの考え方と、使えるしくみをまとめています。',
+    links: [
+      { label: '親なき後への取組', href: '/post-parent/' },
+      { label: '備えに使えるツール・しくみ', href: '/post-parent/tools/' },
+    ],
+  },
+  {
+    title: '支援の仕事をしている方へ',
+    body: '制度の動きと、現場で使える読みものを置いています。',
+    links: [
+      { label: 'トピック（法律・制度）', href: '/topics/' },
+      { label: '意思決定支援', href: '/sudachi/decision-support/' },
+      { label: '教えてAIさん', href: '/ai-tips/' },
+    ],
+  },
+];
+
 const promises = [
   {
     num: '01',
@@ -119,6 +149,36 @@ const milestones = [
       <a href="/contact/" class="btn btn--ghost btn--lg">見学を申し込む</a>
     </div>
   </Hero>
+
+  <!-- ===== はじめての方へ（読む人ごとの入口） ===== -->
+  <section class="section section--tight entrance-wrap" aria-labelledby="entrance-title">
+    <div class="container">
+      <div class="entrance-head reveal">
+        <h2 class="entrance-head__title" id="entrance-title">はじめての方へ</h2>
+        <p class="entrance-head__lead">知りたいことに近いところから、どうぞ。</p>
+      </div>
+      <div class="entrance-grid">
+        {
+          entrances.map((e, i) => (
+            <article class="entrance reveal" data-delay={i + 1}>
+              <h3 class="entrance__title">{e.title}</h3>
+              <p class="entrance__body">{e.body}</p>
+              <ul class="entrance__links">
+                {e.links.map((l) => (
+                  <li>
+                    <a href={l.href}>
+                      <span>{l.label}</span>
+                      <span class="entrance__arrow" aria-hidden="true">→</span>
+                    </a>
+                  </li>
+                ))}
+              </ul>
+            </article>
+          ))
+        }
+      </div>
+    </div>
+  </section>
 
   <!-- ===== Mission ===== -->
   <section class="section" aria-labelledby="mission-title">
@@ -327,6 +387,87 @@ const milestones = [
     flex-wrap: wrap;
     gap: var(--space-3);
     margin-top: var(--space-6);
+  }
+
+  .entrance-wrap { padding-bottom: 0; }
+
+  .entrance-head {
+    display: flex;
+    align-items: baseline;
+    flex-wrap: wrap;
+    gap: var(--space-2) var(--space-4);
+    margin-bottom: var(--space-5);
+  }
+
+  .entrance-head__title {
+    font-family: var(--font-serif);
+    font-size: 26px;
+    color: var(--color-green-900);
+  }
+
+  .entrance-head__lead {
+    font-size: 16px;
+    color: var(--color-ink-mute);
+  }
+
+  .entrance-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: var(--space-5);
+  }
+
+  .entrance {
+    background-color: var(--color-paper);
+    border-radius: var(--radius-lg);
+    box-shadow: var(--shadow-soft);
+    padding: var(--space-6);
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-3);
+  }
+
+  .entrance__title {
+    font-family: var(--font-serif);
+    font-size: 21px;
+    color: var(--color-green-900);
+  }
+
+  .entrance__body {
+    font-size: 16px;
+    line-height: 1.85;
+    color: var(--color-ink);
+    flex-grow: 1;
+  }
+
+  .entrance__links {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    border-top: 1px solid var(--color-line);
+  }
+
+  .entrance__links a {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--space-3);
+    min-height: 52px;
+    padding: var(--space-2) 0;
+    border-bottom: 1px solid var(--color-line);
+    font-size: 16px;
+    font-weight: 700;
+    color: var(--color-green-700);
+    text-decoration: none;
+  }
+
+  .entrance__links a:hover { color: var(--color-terra-500); }
+
+  .entrance__arrow { transition: transform var(--dur-base) var(--ease-out); }
+  .entrance__links a:hover .entrance__arrow { transform: translateX(4px); }
+
+  @media (max-width: 980px) {
+    .entrance-grid { grid-template-columns: 1fr; gap: var(--space-4); }
+    .entrance { padding: var(--space-5); }
   }
 
   .mission {
