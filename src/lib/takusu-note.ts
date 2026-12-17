@@ -165,7 +165,10 @@ export const THEMES: Theme[] = [
 
 export const ALL_QUESTIONS: Question[] = THEMES.flatMap((t) => t.questions);
 
-/** 1つの問いへの答え。fact＝あったこと、thought＝おもったこと */
+/**
+ * 1つの問いへの答え1件。fact＝あったこと、thought＝おもったこと。
+ * 1つの問いに、いくつでも書ける（希望どおりにしなかったことは1つとは限らない）。
+ */
 export interface Answer {
   fact: string;
   thought: string;
@@ -178,7 +181,7 @@ export interface Note {
   childName: string;
   /** 書いた人（「母」「父」など。空でもよい） */
   writer: string;
-  answers: Record<string, Answer>;
+  answers: Record<string, Answer[]>;
 }
 
 export const STORE_KEY = 'takusu-note-v1';
@@ -187,7 +190,19 @@ export function emptyNote(): Note {
   return { childName: '', writer: '', answers: {} };
 }
 
-/** 保存されていた値や、控えのファイルの中身を、壊れていても落ちない形で読む */
+function readAnswer(a: unknown): Answer | null {
+  if (!a || typeof a !== 'object') return null;
+  const ar = a as Record<string, unknown>;
+  const fact = typeof ar.fact === 'string' ? ar.fact : '';
+  const thought = typeof ar.thought === 'string' ? ar.thought : '';
+  const ts = typeof ar.ts === 'number' && Number.isFinite(ar.ts) ? ar.ts : 0;
+  return fact.trim() || thought.trim() ? { fact, thought, ts } : null;
+}
+
+/**
+ * 保存されていた値や、控えのファイルの中身を、壊れていても落ちない形で読む。
+ * 1つの問いに1件だけだった頃の形（配列でない）も読める。
+ */
 export function parseNote(raw: unknown): Note {
   const note = emptyNote();
   if (!raw || typeof raw !== 'object') return note;
@@ -197,21 +212,30 @@ export function parseNote(raw: unknown): Note {
   const answers = r.answers;
   if (answers && typeof answers === 'object') {
     for (const q of ALL_QUESTIONS) {
-      const a = (answers as Record<string, unknown>)[q.id];
-      if (!a || typeof a !== 'object') continue;
-      const ar = a as Record<string, unknown>;
-      const fact = typeof ar.fact === 'string' ? ar.fact : '';
-      const thought = typeof ar.thought === 'string' ? ar.thought : '';
-      const ts = typeof ar.ts === 'number' && Number.isFinite(ar.ts) ? ar.ts : 0;
-      if (fact.trim() || thought.trim()) note.answers[q.id] = { fact, thought, ts };
+      const v = (answers as Record<string, unknown>)[q.id];
+      const list = (Array.isArray(v) ? v : [v]).map(readAnswer).filter((a): a is Answer => a !== null);
+      if (list.length) note.answers[q.id] = list;
     }
   }
   return note;
 }
 
+/** 中身が空になった答えを取り除く（書いて消した時など） */
+export function pruneEmpty(note: Note): void {
+  for (const id of Object.keys(note.answers)) {
+    const kept = note.answers[id].filter((a) => a.fact.trim() !== '' || a.thought.trim() !== '');
+    if (kept.length) note.answers[id] = kept;
+    else delete note.answers[id];
+  }
+}
+
+/** その問いに書いてある答え（空のものは除く） */
+export function entriesOf(note: Note, id: string): Answer[] {
+  return (note.answers[id] ?? []).filter((a) => a.fact.trim() !== '' || a.thought.trim() !== '');
+}
+
 export function isAnswered(note: Note, id: string): boolean {
-  const a = note.answers[id];
-  return !!a && (a.fact.trim() !== '' || a.thought.trim() !== '');
+  return entriesOf(note, id).length > 0;
 }
 
 export function answeredCount(note: Note, questions: Question[] = ALL_QUESTIONS): number {
@@ -247,13 +271,13 @@ function oneLine(s: string): string {
 export function toDiaryMarkdown(note: Note): string {
   const byDate = new Map<string, { facts: string[]; thoughts: string[] }>();
   for (const q of ALL_QUESTIONS) {
-    if (!isAnswered(note, q.id)) continue;
-    const a = note.answers[q.id];
-    const date = fmtDateIso(a.ts || Date.now());
-    const day = byDate.get(date) ?? { facts: [], thoughts: [] };
-    if (a.fact.trim()) day.facts.push(`- （${q.short}）${oneLine(a.fact)}`);
-    if (a.thought.trim()) day.thoughts.push(`- （${q.short}）${oneLine(a.thought)}`);
-    byDate.set(date, day);
+    for (const a of entriesOf(note, q.id)) {
+      const date = fmtDateIso(a.ts || Date.now());
+      const day = byDate.get(date) ?? { facts: [], thoughts: [] };
+      if (a.fact.trim()) day.facts.push(`- （${q.short}）${oneLine(a.fact)}`);
+      if (a.thought.trim()) day.thoughts.push(`- （${q.short}）${oneLine(a.thought)}`);
+      byDate.set(date, day);
+    }
   }
   const dates = [...byDate.keys()].sort();
   const parts = dates.map((date) => {
@@ -273,7 +297,7 @@ export function toDiaryMarkdown(note: Note): string {
 
 /** 控え（機種を替える時などに自分あてに送っておくもの）。そのまま読み戻せる */
 export function toBackupJson(note: Note): string {
-  return JSON.stringify({ app: 'takusu-note', version: 1, note }, null, 2);
+  return JSON.stringify({ app: 'takusu-note', version: 2, note }, null, 2);
 }
 
 /** 控えの中身を読む。このノートの控えでなければ null */

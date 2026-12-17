@@ -118,14 +118,21 @@
         border-bottom: 2px solid var(--green-dark);
       }
       .entry { margin-top: 14px; break-inside: avoid; }
-      .entry h3 { margin: 0 0 4px; font-size: 16px; color: var(--green); }
+      .qhead { margin: 16px 0 0; font-size: 16px; color: var(--green); break-after: avoid; }
+      .qhead + .entry { margin-top: 4px; }
+      .entry + .entry { padding-top: 12px; border-top: 1px dashed var(--line); }
+      .add { margin-top: 10px; min-height: 40px; padding: 0 14px; font-size: 15px; font-weight: 700; color: var(--green-dark); background: var(--paper); border: 1px dashed var(--green); border-radius: 999px; }
+      .prev__head { font-size: 16px; font-weight: 700; }
+      .prev ul { margin: 8px 0 0; padding: 0; list-style: none; display: grid; gap: 8px; }
+      .prev li { display: flex; align-items: center; justify-content: space-between; gap: 10px; font-size: 16px; line-height: 1.6; }
+      .prev li .fix { flex: none; }
       .entry p { font-size: 17px; white-space: pre-wrap; }
       .entry .thought {
         margin-top: 8px; padding: 8px 12px; font-size: 16px;
         background: var(--thought); border-left: 4px solid #c9b45a;
       }
       .entry .when { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-top: 6px; font-size: 13px; color: #6e6757; }
-      .entry .fix {
+      .fix {
         min-height: 36px; padding: 0 14px; font-size: 14px; font-weight: 700;
         color: var(--green-dark); background: var(--paper); border: 1px solid var(--green); border-radius: 999px;
       }
@@ -166,7 +173,7 @@
       // ======================================================================
       import {
         THEMES, ALL_QUESTIONS, STORE_KEY, THOUGHT_LABEL, THOUGHT_PLACEHOLDER,
-        emptyNote, parseNote, isAnswered, answeredCount, nextUnanswered,
+        emptyNote, parseNote, isAnswered, answeredCount, nextUnanswered, pruneEmpty,
         fmtDateJa, toDiaryMarkdown, toBackupJson, fromBackupJson,
         type Note,
       } from '../../../lib/takusu-note';
@@ -255,25 +262,49 @@
       }
 
       // ---------- 問いの画面 ----------
+      // 1つの問いに、いくつでも書ける。curIdx は今書いている1件の位置で、
+      // まだ書いていない新しい1件なら、その問いの件数と同じ数になる。
       let current = ALL_QUESTIONS[0].id;
+      let curIdx = 0;
       let backTo: 'home' | 'review' = 'home';
 
-      function renderQuestion(id: string) {
+      /** その問いの「新しい1件」を書く画面を開く */
+      function openNew(id: string) {
+        pruneEmpty(note);
+        renderQuestion(id, (note.answers[id] ?? []).length);
+      }
+
+      function snippet(s: string): string {
+        const t = s.replace(/\s+/g, ' ').trim();
+        return t.length > 34 ? t.slice(0, 34) + '…' : t;
+      }
+
+      function renderQuestion(id: string, idx: number) {
         current = id;
+        curIdx = idx;
         const theme = THEMES.find((t) => t.questions.some((q) => q.id === id))!;
-        const idx = theme.questions.findIndex((q) => q.id === id);
-        const q = theme.questions[idx];
-        const a = note.answers[id] ?? { fact: '', thought: '', ts: 0 };
+        const qi = theme.questions.findIndex((q) => q.id === id);
+        const q = theme.questions[qi];
+        const list = note.answers[id] ?? [];
+        const a = list[idx] ?? { fact: '', thought: '', ts: 0 };
+        const others = list.map((e, i) => ({ e, i })).filter((x) => x.i !== idx);
         const isLast = ALL_QUESTIONS[ALL_QUESTIONS.length - 1].id === id;
         show(`
           <header class="bar">
             <h1 tabindex="-1">${esc(theme.title)}</h1>
-            <span class="count">${idx + 1} / ${theme.questions.length}</span>
+            <span class="count">${qi + 1} / ${theme.questions.length}</span>
             <button data-act="leave">やめる</button>
           </header>
           <div class="in">
             <p class="q">${esc(q.text)}</p>
             <p class="ex">例えば：${esc(q.example)}</p>
+            ${others.length ? `
+            <div class="card prev">
+              <p class="prev__head">この問いに、これまでに書いたもの（${others.length}件）</p>
+              <ul>${others.map((x) => `<li><span>${esc(snippet(x.e.fact || x.e.thought))}</span>
+                <button class="fix" data-edit="${x.i}">直す</button></li>`).join('')}</ul>
+              <p class="small">${idx >= list.length ? '下の欄には、別のことをもう1つ書けます。' : ''}</p>
+            </div>` : ''}
             <div>
               <label class="lab" for="fact">${esc(q.answerLabel)}<small>${esc(q.answerHint)}</small></label>
               <textarea id="fact" placeholder="ここを押して、話してください">${esc(a.fact)}</textarea>
@@ -283,35 +314,44 @@
               <label class="lab" for="thought">${esc(q.thoughtLabel ?? THOUGHT_LABEL)}<small>書かなくても構いません</small></label>
               <textarea id="thought" class="sub" placeholder="${esc(q.thoughtLabel ? '親としての今の気持ち' : THOUGHT_PLACEHOLDER)}">${esc(a.thought)}</textarea>
             </div>
+            <button class="btn btn--line" data-act="more">この問いに、もう1つ書く</button>
             <div class="two">
               <button class="btn btn--line" data-act="skip">後で</button>
-              <button class="btn" data-act="next">${backTo === 'review' ? '直して戻る' : isLast ? '書き終える' : '次へ'}</button>
+              <button class="btn" data-act="next">${backTo === 'review' ? '直して戻る' : isLast ? '書き終える' : '次の問いへ'}</button>
             </div>
-            <p class="small">書いたそばから、このスマホに保存されます。</p>
+            <p class="small">同じ問いに、いくつでも書けます。書いたそばから、このスマホに保存されます。</p>
           </div>`);
       }
 
-      /** 画面の欄の中身を note に写す。書いた時だけ日付を新しくする */
+      /** 画面の欄の中身を note に写す。書いた時だけ日付を新しくする。
+          空にした1件は、ここでは消さない（打ち直しの途中かもしれない）。画面を離れる時に pruneEmpty で消す。 */
       function keepAnswer() {
         const fact = (document.getElementById('fact') as HTMLTextAreaElement | null)?.value;
         const thought = (document.getElementById('thought') as HTMLTextAreaElement | null)?.value;
         if (fact === undefined || thought === undefined) return;
-        const before = note.answers[current];
-        if (!fact.trim() && !thought.trim()) {
-          if (before) { delete note.answers[current]; save(); }
-          return;
-        }
+        const list = note.answers[current] ?? [];
+        const before = list[curIdx];
+        const empty = !fact.trim() && !thought.trim();
+        if (!before && empty) return;
         if (before && before.fact === fact && before.thought === thought) return;
-        note.answers[current] = { fact, thought, ts: Date.now() };
+        list[curIdx] = { fact, thought, ts: empty ? (before?.ts ?? 0) : Date.now() };
+        note.answers[current] = list;
+        save();
+      }
+
+      /** 問いの画面を離れる時の後始末 */
+      function leaveQuestion() {
+        keepAnswer();
+        pruneEmpty(note);
         save();
       }
 
       function goNext() {
-        keepAnswer();
+        leaveQuestion();
         if (backTo === 'review') { backTo = 'home'; return renderReview(); }
         const i = ALL_QUESTIONS.findIndex((q) => q.id === current);
         const next = ALL_QUESTIONS[i + 1];
-        if (next) return renderQuestion(next.id);
+        if (next) return openNew(next.id);
         toast('お疲れさまでした');
         renderReview();
       }
@@ -324,14 +364,14 @@
           const qs = t.questions.filter((q) => isAnswered(note, q.id));
           if (!qs.length) return '';
           return `<h2>${esc(t.title)}</h2>` + qs.map((q) => {
-            const a = note.answers[q.id];
-            return `<div class="entry">
-              <h3>${esc(q.short)}</h3>
+            const list = note.answers[q.id] ?? [];
+            return `<h3 class="qhead">${esc(q.short)}</h3>` + list.map((a, i) => `<div class="entry">
               ${a.fact.trim() ? `<p>${esc(a.fact.trim())}</p>` : ''}
               ${a.thought.trim() ? `<p class="thought">親の思い：${esc(a.thought.trim())}</p>` : ''}
               <div class="when"><span>${a.ts ? fmtDateJa(a.ts) + 'に記入' : ''}${writer ? `（${esc(writer)}）` : ''}</span>
-                ${withFix ? `<button class="fix no-print" data-fix="${q.id}">直す</button>` : ''}</div>
-            </div>`;
+                ${withFix ? `<button class="fix no-print" data-fix="${q.id}:${i}">直す</button>` : ''}</div>
+            </div>`).join('')
+              + (withFix ? `<button class="add no-print" data-add="${q.id}">＋ この問いに、もう1つ書く</button>` : '');
           }).join('');
         }).join('');
         return `<article class="booklet">
@@ -467,31 +507,51 @@
       });
 
       app.addEventListener('click', (e) => {
-        const el = (e.target as HTMLElement).closest<HTMLElement>('[data-act],[data-theme],[data-fix]');
+        const el = (e.target as HTMLElement).closest<HTMLElement>('[data-act],[data-theme],[data-fix],[data-add],[data-edit]');
         if (!el) return;
         if (el.dataset.theme) {
           const t = THEMES.find((x) => x.key === el.dataset.theme)!;
           const q = t.questions.find((x) => !isAnswered(note, x.id)) ?? t.questions[0];
           backTo = 'home';
-          return renderQuestion(q.id);
+          return openNew(q.id);
         }
-        if (el.dataset.fix) { backTo = 'review'; return renderQuestion(el.dataset.fix); }
+        if (el.dataset.fix) {
+          const [id, i] = el.dataset.fix.split(':');
+          backTo = 'review';
+          return renderQuestion(id, Number(i));
+        }
+        if (el.dataset.add) { backTo = 'review'; return openNew(el.dataset.add); }
+        if (el.dataset.edit) {
+          // 同じ問いの、前に書いた1件を直す。今の欄を保存してから移る
+          const target = (note.answers[current] ?? [])[Number(el.dataset.edit)];
+          leaveQuestion();
+          const at = (note.answers[current] ?? []).indexOf(target);
+          return renderQuestion(current, at >= 0 ? at : (note.answers[current] ?? []).length);
+        }
         switch (el.dataset.act) {
           case 'home': confirmWipe = false; pendingRestore = null; return renderHome();
           case 'start': {
             const next = nextUnanswered(note);
             backTo = 'home';
-            return next ? renderQuestion(next.id) : renderReview();
+            return next ? openNew(next.id) : renderReview();
           }
           case 'review': return renderReview();
           case 'use': return renderUse();
-          case 'leave': keepAnswer(); if (backTo === 'review') { backTo = 'home'; return renderReview(); } return renderHome();
+          case 'leave': leaveQuestion(); if (backTo === 'review') { backTo = 'home'; return renderReview(); } return renderHome();
           case 'skip': {
-            keepAnswer();
+            leaveQuestion();
             if (backTo === 'review') { backTo = 'home'; return renderReview(); }
             const i = ALL_QUESTIONS.findIndex((q) => q.id === current);
             const next = ALL_QUESTIONS[i + 1];
-            return next ? renderQuestion(next.id) : renderHome();
+            return next ? openNew(next.id) : renderHome();
+          }
+          case 'more': {
+            const fact = (document.getElementById('fact') as HTMLTextAreaElement).value;
+            const thought = (document.getElementById('thought') as HTMLTextAreaElement).value;
+            if (!fact.trim() && !thought.trim()) { toast('先に、上の欄に1つ書いてください'); return; }
+            leaveQuestion();
+            toast('保存しました。もう1つ書けます');
+            return openNew(current);
           }
           case 'next': return goNext();
           case 'print':
