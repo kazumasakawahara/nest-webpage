@@ -14,6 +14,10 @@
  *       ① 事務局への通知メール
  *       ② 申込者への会費案内メール（自動返信）
  *       ③ スプレッドシート「受付状況」を「未対応」に初期化
+ *   - 「受付状況」を「完了」に書き換えたときに自動で動く処理：
+ *       ④ その方へ「【nest】会員ページのご案内」（ログインの方法）のメールを送る
+ *          （すでに動いているフォームに足すときは、いちばん下の
+ *            setupNestMembershipDoneMail を一度だけ実行する）
  *
  * 【使い方】
  *   1. 事務局共用 Google アカウントで https://script.google.com/ を開き、
@@ -49,6 +53,23 @@ var PAPER_FORM_URL = 'https://www.nponest.com/pdfs/forms/membership-application.
 
 // 事務局の電話と受付時間（ホームページの表記に合わせる）
 var OFFICE_TEL_LINE = '093-582-7018（月〜金 9:00〜18:00、祝日も営業）';
+
+// 会員あてのメールに出す差出人の名前。
+// メールはトリガーを付けた人の Google アカウントから出るので、会員が「返信」を押したときに
+// その人ではなく事務局（OFFICE_EMAIL）へ届くよう、返信先も事務局にしておく。
+var MAIL_SENDER_NAME = 'NPO法人 nest 事務局';
+
+// 会員ページのログイン画面
+var MEMBERS_SIGN_IN_URL = 'https://www.nponest.com/members/sign-in';
+
+// 回答の表の列の名前（事務局が書き込む列）
+var COL_STATUS = '受付状況';
+var COL_FEE = '会費確認';
+var COL_MEMO = '事務局メモ';
+var COL_GUIDE_MAIL = '案内メール';
+var COL_NAME = 'お名前（団体の場合は団体名）';
+var COL_EMAIL = 'メールアドレス';
+var STATUS_DONE = '完了';
 
 // ── フォームの文面 ────────────────────────────────────────────
 // 2026年12月、20周年記念誌『巣箱』第16号の挨拶文で、すでに会員の方にも
@@ -210,6 +231,8 @@ function createNestMembershipForm() {
 
   // 送信時トリガー（① 事務局通知 ② 申込者へ自動返信 ③ 受付状況の初期化）
   registerMembershipSubmitTrigger_(ss);
+  // 「受付状況」を「完了」にしたときのトリガー（④ 会員ページの案内メール）
+  registerMembershipDoneTrigger_(ss);
 
   // 出力
   var published = form.getPublishedUrl();
@@ -231,7 +254,7 @@ function createNestMembershipForm() {
 function addManagementColumns_(ss) {
   var sheet = findResponseSheet_(ss);
   if (!sheet) return;
-  var managed = ['受付状況', '会費確認', 'nest登録日', '会員番号', '事務局メモ'];
+  var managed = [COL_STATUS, COL_FEE, 'nest登録日', '会員番号', COL_MEMO, COL_GUIDE_MAIL];
   var headers = sheet.getRange(1, 1, 1, sheet.getLastColumn()).getValues()[0];
   for (var i = 0; i < managed.length; i++) {
     if (headers.indexOf(managed[i]) === -1) {
@@ -247,7 +270,7 @@ function findResponseSheet_(ss) {
   var sheets = ss.getSheets();
   for (var i = 0; i < sheets.length; i++) {
     var a1 = sheets[i].getRange(1, 1).getValue();
-    if (a1 === 'タイムスタンプ') return sheets[i];
+    if (a1 === 'タイムスタンプ' || a1 === 'Timestamp') return sheets[i];
   }
   // 見つからなければ末尾シート（連携で追加されたシート）を返す
   return sheets.length ? sheets[sheets.length - 1] : null;
@@ -310,7 +333,8 @@ function onNestMembershipSubmit(e) {
       '事務局までご持参いただくか、行事の際にお渡しください。\n' +
       '（オンライン決済は今後対応予定です）\n\n' +
       'ご不明な点は事務局まで：' + OFFICE_TEL_LINE + '\n\n' +
-      'NPO法人 nest'
+      'NPO法人 nest',
+      { name: MAIL_SENDER_NAME, replyTo: OFFICE_EMAIL }
     );
   }
 
@@ -318,10 +342,10 @@ function onNestMembershipSubmit(e) {
   var sheet = e.range.getSheet();
   var row = e.range.getRow();
   var headers = sheet.getRange(1, 1, 1, sheet.getLastColumn()).getValues()[0];
-  var col = headers.indexOf('受付状況') + 1;
+  var col = headers.indexOf(COL_STATUS) + 1;
   if (col === 0) {
     col = sheet.getLastColumn() + 1;
-    sheet.getRange(1, col).setValue('受付状況');
+    sheet.getRange(1, col).setValue(COL_STATUS);
   }
   sheet.getRange(row, col).setValue('未対応');
 }
@@ -384,4 +408,199 @@ function findNestMembershipForm_() {
     if (url) return FormApp.openByUrl(url);
   }
   return null;
+}
+
+// ══════════════════════════════════════════════════════════════════
+// ④ 「受付状況」を「完了」にしたら、会員ページの案内メールを自動で送る
+// ══════════════════════════════════════════════════════════════════
+//
+// 事務局が会員管理の画面で登録を済ませ、回答の表の「受付状況」を「完了」に書き換えると、
+// その行の方へ「【nest】会員ページのご案内」が届く。送った結果は「案内メール」の列に残る。
+//
+//   - 「会費確認」の列に何か書いてあれば、「会費を確かにお受け取りしました。」の一文が入る
+//     （新しく入会した方）。空なら入らない（すでに会員の方）。
+//   - 「事務局メモ」に「重複」とあれば送らない（同じ方が二度送信したとき）。
+//   - 「案内メール」の列がすでに埋まっている行には送らない（二重に送らないため）。
+//     送り直したいときは、その行の「案内メール」を空にしてから「受付状況」を「完了」に入れ直す。
+//
+// 【すでに動いているフォームに足すとき】
+//   回答の表の「拡張機能 → Apps Script」で、このファイルの中身を全部貼り替えて保存し、
+//   関数選択を「setupNestMembershipDoneMail」にして ▶実行（一度だけ）。
+//   OFFICE_EMAIL は、貼り替える前に入っていたアドレスのままにすること。
+//   メールは、これを実行した人の Google アカウントから出る。
+
+/**
+ * 一度だけ実行する準備：
+ *   - 「案内メール」の列を足す
+ *   - いますでに「完了」になっている行に「送信済み（手作業）」と入れる（さかのぼって送らないため）
+ *   - 表を書き換えたときに動くトリガーを付ける
+ */
+function setupNestMembershipDoneMail() {
+  var ss = findNestMembershipSpreadsheet_();
+  if (!ss) {
+    throw new Error('回答の表が見つかりません。回答の表の「拡張機能 → Apps Script」から実行してください。');
+  }
+  var sheet = findResponseSheet_(ss);
+  var cols = guideMailColumns_(sheet, true);
+  if (!cols.status) {
+    throw new Error('「' + COL_STATUS + '」の列が見つかりません。回答のシートを確かめてください。');
+  }
+
+  var last = sheet.getLastRow();
+  var marked = 0;
+  for (var row = 2; row <= last; row++) {
+    var status = String(sheet.getRange(row, cols.status).getValue()).trim();
+    var stamp = String(sheet.getRange(row, cols.guide).getValue()).trim();
+    if (status === STATUS_DONE && !stamp) {
+      sheet.getRange(row, cols.guide).setValue('送信済み（手作業）');
+      marked++;
+    }
+  }
+
+  registerMembershipDoneTrigger_(ss);
+
+  Logger.log('準備ができました。これからは「' + COL_STATUS + '」を「' + STATUS_DONE + '」にすると案内メールが出ます。');
+  Logger.log('すでに「完了」だった ' + marked + ' 行には「送信済み（手作業）」と入れました（メールは送っていません）。');
+  Logger.log('会員からの返信の届け先（事務局）: ' + OFFICE_EMAIL);
+}
+
+/**
+ * 表を書き換えたときのトリガーを（重複しないように）登録する。
+ * メールを送るには権限が要るので、自動で付く onEdit ではなく、この形で付ける。
+ */
+function registerMembershipDoneTrigger_(ss) {
+  var triggers = ScriptApp.getProjectTriggers();
+  for (var i = 0; i < triggers.length; i++) {
+    if (triggers[i].getHandlerFunction() === 'onNestMembershipStatusEdit') {
+      ScriptApp.deleteTrigger(triggers[i]);
+    }
+  }
+  ScriptApp.newTrigger('onNestMembershipStatusEdit')
+    .forSpreadsheet(ss)
+    .onEdit()
+    .create();
+}
+
+/**
+ * 回答の表を探す。表に付いたスクリプトならその表、そうでなければ送信時トリガーの先。
+ */
+function findNestMembershipSpreadsheet_() {
+  var active = SpreadsheetApp.getActiveSpreadsheet();
+  if (active) return active;
+  var triggers = ScriptApp.getProjectTriggers();
+  for (var i = 0; i < triggers.length; i++) {
+    if (triggers[i].getHandlerFunction() === 'onNestMembershipSubmit') {
+      return SpreadsheetApp.openById(triggers[i].getTriggerSourceId());
+    }
+  }
+  return null;
+}
+
+/**
+ * 見出しの行から、使う列の番号（1始まり。無ければ 0）を調べる。
+ * create が true なら、「案内メール」の列が無いときに右端へ足す。
+ */
+function guideMailColumns_(sheet, create) {
+  var headers = sheet.getRange(1, 1, 1, sheet.getLastColumn()).getValues()[0]
+    .map(function (h) { return String(h).trim(); });
+  var cols = {
+    status: headers.indexOf(COL_STATUS) + 1,
+    fee: headers.indexOf(COL_FEE) + 1,
+    memo: headers.indexOf(COL_MEMO) + 1,
+    guide: headers.indexOf(COL_GUIDE_MAIL) + 1,
+    name: headers.indexOf(COL_NAME) + 1,
+    email: headers.indexOf(COL_EMAIL) + 1,
+  };
+  if (!cols.guide && create) {
+    cols.guide = sheet.getLastColumn() + 1;
+    sheet.getRange(1, cols.guide).setValue(COL_GUIDE_MAIL);
+  }
+  return cols;
+}
+
+/**
+ * 表を書き換えたときに呼ばれる。「受付状況」が「完了」になった行へ案内メールを送る。
+ */
+function onNestMembershipStatusEdit(e) {
+  if (!e || !e.range) return;
+  var sheet = e.range.getSheet();
+  var cols = guideMailColumns_(sheet, false);
+  // 回答のシートでなければ何もしない
+  if (!cols.status || !cols.email) return;
+
+  // 書き換えた範囲に「受付状況」の列が入っていなければ何もしない
+  var firstCol = e.range.getColumn();
+  var lastCol = firstCol + e.range.getNumColumns() - 1;
+  if (cols.status < firstCol || cols.status > lastCol) return;
+
+  // 続けて書き換えたときに、同じ行へ二度送らないようにする
+  var lock = LockService.getDocumentLock();
+  lock.waitLock(20000);
+  try {
+    cols = guideMailColumns_(sheet, true);
+    var firstRow = Math.max(e.range.getRow(), 2);
+    var lastRow = e.range.getRow() + e.range.getNumRows() - 1;
+    for (var row = firstRow; row <= lastRow; row++) {
+      sendGuideMailForRow_(sheet, row, cols);
+    }
+  } finally {
+    lock.releaseLock();
+  }
+}
+
+/**
+ * 1行ぶんの判定と送信。結果を「案内メール」の列に書く。
+ */
+function sendGuideMailForRow_(sheet, row, cols) {
+  var value = function (col) {
+    return col ? String(sheet.getRange(row, col).getValue()).trim() : '';
+  };
+  if (value(cols.status) !== STATUS_DONE) return;
+  if (value(cols.guide)) return; // すでに送った（または送らないと決めた）行
+
+  var stampCell = sheet.getRange(row, cols.guide);
+  if (value(cols.memo).indexOf('重複') >= 0) {
+    stampCell.setValue('送らない（重複）');
+    return;
+  }
+  var email = value(cols.email);
+  if (!email) {
+    stampCell.setValue('送れません（メールアドレスなし）');
+    return;
+  }
+
+  var mail = buildGuideMail_(value(cols.name), !!value(cols.fee));
+  try {
+    MailApp.sendEmail(email, mail.subject, mail.body, {
+      name: MAIL_SENDER_NAME,
+      replyTo: OFFICE_EMAIL,
+    });
+    var now = Utilities.formatDate(new Date(), 'Asia/Tokyo', 'yyyy/MM/dd HH:mm');
+    stampCell.setValue('送信 ' + now);
+  } catch (err) {
+    stampCell.setValue('送れませんでした（' + err.message + '）');
+  }
+}
+
+/**
+ * 案内メールの件名と本文。feeReceived が true なら、会費を受け取った一文を足す。
+ */
+function buildGuideMail_(name, feeReceived) {
+  var body =
+    name + ' 様\n\n' +
+    'NPO法人 nest 事務局です。\n' +
+    '会員登録フォームをお送りいただき、ありがとうございました。' +
+    (feeReceived ? '会費を確かにお受け取りしました。' : '') + '\n' +
+    '登録の手続きが済みましたので、会員ページをご利用いただけます。\n\n' +
+    '■ ログインの方法\n' +
+    '1. 次のページを開きます。\n' +
+    '   ' + MEMBERS_SIGN_IN_URL + '\n' +
+    '2. このメールが届いたメールアドレスを入力して、\n' +
+    '   「ログインリンクをメールで送る」を押します。\n' +
+    '3. 届いたメールの中のリンクを、15分以内に押します。\n' +
+    '   パスワードは要りません。\n\n' +
+    'メールが見当たらないときは、迷惑メールのフォルダもご確認ください。\n' +
+    'ご不明な点は事務局まで：' + OFFICE_TEL_LINE + '\n\n' +
+    'NPO法人 nest 事務局';
+  return { subject: '【nest】会員ページのご案内', body: body };
 }
