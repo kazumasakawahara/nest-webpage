@@ -201,7 +201,7 @@
           saveFailed = false;
         } catch {
           // プライベートブラウズなどで保存できない時。黙って失うより、はっきり知らせる
-          if (!saveFailed) toast('このスマホに保存できませんでした。控えを取ってください');
+          if (!saveFailed) toast('このスマホに保存できませんでした。ノートを自分あてに送って、取っておいてください');
           saveFailed = true;
         }
       }
@@ -259,8 +259,8 @@
             </ul>
             ${done > 0 ? `
               <button class="btn btn--line" data-act="review">書いたものを見る</button>
-              <button class="btn btn--line" data-act="use">冊子にする・控えを取る</button>` : `
-              <button class="btn btn--quiet" data-act="use">前に取った控えから戻す</button>`}
+              <button class="btn btn--line" data-act="use">冊子にする・ノートを取っておく</button>` : `
+              <button class="btn btn--quiet" data-act="use">前に書いたノートを読み込む</button>`}
             <p class="small">書いたものは、このスマホの中だけに残ります。nest には届きません。</p>
             <p class="small"><a href="/members/my-note/">会員ページへ戻る</a></p>
           </div>`);
@@ -395,12 +395,12 @@
             ${done === 0
               ? '<p class="lead">まだ何も書いていません。</p><button class="btn" data-act="start">書き始める</button>'
               : bookletHtml(true) + `
-                <button class="btn no-print" data-act="use">冊子にする・控えを取る</button>
+                <button class="btn no-print" data-act="use">冊子にする・ノートを取っておく</button>
                 ${nextUnanswered(note) ? '<button class="btn btn--line no-print" data-act="start">続きから書く</button>' : ''}`}
           </div>`);
       }
 
-      // ---------- 冊子にする・控えを取る ----------
+      // ---------- 冊子にする・ノートを取っておく ----------
       let confirmWipe = false;
       let pendingRestore: Note | null = null;
 
@@ -426,9 +426,9 @@
               </div>
             </section>
             <section class="card out">
-              <h2>控えを取っておく</h2>
-              <p>ノートはこのスマホの中だけにあります。機種を替える前や、時々、控えを自分あてに送っておいてください。</p>
-              <button class="btn btn--line" data-act="backup">控えを自分に送る</button>
+              <h2>ノートを取っておく</h2>
+              <p>ノートはこのスマホの中だけにあります。スマホが壊れたり、機種を替えたりすると消えてしまうので、時々、ノートを自分あてに送って取っておいてください。</p>
+              <button class="btn btn--line" data-act="backup">ノートを自分あてに送る</button>
             </section>
             <section class="card out">
               <h2>「わが子のバイブル」へ渡す</h2>
@@ -436,19 +436,19 @@
               <button class="btn btn--line" data-act="diary">バイブル用に書き出す</button>
             </section>` : ''}
             <section class="card out">
-              <h2>控えから戻す</h2>
-              <p>前に取った控え（takusu-note で始まるファイル）を選ぶと、ノートが元に戻ります。</p>
+              <h2>前に書いたノートを読み込む</h2>
+              <p>自分あてに送っておいたノートのファイル（takusu-note で始まる名前）を選ぶと、このスマホで続きが書けます。機種を替えた時に使います。</p>
               ${pendingRestore ? `
-                <p><b>今このスマホにあるノートは、控えの内容に置き換わります。よろしいですか。</b></p>
+                <p><b>今このスマホにあるノートは、選んだファイルの内容に置き換わります。よろしいですか。</b></p>
                 <div class="two"><button class="btn btn--line" data-act="restore-cancel">やめる</button>
                   <button class="btn" data-act="restore-ok">置き換える</button></div>` : `
-                <label class="btn btn--quiet" for="restore" style="display:grid;place-items:center">控えのファイルを選ぶ</label>
+                <label class="btn btn--quiet" for="restore" style="display:grid;place-items:center">ノートのファイルを選ぶ</label>
                 <input class="file" type="file" id="restore" accept=".json,application/json,text/plain" />`}
             </section>
             ${done > 0 ? `
             <section class="card out">
               <h2>このスマホから消す</h2>
-              <p>書いたものを全部消します。元には戻せません。先に控えを取ることをお勧めします。</p>
+              <p>書いたものを全部消します。元には戻せません。先に、ノートを自分あてに送って取っておくことをお勧めします。</p>
               ${confirmWipe ? `
                 <div class="two"><button class="btn btn--line" data-act="wipe-cancel">やめる</button>
                   <button class="btn btn--warn" data-act="wipe-ok">本当に消す</button></div>`
@@ -576,7 +576,7 @@
         const input = e.target as HTMLInputElement;
         if (input.id !== 'restore' || !input.files?.[0]) return;
         const restored = fromBackupJson(await input.files[0].text());
-        if (!restored) { toast('このノートの控えではないようです'); input.value = ''; return; }
+        if (!restored) { toast('このノートのファイルではないようです'); input.value = ''; return; }
         if (answeredCount(note) === 0) {
           note = restored; save(); toast('ノートを戻しました'); renderHome();
         } else {
@@ -650,7 +650,7 @@
             window.scrollTo(0, 0);
             return void setTimeout(() => window.print(), 100);
           case 'backup':
-            return void handOver(`takusu-note-hikae-${stamp()}.json`, toBackupJson(note), 'application/json', 'わが子を託すノートの控え');
+            return void handOver(`takusu-note-hikae-${stamp()}.json`, toBackupJson(note), 'application/json', 'わが子を託すノート（取っておく用）');
           case 'diary':
             return void handOver(`takusu-note-nikki-${stamp()}.md`, toDiaryMarkdown(note), 'text/markdown', 'わが子を託すノート（日記の形）');
           case 'restore-cancel': pendingRestore = null; return renderUse();
