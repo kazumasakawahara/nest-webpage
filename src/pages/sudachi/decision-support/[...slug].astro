@@ -304,6 +304,43 @@ const fmtDate = (d: Date) =>
 
   .ds-post__signature-label::after { content: "："; }
 
+  /* 囲み（「ここが注目」「ここ要注意」「法律のメモ」）。トピックの記事と同じ見た目 */
+  .ds-post__body :global(.note-mark) {
+    position: relative;
+    border-radius: var(--radius-md);
+    padding: var(--space-5) var(--space-5) var(--space-4);
+    margin: var(--space-6) 0 var(--space-5);
+    font-size: 15px;
+    line-height: 1.9;
+    border: 1.5px solid var(--color-green-500);
+    background: #fff;
+  }
+  .ds-post__body :global(.note-mark p) { margin: 0; }
+  .ds-post__body :global(.note-mark p + p) { margin-top: var(--space-2); }
+  .ds-post__body :global(.note-mark__label) {
+    position: absolute;
+    top: -0.9em;
+    left: var(--space-4);
+    font-family: var(--font-serif);
+    font-size: 13px;
+    font-weight: 600;
+    letter-spacing: 0.06em;
+    padding: 2px 12px;
+    border-radius: 999px;
+    color: #fff;
+    background: var(--color-green-700);
+  }
+  .ds-post__body :global(.note-mark--chui) {
+    border-color: var(--color-terra-500);
+    background: var(--color-terra-100);
+  }
+  .ds-post__body :global(.note-mark--chui .note-mark__label) { background: var(--color-terra-500); }
+  .ds-post__body :global(.note-mark--memo) {
+    border: 1.5px dashed var(--color-ink-mute);
+    background: var(--color-paper);
+  }
+  .ds-post__body :global(.note-mark--memo .note-mark__label) { background: var(--color-ink-soft); }
+
   @media (max-width: 768px) {
     .ds-post__title { font-size: 22px; }
     .ds-post__body :global(.ds-pull),
