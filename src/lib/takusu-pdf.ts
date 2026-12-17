@@ -8,14 +8,24 @@
  * ここにあるのは、画面に頼らず確かめられる部分（中身の並べ方・行の折り返し・
  * ページの分け方・PDF の組み立て）。キャンバスに描くところは画面の側にある。
  */
-import { THEMES, isAnswered, fmtDateJa, type Note } from './takusu-note';
+import { TAKUSU, isAnswered, fmtDateJa, type Book, type Note } from './takusu-note';
 
-export type LineKind = 'title' | 'meta' | 'h2' | 'h3' | 'body' | 'thought' | 'when' | 'foot';
+export type LineKind = 'title' | 'meta' | 'h2' | 'h3' | 'body' | 'thought' | 'photo' | 'when' | 'foot';
 
-/** 冊子に出す、ひとかたまりの文 */
+/** 冊子に出す、ひとかたまりの文。kind が photo の時、text は写真の番号 */
 export interface Block {
   kind: LineKind;
   text: string;
+}
+
+/** 冊子に入れる写真の大きさの上限（点） */
+export const PHOTO_MAX = { width: 560, height: 420 } as const;
+
+/** 写真を、上限に収まる大きさに縮めた時の幅と高さ */
+export function fitPhoto(width: number, height: number): { width: number; height: number } {
+  if (!(width > 0) || !(height > 0)) return { width: 0, height: 0 };
+  const scale = Math.min(1, PHOTO_MAX.width / width, PHOTO_MAX.height / height);
+  return { width: Math.round(width * scale), height: Math.round(height * scale) };
 }
 
 /** 書体の大きさと行の高さ（A4 を横 1240 の点で描く時の値） */
@@ -28,19 +38,24 @@ export const STYLE: Record<LineKind, { size: number; lineHeight: number; bold: b
   h3: { size: 27, lineHeight: 42, bold: true, before: 26, indent: 0 },
   body: { size: 28, lineHeight: 48, bold: false, before: 8, indent: 0 },
   thought: { size: 26, lineHeight: 44, bold: false, before: 10, indent: 26 },
+  // 写真は行ではないので、高さは写真ごとに決まる（lineHeight は使わない）
+  photo: { size: 0, lineHeight: 0, bold: false, before: 16, indent: 0 },
   when: { size: 21, lineHeight: 34, bold: false, before: 6, indent: 0 },
   foot: { size: 21, lineHeight: 36, bold: false, before: 44, indent: 0 },
 };
 
-/** 冊子の中身を、上から順に並べる。画面の「書いたものを見る」と同じ内容 */
-export function bookletBlocks(note: Note): Block[] {
-  const name = note.childName.trim();
+/**
+ * 冊子の中身を、上から順に並べる。画面の「書いたものを見る」と同じ内容。
+ * only にまとまりの key を渡すと、そのまとまりだけの1枚にする（題は title）。
+ */
+export function bookletBlocks(note: Note, book: Book = TAKUSU, only?: { themeKey: string; title: string }): Block[] {
   const writer = note.writer.trim();
   const out: Block[] = [
-    { kind: 'title', text: name ? `${name}さんのこと` : 'わが子のこと' },
-    { kind: 'meta', text: `親が書いた記録です${writer ? `（書いた人：${writer}）` : ''}` },
+    { kind: 'title', text: only ? only.title : book.bookletTitle(note) },
+    { kind: 'meta', text: book.bookletMeta(note) },
   ];
-  for (const t of THEMES) {
+  for (const t of book.themes) {
+    if (only && t.key !== only.themeKey) continue;
     const qs = t.questions.filter((q) => isAnswered(note, q.id));
     if (!qs.length) continue;
     out.push({ kind: 'h2', text: t.title });
@@ -48,16 +63,14 @@ export function bookletBlocks(note: Note): Block[] {
       out.push({ kind: 'h3', text: q.short });
       for (const a of note.answers[q.id] ?? []) {
         if (a.fact.trim()) out.push({ kind: 'body', text: a.fact.trim() });
-        if (a.thought.trim()) out.push({ kind: 'thought', text: `親の思い：${a.thought.trim()}` });
+        for (const id of a.photos ?? []) out.push({ kind: 'photo', text: id });
+        if (a.thought.trim()) out.push({ kind: 'thought', text: `${book.thoughtPrefix}：${a.thought.trim()}` });
         const when = `${a.ts ? `${fmtDateJa(a.ts)}に記入` : ''}${writer ? `（${writer}）` : ''}`;
         if (when) out.push({ kind: 'when', text: when });
       }
     }
   }
-  out.push({
-    kind: 'foot',
-    text: '書いた日の様子です。本人は変わっていきます。今の気持ちは、いつも本人に確かめてください。「親の思い」は親の受けとめで、本人の事実とは分けて書いてあります。',
-  });
+  out.push({ kind: 'foot', text: book.bookletFoot });
   return out;
 }
 
@@ -104,6 +117,8 @@ export interface PlacedLine {
   y: number;
   /** かたまりの最初の行か（見出しの線や、囲みの上の余白に使う） */
   first: boolean;
+  /** 写真の時の高さ */
+  height?: number;
 }
 
 /**
@@ -113,6 +128,8 @@ export interface PlacedLine {
 export function paginate(
   blocks: Block[],
   measureFor: (kind: LineKind) => (s: string) => number,
+  /** 写真の番号から、冊子に置く時の高さ。読めない写真は 0 を返す（その写真は飛ばす） */
+  photoHeight: (id: string) => number = () => 0,
 ): PlacedLine[][] {
   const bottom = PAGE.height - PAGE.marginBottom;
   const pages: PlacedLine[][] = [[]];
@@ -126,12 +143,22 @@ export function paginate(
   for (let b = 0; b < blocks.length; b++) {
     const block = blocks[b];
     const st = STYLE[block.kind];
+    if (block.kind === 'photo') {
+      const height = photoHeight(block.text);
+      if (height <= 0) continue;
+      const top = pages[pages.length - 1].length === 0;
+      if (!top && y + st.before + height > bottom) newPage();
+      else if (!top) y += st.before;
+      pages[pages.length - 1].push({ kind: 'photo', text: block.text, y, first: true, height });
+      y += height;
+      continue;
+    }
     const width = PAGE.width - PAGE.marginX * 2 - st.indent * 2;
     const lines = wrapText(block.text, width, measureFor(block.kind));
     const atTop = pages[pages.length - 1].length === 0;
     let before = atTop ? 0 : st.before;
     // 同じ問いの2つ目の答えは、前の答えから少し離す
-    if (!atTop && b > 0 && blocks[b - 1].kind === 'when' && (block.kind === 'body' || block.kind === 'thought')) before = 26;
+    if (!atTop && b > 0 && blocks[b - 1].kind === 'when' && (block.kind === 'body' || block.kind === 'thought' || block.kind === 'photo')) before = 26;
 
     if (block.kind === 'h2' || block.kind === 'h3') {
       // 見出しと、その後に続く見出し・本文2行ぶんの高さが残っていなければ、次のページへ
