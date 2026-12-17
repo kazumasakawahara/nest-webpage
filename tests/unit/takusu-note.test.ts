@@ -14,10 +14,10 @@ function sample(): Note {
 }
 
 describe('問い', () => {
-  it('5つのまとまりで11問、id は重ならない', () => {
-    expect(THEMES).toHaveLength(5);
-    expect(ALL_QUESTIONS).toHaveLength(11);
-    expect(new Set(ALL_QUESTIONS.map((q) => q.id)).size).toBe(11);
+  it('6つのまとまりで13問、id は重ならない', () => {
+    expect(THEMES).toHaveLength(6);
+    expect(ALL_QUESTIONS).toHaveLength(13);
+    expect(new Set(ALL_QUESTIONS.map((q) => q.id)).size).toBe(13);
   });
 });
 
