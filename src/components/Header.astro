@@ -4,7 +4,8 @@ import { navGroups, navFootLinks, navSearchLink, site } from '../lib/site';
 const currentPath = Astro.url.pathname;
 // 公開静的ページでは locals.member は undefined。/members/* の SSR ページではセットされる。
 const member = Astro.locals.member;
-const membersLinkLabel = member ? '会員ページ' : '会員の方へ';
+// 入り口の言葉は、押すと何が起きるかが分かるものにする（未ログインならログイン画面が開く）
+const membersLinkLabel = member ? '会員ページ' : '会員ページ（ログイン）';
 
 // 番号はまとまりをまたいで通しで振る（01, 02, …）
 const numbered = navGroups.map((group, gi) => {
@@ -28,6 +29,17 @@ function isActive(href: string) {
       height="540"
     />
   </a>
+  <!-- 会員ページの入り口。メニューを開かなくても見える所に置く -->
+  <a
+    href="/members/"
+    class:list={['mobile-topbar__member', { 'is-active': isActive('/members/') }]}
+  >
+    <svg class="member-ico" viewBox="0 0 24 24" width="18" height="18" aria-hidden="true">
+      <circle cx="12" cy="8" r="4" fill="none" stroke="currentColor" stroke-width="1.8" />
+      <path d="M4.5 20.5c1.2-4 4-6 7.5-6s6.3 2 7.5 6" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" />
+    </svg>
+    <span>会員ページ</span>
+  </a>
   <button
     class="mobile-topbar__burger"
     aria-label="メニューを開く"
@@ -48,6 +60,18 @@ function isActive(href: string) {
       width="1633"
       height="687"
     />
+  </a>
+
+  <!-- 会員ページの入り口。以前はいちばん下の小さな文字だけで、見つけにくかった -->
+  <a
+    href="/members/"
+    class:list={['sidebar__member', { 'is-active': isActive('/members/') }]}
+  >
+    <svg class="member-ico" viewBox="0 0 24 24" width="18" height="18" aria-hidden="true">
+      <circle cx="12" cy="8" r="4" fill="none" stroke="currentColor" stroke-width="1.8" />
+      <path d="M4.5 20.5c1.2-4 4-6 7.5-6s6.3 2 7.5 6" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" />
+    </svg>
+    <span>{membersLinkLabel}</span>
   </a>
 
   <div class="sidebar__rule"></div>
@@ -128,12 +152,6 @@ function isActive(href: string) {
         ))
       }
     </ul>
-    <a
-      href="/members/"
-      class:list={['sidebar__member', { 'is-active': isActive('/members/') }]}
-    >
-      {membersLinkLabel}
-    </a>
   </div>
 </header>
 
@@ -401,31 +419,44 @@ function isActive(href: string) {
   }
 
   .sidebar__member {
-    display: inline-block;
-    margin-top: 16px;
-    font-family: var(--font-mono);
-    font-size: 11px;
-    letter-spacing: 0.12em;
-    text-transform: uppercase;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    margin-top: 18px;
+    min-height: 44px;
+    padding: 8px 12px;
+    font-family: var(--font-serif);
+    font-size: 14px;
+    font-weight: 600;
+    letter-spacing: 0;
+    white-space: nowrap;
     text-decoration: none;
-    color: rgba(250, 246, 239, 0.7);
-    padding-top: 6px; /* タップ領域を 24px 以上に（WCAG 2.2 の 2.5.8） */
-    padding-bottom: 3px;
-    border-bottom: 1px solid rgba(250, 246, 239, 0.3);
-    transition: color var(--dur-fast) var(--ease-out);
+    color: var(--color-cream);
+    border: 1px solid rgba(250, 246, 239, 0.55);
+    border-radius: 999px;
+    transition: background-color var(--dur-fast) var(--ease-out),
+                color var(--dur-fast) var(--ease-out),
+                border-color var(--dur-fast) var(--ease-out);
   }
 
-  .sidebar__member:hover {
-    color: #fff;
-  }
-
+  .sidebar__member:hover,
   .sidebar__member.is-active {
-    color: #fff;
-    border-color: var(--color-yamabuki);
+    background-color: var(--color-cream);
+    border-color: var(--color-cream);
+    color: var(--color-green-900);
+  }
+
+  .member-ico {
+    flex: none;
   }
 
   /* ===== Mobile top bar + drawer ===== */
   .mobile-topbar {
+    display: none;
+  }
+
+  .mobile-topbar__member {
     display: none;
   }
 
@@ -462,6 +493,30 @@ function isActive(href: string) {
       display: block;
       height: 28px;
       width: auto;
+    }
+
+    .mobile-topbar__member {
+      margin-left: auto;
+      margin-right: 6px;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      min-height: 40px;
+      padding: 0 13px 0 10px;
+      font-size: 14px;
+      font-weight: 600;
+      text-decoration: none;
+      white-space: nowrap;
+      color: var(--color-green-900);
+      border: 1px solid var(--color-green-700);
+      border-radius: 999px;
+      background-color: var(--color-cream);
+    }
+
+    .mobile-topbar__member.is-active {
+      background-color: var(--color-green-900);
+      border-color: var(--color-green-900);
+      color: var(--color-cream);
     }
 
     .mobile-topbar__burger {

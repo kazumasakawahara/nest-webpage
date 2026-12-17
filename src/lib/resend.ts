@@ -11,7 +11,8 @@ export interface MagicLinkEmailParams {
   to: string;
   displayName: string | null;
   magicLinkUrl: string;
-  expiresInMinutes: number;
+  /** 「24時間」のような、リンクが使える長さの言い方 */
+  expiresIn: string;
 }
 
 export async function sendMagicLinkEmail(p: MagicLinkEmailParams): Promise<void> {
@@ -24,12 +25,14 @@ export async function sendMagicLinkEmail(p: MagicLinkEmailParams): Promise<void>
   const text = [
     `${greeting}`,
     '',
-    'NPO法人 nest 会員ページのログインリンクをお送りします。',
+    'NPO法人 nest 会員ページに入るためのリンクをお送りします。',
+    '下のリンクを押すと、そのまま会員ページが開きます。パスワードは要りません。',
     '',
-    '下記リンクを ' + p.expiresInMinutes + ' 分以内にクリックしてください：',
     p.magicLinkUrl,
     '',
-    'リンクは一度だけ有効です。心当たりが無い場合は破棄してください。',
+    'このリンクが使えるのは、' + p.expiresIn + '以内に一度だけです。',
+    '切れてしまったときは、会員ページのログイン画面からもう一度お送りします。',
+    'お心当たりのない方は、このメールを捨ててください。',
     '',
     '——',
     'NPO法人 nest',

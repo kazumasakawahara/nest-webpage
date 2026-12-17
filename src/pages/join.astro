@@ -69,6 +69,13 @@ const qrSvg = isFormReady
               <dd>正会員は入会金1,000円と年会費2,000円、賛助会員は年会費2,000円です。お支払いは現金で、事務局へお持ちいただくか、行事の際にお渡しください。</dd>
             </div>
             <div>
+              <dt>登録がお済みの方（事務局から「会員ページのご案内」が届いた方）</dt>
+              <dd>
+                会員ページで、機関誌『巣箱』のバックナンバーなどをご覧いただけます。パスワードは要りません。
+                <a href="/members/" class="regist__login">会員ページにログインする</a>
+              </dd>
+            </div>
+            <div>
               <dt>スマホの入力が難しい方、メールをお使いでない方</dt>
               <dd>
                 <a href="/pdfs/forms/membership-application.html" target="_blank" rel="noopener">紙の申込書</a>でも登録できます。
@@ -379,6 +386,7 @@ const qrSvg = isFormReady
   .regist__qa dd { margin: 0; font-size: 16px; line-height: 1.85; color: var(--color-ink); }
   .regist__qa a { color: var(--color-green-700); text-decoration: underline; }
   .regist__tel { font-weight: 700; white-space: nowrap; }
+  .regist__login { display: inline-block; font-weight: 700; white-space: nowrap; }
 
   @media (max-width: 880px) {
     .regist { padding: var(--space-5); }
