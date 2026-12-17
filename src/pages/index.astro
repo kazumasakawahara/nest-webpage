@@ -153,6 +153,27 @@ const milestones = [
   <!-- ===== はじめての方へ（読む人ごとの入口） ===== -->
   <section class="section section--tight entrance-wrap" aria-labelledby="entrance-title">
     <div class="container">
+      {/* スマホとタブレットでは左パネルが畳まれて検索欄が見えないので、ここにも置く（PC では出さない） */}
+      <form class="top-search" action="/search/" method="get" role="search">
+        <label class="top-search__label" for="top-search-input">サイト内検索</label>
+        <div class="top-search__field">
+          <input
+            class="top-search__input"
+            id="top-search-input"
+            type="search"
+            name="q"
+            placeholder="知りたいことばを入れてください"
+            autocomplete="off"
+            enterkeyhint="search"
+          />
+          <button class="top-search__btn" type="submit" aria-label="検索する">
+            <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true">
+              <circle cx="10.5" cy="10.5" r="6.5" fill="none" stroke="currentColor" stroke-width="2.2" />
+              <path d="M15.5 15.5 L21 21" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" />
+            </svg>
+          </button>
+        </div>
+      </form>
       <div class="entrance-head reveal">
         <h2 class="entrance-head__title" id="entrance-title">はじめての方へ</h2>
         <p class="entrance-head__lead">知りたいことに近いところから、どうぞ。</p>
@@ -390,6 +411,66 @@ const milestones = [
   }
 
   .entrance-wrap { padding-bottom: 0; }
+
+  /* トップの検索窓。左パネルが見えている幅（1025px 以上）では出さない */
+  .top-search { display: none; }
+
+  @media (max-width: 1024px) {
+    .top-search {
+      display: block;
+      margin-bottom: var(--space-6);
+    }
+  }
+
+  .top-search__label {
+    display: block;
+    margin-bottom: var(--space-2);
+    font-size: 15px;
+    font-weight: 700;
+    color: var(--color-green-900);
+  }
+
+  .top-search__field { position: relative; }
+
+  .top-search__input {
+    width: 100%;
+    height: 56px;
+    padding: 0 60px 0 20px;
+    border: 2px solid var(--color-green-700);
+    border-radius: var(--radius-pill);
+    background: var(--color-paper);
+    font-family: var(--font-sans);
+    font-size: 17px; /* 16px 未満だと iPhone で入力時に画面が拡大される */
+    color: var(--color-ink);
+    appearance: none;
+  }
+
+  .top-search__input::placeholder { color: var(--color-ink-soft); }
+  .top-search__input::-webkit-search-cancel-button { display: none; }
+
+  .top-search__input:focus {
+    outline: none;
+    border-color: var(--color-green-900);
+    box-shadow: 0 0 0 5px rgba(255, 210, 94, 0.6);
+  }
+
+  .top-search__btn {
+    position: absolute;
+    top: 4px;
+    right: 4px;
+    display: grid;
+    place-items: center;
+    width: 48px;
+    height: 48px;
+    border: 0;
+    border-radius: 50%;
+    background: var(--color-green-700);
+    color: #fff;
+    cursor: pointer;
+  }
+
+  .top-search__btn:hover,
+  .top-search__btn:focus-visible { background: var(--color-green-900); }
 
   .entrance-head {
     display: flex;
