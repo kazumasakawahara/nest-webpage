@@ -16,7 +16,17 @@ export interface Question {
   text: string;
   /** 「たとえば」の例 */
   example: string;
+  /** 答えを書く欄の見出し。問いごとに、何を書けばよいかが分かる言葉にする */
+  answerLabel: string;
+  /** 見出しの横に添える短い手引き */
+  answerHint: string;
+  /** 2つ目の欄（親の思い）の見出し。なければ THOUGHT_LABEL */
+  thoughtLabel?: string;
 }
+
+/** 2つ目の欄のふつうの見出しと、欄の中の薄い文字 */
+export const THOUGHT_LABEL = '支援する人に伝えておきたいこと';
+export const THOUGHT_PLACEHOLDER = 'こうしてほしい、こう受けとめてほしい、ということがあれば';
 
 export interface Theme {
   key: string;
@@ -36,18 +46,24 @@ export const THEMES: Theme[] = [
         short: '「嬉しい」「いいよ」の表し方',
         text: 'お子さんは「嬉しい」「いいよ」を、どう表しますか。',
         example: '声が高くなる、手をたたく、その物をじっと見る、自分から近づく',
+        answerLabel: '嬉しい時、「いいよ」の時の様子',
+        answerHint: '声・表情・仕草など、見たままを',
       },
       {
         id: 'q2',
         short: '「いや」「やめて」の表し方',
         text: 'お子さんは「いや」「やめて」を、どう表しますか。',
         example: 'その場を離れる、耳をふさぐ、黙ってしまう、同じ言葉を繰り返す',
+        answerLabel: 'いやな時、やめてほしい時の様子',
+        answerHint: '声・表情・仕草など、見たままを',
       },
       {
         id: 'q3',
         short: '読み違えやすい仕草',
         text: '周りの人が読み違えやすい仕草はありますか。',
         example: '笑っていても困っていることがある、「うん」と言うが分かっていないことがある',
+        answerLabel: '読み違えやすい仕草と、本当の気持ち',
+        answerHint: '「こう見えるが、実はこう」の形で',
       },
     ],
   },
@@ -61,12 +77,16 @@ export const THEMES: Theme[] = [
         short: '選びやすい見せ方',
         text: 'どう見せると、自分で選びやすいですか。',
         example: '実物を2つ並べる、写真で見せる、一度やってみてから聞く',
+        answerLabel: '選びやすい見せ方',
+        answerHint: 'うまくいったやり方を',
       },
       {
         id: 'q5',
         short: '最近、自分で選んだこと',
         text: '最近、お子さんが自分で選んだこと、決めたことを1つ教えてください。',
         example: '着る服、おやつ、休みの日の行き先。小さなことで構いません',
+        answerLabel: '自分で選んだこと',
+        answerHint: 'いつ、何を、どう選んだか',
       },
     ],
   },
@@ -80,12 +100,16 @@ export const THEMES: Theme[] = [
         short: '落ち着くもの、過ごし方',
         text: 'これがあると落ち着く、という物や過ごし方は何ですか。',
         example: 'いつものタオル、決まった音楽、寝る前の順番',
+        answerLabel: '落ち着く物や過ごし方',
+        answerHint: '物の名前や、いつもの順番など',
       },
       {
         id: 'q7',
         short: '苦手なこと、その時の収め方',
         text: '苦手なこと、崩れやすい場面は何ですか。その時、どうすると収まりますか。',
         example: '大きな音、急な予定の変更。静かな部屋で10分待つと落ち着く',
+        answerLabel: '苦手なことと、その時の収め方',
+        answerHint: 'どんな場面で、どうすると落ち着くか',
       },
     ],
   },
@@ -99,12 +123,18 @@ export const THEMES: Theme[] = [
         short: '親として決めたことと、その理由',
         text: 'お子さんのことで、親として決めてきたことを1つ教えてください。なぜ、そう決めましたか。',
         example: '通う場所、病院や薬、お金の管理、住まいのこと',
+        answerLabel: '決めたことと、その理由',
+        answerHint: '何を、なぜそう決めたか',
+        thoughtLabel: '今、振り返って思うこと',
       },
       {
         id: 'q9',
         short: '本人の希望どおりにしなかったことと、その理由',
         text: 'お子さんの希望どおりにしなかったことはありますか。その理由は何でしたか。',
         example: '一人で出かけたがったが、道を渡る時がまだ心配で付き添った',
+        answerLabel: '希望どおりにしなかったことと、その理由',
+        answerHint: '本人は何を望み、なぜそうしなかったか',
+        thoughtLabel: '今、振り返って思うこと',
       },
     ],
   },
@@ -118,12 +148,16 @@ export const THEMES: Theme[] = [
         short: 'これだけは変えないでほしいこと',
         text: 'これだけは変えないでほしい、ということは何ですか。',
         example: '毎週の外出、呼び方、食事の時の決まりごと',
+        answerLabel: '変えないでほしいこと',
+        answerHint: 'いくつでも構いません',
       },
       {
         id: 'q11',
         short: '親の次に、この子をよく知っている人',
         text: 'あなたの次に、お子さんのことをよく知っているのは誰ですか。',
         example: 'きょうだい、祖父母、長く関わっている支援者',
+        answerLabel: 'よく知っている人',
+        answerHint: 'お名前でなく、続柄や立場で構いません',
       },
     ],
   },

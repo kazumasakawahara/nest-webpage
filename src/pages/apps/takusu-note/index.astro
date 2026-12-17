@@ -95,7 +95,7 @@
       .q { font-size: 24px; font-weight: 700; line-height: 1.55; color: var(--green-dark); }
       .ex { font-size: 16px; color: var(--ink-soft); line-height: 1.7; }
       label.lab { display: block; font-size: 18px; font-weight: 700; margin-bottom: 6px; }
-      label.lab small { font-size: 14px; font-weight: 400; color: var(--ink-soft); margin-left: 6px; }
+      label.lab small { display: block; font-size: 15px; font-weight: 400; color: var(--ink-soft); }
       textarea, input[type='text'] {
         display: block; width: 100%; font: inherit; font-size: 18px; line-height: 1.7; color: var(--ink);
         padding: 12px 14px; background: var(--paper); border: 2px solid var(--green); border-radius: 14px;
@@ -165,7 +165,7 @@
       // 問いと書き出しの組み立ては src/lib/takusu-note.ts。
       // ======================================================================
       import {
-        THEMES, ALL_QUESTIONS, STORE_KEY,
+        THEMES, ALL_QUESTIONS, STORE_KEY, THOUGHT_LABEL, THOUGHT_PLACEHOLDER,
         emptyNote, parseNote, isAnswered, answeredCount, nextUnanswered,
         fmtDateJa, toDiaryMarkdown, toBackupJson, fromBackupJson,
         type Note,
@@ -275,13 +275,13 @@
             <p class="q">${esc(q.text)}</p>
             <p class="ex">例えば：${esc(q.example)}</p>
             <div>
-              <label class="lab" for="fact">あったこと<small>見えたこと・聞こえたこと</small></label>
+              <label class="lab" for="fact">${esc(q.answerLabel)}<small>${esc(q.answerHint)}</small></label>
               <textarea id="fact" placeholder="ここを押して、話してください">${esc(a.fact)}</textarea>
             </div>
             <div class="mic">${MIC_SVG}<span>キーボードの<b>マイクの印</b>を押すと、話した言葉が文字になります。指で打っても構いません。</span></div>
             <div>
-              <label class="lab" for="thought">思ったこと<small>書かなくても構いません</small></label>
-              <textarea id="thought" class="sub" placeholder="親としてどう感じているか">${esc(a.thought)}</textarea>
+              <label class="lab" for="thought">${esc(q.thoughtLabel ?? THOUGHT_LABEL)}<small>書かなくても構いません</small></label>
+              <textarea id="thought" class="sub" placeholder="${esc(q.thoughtLabel ? '親としての今の気持ち' : THOUGHT_PLACEHOLDER)}">${esc(a.thought)}</textarea>
             </div>
             <div class="two">
               <button class="btn btn--line" data-act="skip">後で</button>

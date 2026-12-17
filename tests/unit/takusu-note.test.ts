@@ -92,3 +92,13 @@ describe('控え', () => {
     expect(note.answers.q2).toEqual({ fact: 'あ', thought: '', ts: 0 });
   });
 });
+
+describe('答えの欄の見出し', () => {
+  it('どの問いにも、何を書くかが分かる見出しと手引きがある', () => {
+    for (const q of ALL_QUESTIONS) {
+      expect(q.answerLabel.length, q.id).toBeGreaterThan(3);
+      expect(q.answerHint.length, q.id).toBeGreaterThan(3);
+    }
+    expect(new Set(ALL_QUESTIONS.map((q) => q.answerLabel)).size).toBe(ALL_QUESTIONS.length);
+  });
+});
