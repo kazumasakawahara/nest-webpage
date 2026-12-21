@@ -20,10 +20,11 @@ interface Props {
   /** 写真の下の方を左から右へ歩いていく絵（背景を切り抜いた画像の URL）。飾りなので読み上げない */
   walker?: string;
   /**
-   * 歩いてきた絵が止まったあと、横に立てる案内板（押すと href に進む）。walker と組で使う。
-   * 指定すると、絵は板を掲げて歩いてきて、画面を横切り続けずに途中で止まる。動いているものを押させないため、板が押せるのは止まってから。
+   * 絵が引いてくる、おもちゃの電車（1両＝1つの案内。押すと href に進む）。walker と組で使う。先頭の要素が絵のすぐ後ろの車両。
+   * 指定すると、絵は電車を引いて歩いてきて、画面を横切り続けずに途中で止まる。動いているものを押させないため、車両が押せるのは止まってから。
+   * tone は車両の色（kiiro＝黄／cha＝茶／ao＝青）。
    */
-  walkerSign?: { href: string; label: string; sub?: string };
+  walkerTrain?: { href: string; label: string; sub?: string; tone: 'kiiro' | 'cha' | 'ao' }[];
 }
 
 const {
@@ -38,8 +39,10 @@ const {
   bright = false,
   flip = false,
   walker,
-  walkerSign,
+  walkerTrain,
 } = Astro.props;
+
+const hasTrain = Boolean(walker && walkerTrain && walkerTrain.length > 0);
 ---
 
 <section class:list={['hero', `hero--${size}`, bright && 'hero--bright', flip && 'hero--flip', walker && 'hero--walker']} aria-label="ヒーロー">
@@ -56,20 +59,26 @@ const {
 
   {
     walker && (
-      <div class:list={['hero__walker', walkerSign && 'hero__walker--sign']}>
+      <div class:list={['hero__walker', hasTrain && 'hero__walker--train']}>
+        {hasTrain && (
+          <div class="hero__train">
+            {walkerTrain!.map((car) => (
+              <a class={`hero__car hero__car--${car.tone}`} href={car.href}>
+                <span class="hero__car-body">
+                  <span class="hero__car-label">{car.label}</span>
+                  {car.sub && <span class="hero__car-sub">{car.sub}</span>}
+                </span>
+                <span class="hero__car-wheels" aria-hidden="true">
+                  <i />
+                  <i />
+                </span>
+              </a>
+            ))}
+          </div>
+        )}
         <span class="hero__walker-body" aria-hidden="true">
           <img class="hero__walker-img" src={walker} alt="" width="203" height="360" decoding="async" />
         </span>
-        {walkerSign && (
-          <a class="hero__sign" href={walkerSign.href}>
-            <span class="hero__sign-label">{walkerSign.label}</span>
-            {walkerSign.sub && (
-              <span class="hero__sign-sub">
-                {walkerSign.sub} <span aria-hidden="true">→</span>
-              </span>
-            )}
-          </a>
-        )}
       </div>
     )
   }
@@ -343,84 +352,143 @@ const {
     50% { transform: scaleX(0.78); opacity: 0.6; }
   }
 
-  /* ===== 案内板を持たせるとき（walkerSign） =====
-     板を掲げたまま左の外から歩いてきて、--walker-stop の位置で止まる。横切り続けない。
-     板は歩いているあいだも見えるが、押せるのは止まってから（動いているものを指で追わせない）。
-     待たせないよう、歩くのは 5.2 秒＋始まる前の 0.4 秒＝5.6 秒。足どり（0.8 秒×7 回）と影（0.4 秒×14 回）も同じ長さで終わる。
+  /* ===== おもちゃの電車を引かせるとき（walkerTrain） =====
+     絵が先頭で、車両を後ろ（左）につないで、左の外から歩いてくる。--walker-stop の位置で止まり、横切り続けない。
+     車両は歩いているあいだも見えるが、押せるのは止まってから（動いているものを指で追わせない）。
+     歩くのは 6 秒＋始まる前の 0.4 秒＝6.4 秒。足どり（0.8 秒×8 回）と影（0.4 秒×16 回）、車輪の回転も同じ長さで終わる。
      狭い画面は歩く距離が短いので 3.6 秒＋0.4 秒＝4 秒（足どり 5 回、影 10 回）。 */
-  .hero__walker.hero__walker--sign {
-    --walker-stop: 50%;
+  .hero__walker.hero__walker--train {
+    --walker-stop: 34%;
+    --car-w: 132px;
+    --car-h: 54px;
+    --wheel: 16px;
     display: flex;
     align-items: flex-end;
-    gap: 12px;
-    transform: translateX(var(--walker-stop));
-    animation: heroWalkIn 5.2s linear 0.4s 1 backwards;
+    gap: 6px;
+    left: var(--walker-stop);
+    width: max-content;
+    transform: none;
+    animation: heroTrainIn 6s linear 0.4s 1 backwards;
   }
 
-  .hero__walker--sign .hero__walker-body {
+  /* 幅は中身ぶん。-100% で自分の幅だけ左へ出るので、長い編成でも画面の外から入ってくる */
+  @keyframes heroTrainIn {
+    from { left: 0; transform: translateX(-100%); }
+    to { left: var(--walker-stop); transform: translateX(0); }
+  }
+
+  .hero__walker--train .hero__walker-body {
     flex: none;
   }
 
-  .hero__walker--sign .hero__walker-img {
-    animation: heroWalkStep 0.8s ease-in-out 7;
+  .hero__walker--train .hero__walker-img {
+    animation: heroWalkStep 0.8s ease-in-out 8;
   }
 
-  .hero__walker--sign .hero__walker-body::after {
-    animation: heroWalkShadow 0.4s ease-in-out 14;
+  .hero__walker--train .hero__walker-body::after {
+    animation: heroWalkShadow 0.4s ease-in-out 16;
   }
 
-  @keyframes heroWalkIn {
-    from { transform: translateX(calc(var(--walker-h) * -1)); }
-    to { transform: translateX(var(--walker-stop)); }
+  /* 先頭の要素が絵のすぐ後ろに来るよう、右から左へ並べる */
+  .hero__train {
+    display: flex;
+    flex-direction: row-reverse;
+    align-items: flex-end;
+    gap: 7px;
+    pointer-events: none;
+    animation: heroTrainReady 0.01s linear 6.4s 1 forwards;
   }
 
-  /* 板は付箋の形。歩いているあいだは見えるだけで、指やマウスでは押せない（pointer-events）。
-     止まったときに小さく弾んで、押せるようになる。キーボードでは歩いているあいだも選べる（狙いをつける必要がないため） */
-  .hero__sign {
+  @keyframes heroTrainReady {
+    from, to { pointer-events: auto; }
+  }
+
+  .hero__car {
+    position: relative;
     flex: none;
+    display: block;
+    width: var(--car-w);
+    padding-bottom: calc(var(--wheel) * 0.62);
+    color: #2a2620;
+  }
+
+  /* 車両どうしをつなぐ連結器。絵に近い側（右）に出す */
+  .hero__car::after {
+    content: '';
+    position: absolute;
+    right: -8px;
+    bottom: calc(var(--wheel) * 0.62 + 7px);
+    width: 9px;
+    height: 4px;
+    border-radius: 2px;
+    background: #3a3124;
+  }
+
+  .hero__car-body {
     display: flex;
     flex-direction: column;
     justify-content: center;
-    gap: 2px;
-    min-height: 52px;
-    margin-bottom: 6px;
-    padding: 8px 14px 8px 12px;
-    border-radius: 2px 2px 12px 2px;
-    background: #fbe58a;
-    box-shadow: 0 2px 3px rgba(0, 0, 0, 0.25), 0 10px 16px -8px rgba(0, 0, 0, 0.55);
-    color: #2a2620;
-    line-height: 1.35;
+    align-items: center;
+    gap: 1px;
+    height: var(--car-h);
+    padding: 0 6px;
+    border: 2px solid #3a3124;
+    border-top-width: 7px;
+    border-radius: 12px 12px 6px 6px;
+    box-shadow: 0 8px 12px -8px rgba(0, 0, 0, 0.6);
+    line-height: 1.3;
     white-space: nowrap;
-    pointer-events: none;
-    transform: rotate(-2deg);
-    animation: heroSignReady 0.45s var(--ease-out) 5.6s 1 forwards;
+    text-align: center;
   }
 
-  .hero__sign:hover,
-  .hero__sign:focus-visible {
-    color: #2a2620;
-    background: #ffd25e;
+  .hero__car--kiiro .hero__car-body { background: #fbe58a; }
+  .hero__car--cha .hero__car-body { background: #f6c9a8; }
+  .hero__car--ao .hero__car-body { background: #b9dcf2; }
+
+  .hero__car:hover .hero__car-body,
+  .hero__car:focus-visible .hero__car-body {
+    background: #fff;
   }
 
-  .hero__sign:focus-visible {
+  .hero__car:focus-visible {
     outline: 3px solid #fff;
     outline-offset: 3px;
+    border-radius: 12px;
   }
 
-  .hero__sign-label {
+  .hero__car-label {
     font-family: var(--font-hand);
     font-size: 18px;
   }
 
-  .hero__sign-sub {
-    font-size: 13px;
+  .hero__car-sub {
+    font-size: 11.5px;
     font-weight: 700;
   }
 
-  @keyframes heroSignReady {
-    0% { pointer-events: auto; transform: rotate(-2deg) scale(1); }
-    50% { pointer-events: auto; transform: rotate(-2deg) scale(1.1); }
-    100% { pointer-events: auto; transform: rotate(-2deg) scale(1); }
+  .hero__car-wheels {
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    display: flex;
+    justify-content: space-between;
+    padding: 0 16%;
+  }
+
+  /* 車輪。スポーク1本で、回っているのが分かるようにする */
+  .hero__car-wheels i {
+    width: var(--wheel);
+    height: var(--wheel);
+    border: 3px solid #3a3124;
+    border-radius: 50%;
+    background: linear-gradient(#3a3124, #3a3124) center / 2px 100% no-repeat, #faf6ef;
+    animation: heroWheel 6s linear 0.4s 1 backwards;
+  }
+
+  @keyframes heroWheel {
+    from { transform: rotate(-2520deg); }
+    to { transform: rotate(0deg); }
   }
 
   /* 動きを減らす設定の端末では歩かせず、右下に座ったままにする */
@@ -434,16 +502,17 @@ const {
     }
     .hero__walker-img,
     .hero__walker-body::after,
-    .hero__walker--sign .hero__walker-img,
-    .hero__walker--sign .hero__walker-body::after {
+    .hero__walker--train .hero__walker-img,
+    .hero__walker--train .hero__walker-body::after,
+    .hero__car-wheels i {
       animation: none;
     }
-    /* 案内板つきのときも歩かせず、板ははじめから出しておく */
-    .hero__walker.hero__walker--sign {
+    /* 電車つきのときも歩かせず、車両ははじめから押せるようにしておく */
+    .hero__walker.hero__walker--train {
       animation: none;
-      transform: none;
+      left: auto;
     }
-    .hero__sign {
+    .hero__train {
       animation: none;
       pointer-events: auto;
     }
@@ -451,17 +520,23 @@ const {
 
   @media (max-width: 768px) {
     .hero__walker { animation-duration: 22s; }
-    /* 案内板つきは、狭い画面でも板が右に収まるよう、左寄りで止まる。歩く距離が短いので 4 秒で着く */
-    .hero__walker.hero__walker--sign {
-      --walker-stop: 14%;
+    /* 電車つきは、狭い画面でも3両と絵が収まるよう、車両を小さくして左寄りで止まる。歩く距離が短いので 4 秒で着く */
+    .hero__walker.hero__walker--train {
+      --walker-stop: 3.5%;
+      --car-w: 100px;
+      --car-h: 46px;
+      --wheel: 12px;
+      gap: 4px;
       animation-duration: 3.6s;
     }
-    .hero__walker--sign .hero__walker-img { animation-iteration-count: 5; }
-    .hero__walker--sign .hero__walker-body::after { animation-iteration-count: 10; }
-    .hero__sign {
-      margin-bottom: 0;
-      animation-delay: 4s;
-    }
+    .hero__train { gap: 5px; animation-delay: 4s; }
+    .hero__car::after { right: -6px; width: 7px; height: 3px; }
+    .hero__car-body { padding: 0 3px; border-top-width: 5px; border-radius: 9px 9px 5px 5px; }
+    .hero__car-label { font-size: 14.5px; }
+    .hero__car-sub { font-size: 10px; }
+    .hero__car-wheels i { border-width: 2px; animation-duration: 3.6s; }
+    .hero__walker--train .hero__walker-img { animation-iteration-count: 5; }
+    .hero__walker--train .hero__walker-body::after { animation-iteration-count: 10; }
     .hero--lg { min-height: 64vh; min-height: 64dvh; padding: 100px 0 80px; }
     .hero--md { min-height: 48vh; min-height: 48dvh; padding: 80px 0 64px; }
     .hero--walker {
