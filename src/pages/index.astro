@@ -8,6 +8,7 @@ import NewsList from '../components/NewsList.astro';
 import CtaBlock from '../components/CtaBlock.astro';
 import FusenTeaser from '../components/FusenTeaser.astro';
 import { getCollection } from 'astro:content';
+import { sortIssues } from '../lib/fusen';
 import { site } from '../lib/site';
 
 const services = [
@@ -95,7 +96,12 @@ const entrances = [
 
 // 「週刊・制度の付箋」は、公開された号があるときだけ入口に並べる。__SHOW_DRAFTS__ は astro.config.mjs で決めている
 declare const __SHOW_DRAFTS__: boolean;
-const hasFusen = (await getCollection('fusen', ({ data }) => !data.draft || __SHOW_DRAFTS__)).length > 0;
+const fusenIssues = sortIssues(await getCollection('fusen', ({ data }) => !data.draft || __SHOW_DRAFTS__));
+const hasFusen = fusenIssues.length > 0;
+// ヒーローを歩く絵が、止まったあとに立てる案内板。最新号の枚数を出す。号が無ければ板は出さず、絵は今までどおり横切る
+const walkerSign = hasFusen
+  ? { href: '/fusen/', label: '今週の付箋', sub: `${fusenIssues[0].data.notes.length}枚を見る` }
+  : undefined;
 if (!hasFusen) {
   for (const e of entrances) e.links = e.links.filter((l) => l.href !== '/fusen/');
 }
@@ -151,6 +157,7 @@ const milestones = [
     imagePosition="74% center"
     placeholderLabel="MAIN VISUAL — 厨房 / グループホーム / アート"
     walker="/images/daihyo-mascot-cutout.webp"
+    walkerSign={walkerSign}
   >
     <div class="hero-actions">
       <a href="/about/" class="btn btn--accent btn--lg">
