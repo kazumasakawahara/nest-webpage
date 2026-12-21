@@ -1,0 +1,165 @@
+---
+// 「週刊・制度の付箋」の入口。いちばん新しい号のボードと、これまでの号の一覧。
+// アドレスが変わらないので、スマホのホーム画面に置くとそのまま毎週の最新号が開く。
+import { getCollection } from 'astro:content';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import Hero from '../../components/Hero.astro';
+import FusenBoard from '../../components/FusenBoard.astro';
+import { FUSEN_TITLE, dayLabel, issueLabel, sortIssues } from '../../lib/fusen';
+
+// __SHOW_DRAFTS__ は astro.config.mjs で決めている（PR の確認用ページでだけ true）
+declare const __SHOW_DRAFTS__: boolean;
+const issues = sortIssues(await getCollection('fusen', ({ data }) => !data.draft || __SHOW_DRAFTS__));
+const latest = issues[0];
+const past = issues.slice(1);
+---
+
+<BaseLayout
+  title={FUSEN_TITLE}
+  description="グループホームと就労継続支援B型にかかわる障害福祉の制度の動きを、毎週、色分けした付箋にして並べます。付箋を押すと、短い概要と原文への案内が開きます。"
+>
+  <Hero
+    eyebrow="WEEKLY NOTES"
+    title={FUSEN_TITLE}
+    lead="グループホームと就労継続支援B型にかかわる制度の動きを、毎週、付箋にして並べます。"
+    size="md"
+    placeholderLabel="FUSEN"
+  />
+
+  <section class="section">
+    <div class="container">
+      <p class="fusen-intro">
+        厚生労働省などが1週間に出した資料から、グループホームとB型の現場にかかわるものを拾い、1枚ずつ付箋にしました。付箋を押すと、短い概要と原文への案内が開きます。ていねいな解説は<a href="/topics/">トピック</a>に載せています。
+      </p>
+
+      {
+        latest ? (
+          <>
+            <h2 class="fusen-week">
+              <span class="fusen-week__label">今週の付箋</span>
+              <span class="fusen-week__range">{issueLabel(latest.data.from, latest.data.to)}に出た資料から</span>
+              {latest.data.draft && <span class="badge badge--closed">下書き（公開前）</span>}
+            </h2>
+            <FusenBoard notes={latest.data.notes} />
+            <p class="fusen-checked">
+              調べた日：{dayLabel(latest.data.checked)}　／　この号のアドレス：
+              <a href={`/fusen/${latest.id}/`}>/fusen/{latest.id}/</a>
+            </p>
+          </>
+        ) : (
+          <p class="fusen-soon">最初の号を準備しています。</p>
+        )
+      }
+
+      <div class="fusen-guide">
+        <h2 class="fusen-guide__title">付箋の見方</h2>
+        <ul class="fusen-guide__list">
+          <li><b>色は内容の分類です。</b>報酬・加算、運営基準・指定、虐待防止・権利擁護、審議会の動き、統計・調査の5つに分けています。</li>
+          <li><b>札で、案か決定かを示します。</b>「まだ案の段階」は、審議会などで方向が示された段階です。決まったことではありません。「決まったこと」は、法令や告示、通知で決まったものです。</li>
+          <li><b>概要は2〜3行です。</b>数字や時期は、原文のどこに書いてあるかを添えています。判断の前に、原文で確かめてください。</li>
+          <li><b>動きの少ない週は、枚数が少なくなります。</b>枚数をそろえるために付箋を足すことはしません。</li>
+        </ul>
+      </div>
+
+      {
+        past.length > 0 && (
+          <div class="fusen-past">
+            <h2 class="fusen-guide__title">これまでの号</h2>
+            <ul class="fusen-past__list">
+              {past.map((i) => (
+                <li>
+                  <a href={`/fusen/${i.id}/`}>
+                    {issueLabel(i.data.from, i.data.to)}
+                    <span class="fusen-past__count">付箋 {i.data.notes.length}枚</span>
+                  </a>
+                </li>
+              ))}
+            </ul>
+          </div>
+        )
+      }
+    </div>
+  </section>
+</BaseLayout>
+
+<style>
+  .fusen-intro {
+    max-width: 46em;
+    margin-bottom: var(--space-6);
+    font-size: 15px;
+    line-height: 2;
+    color: var(--color-ink-mute);
+  }
+
+  .fusen-week {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: 6px 16px;
+    margin-bottom: var(--space-4);
+  }
+
+  .fusen-week__label {
+    font-family: var(--font-hand);
+    font-size: 28px;
+    color: var(--color-green-900);
+  }
+
+  .fusen-week__range {
+    font-family: var(--font-sans);
+    font-size: 15px;
+    font-weight: 500;
+    color: var(--color-ink-mute);
+  }
+
+  .fusen-checked {
+    margin-top: var(--space-6);
+    font-size: 13px;
+    color: var(--color-ink-soft);
+  }
+
+  .fusen-soon {
+    padding: var(--space-7) 0;
+    text-align: center;
+    color: var(--color-ink-mute);
+  }
+
+  .fusen-guide,
+  .fusen-past {
+    max-width: 46em;
+    margin-top: var(--space-8);
+  }
+
+  .fusen-guide__title {
+    margin-bottom: var(--space-3);
+    font-size: 20px;
+  }
+
+  .fusen-guide__list {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    padding-left: 1.2em;
+    list-style: disc;
+    font-size: 14.5px;
+    line-height: 1.9;
+  }
+
+  .fusen-past__list {
+    border-bottom: 1px solid var(--color-line);
+  }
+
+  .fusen-past__list a {
+    display: flex;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 14px 8px;
+    border-top: 1px solid var(--color-line);
+  }
+
+  .fusen-past__count {
+    flex: none;
+    font-size: 13px;
+    color: var(--color-ink-soft);
+  }
+</style>

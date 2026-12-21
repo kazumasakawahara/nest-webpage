@@ -1,0 +1,524 @@
+---
+// 「週刊・制度の付箋」の1号ぶんのボード。付箋を押すと、概要と原文への案内が重ねて開く。
+// JavaScript が無いときは、付箋のすぐ下に概要がそのまま並ぶ（.js-enabled は BaseLayout が付ける）。
+import { getCollection } from 'astro:content';
+import {
+  FUSEN_CAT_LABELS,
+  FUSEN_CAUTION_BODY,
+  FUSEN_CAUTION_LEAD,
+  FUSEN_STAGE_LABELS,
+  FUSEN_SVC_LABELS,
+  catCounts,
+  svcCounts,
+  type FusenNote,
+} from '../lib/fusen';
+
+interface Props {
+  notes: FusenNote[];
+}
+
+const { notes } = Astro.props;
+
+// __SHOW_DRAFTS__ は astro.config.mjs で決めている（PR の確認用ページでだけ true）
+declare const __SHOW_DRAFTS__: boolean;
+const topics = await getCollection('topics', ({ data }) => !data.draft || __SHOW_DRAFTS__);
+const topicTitle = new Map(topics.map((t) => [t.id, t.data.title]));
+
+const cats = catCounts(notes);
+const svcs = svcCounts(notes);
+---
+
+<div class="fusen" data-fusen>
+  <p class="fusen-caution">
+    <strong>{FUSEN_CAUTION_LEAD}</strong>{FUSEN_CAUTION_BODY}
+  </p>
+
+  <div class="fusen-filter" data-fusen-filter hidden>
+    <div class="fusen-filter__row">
+      <span class="fusen-filter__label" id="fusen-cat-label">色（分類）</span>
+      <ul class="fusen-chips" aria-labelledby="fusen-cat-label">
+        <li>
+          <button type="button" class="fusen-chip" data-cat="" aria-pressed="true">
+            すべて <span class="fusen-chip__count">{notes.length}</span>
+          </button>
+        </li>
+        {
+          cats.map((c) => (
+            <li>
+              <button type="button" class="fusen-chip" data-cat={c.key} aria-pressed="false">
+                <span class={`fusen-chip__dot fusen-note--${c.key}`} aria-hidden="true" />
+                {c.label} <span class="fusen-chip__count">{c.count}</span>
+              </button>
+            </li>
+          ))
+        }
+      </ul>
+    </div>
+    <div class="fusen-filter__row">
+      <span class="fusen-filter__label" id="fusen-svc-label">対象</span>
+      <ul class="fusen-chips" aria-labelledby="fusen-svc-label">
+        <li>
+          <button type="button" class="fusen-chip" data-svc="" aria-pressed="true">
+            すべて <span class="fusen-chip__count">{notes.length}</span>
+          </button>
+        </li>
+        {
+          svcs.map((s) => (
+            <li>
+              <button type="button" class="fusen-chip" data-svc={s.key} aria-pressed="false">
+                {s.label} <span class="fusen-chip__count">{s.count}</span>
+              </button>
+            </li>
+          ))
+        }
+      </ul>
+    </div>
+  </div>
+
+  <ul class="fusen-board">
+    {
+      notes.map((n) => (
+        <li class="fusen-item" data-cat={n.cat} data-svc={n.svc.join(' ')}>
+          <button type="button" class={`fusen-note fusen-note--${n.cat}`} aria-haspopup="dialog" data-fusen-open>
+            <span class="fusen-note__cat">{FUSEN_CAT_LABELS[n.cat]}</span>
+            <span class="fusen-note__title">{n.title}</span>
+            <span class="fusen-note__meta">
+              <span class={`topic-status topic-status--${n.stage} fusen-stage`}>{FUSEN_STAGE_LABELS[n.stage]}</span>
+              <span class="fusen-note__date">{n.date}</span>
+            </span>
+            <span class="fusen-note__svc">
+              {n.svc.map((s) => (
+                <span class="fusen-tag">{FUSEN_SVC_LABELS[s]}</span>
+              ))}
+            </span>
+          </button>
+
+          <div class={`fusen-detail fusen-note--${n.cat}`} data-fusen-detail>
+            <p class="fusen-detail__cat">{FUSEN_CAT_LABELS[n.cat]}</p>
+            <p class="fusen-detail__title">{n.title}</p>
+            <p class="fusen-detail__meta">
+              <span class={`topic-status topic-status--${n.stage} fusen-stage`}>{FUSEN_STAGE_LABELS[n.stage]}</span>
+              <span>
+                {n.date}　{n.org}
+              </span>
+            </p>
+            <ul class="fusen-detail__body">
+              {n.body.map((line) => (
+                <li>{line}</li>
+              ))}
+            </ul>
+            {n.topic && topicTitle.has(n.topic) && (
+              <p class="fusen-detail__topic">
+                くわしくは、トピック「<a href={`/topics/${n.topic}/`}>{topicTitle.get(n.topic)}</a>」へ。
+              </p>
+            )}
+            <ul class="fusen-detail__links">
+              {n.links.map((l) => (
+                <li>
+                  <a href={l.url} target="_blank" rel="noopener">
+                    原文：{l.label}
+                  </a>
+                </li>
+              ))}
+            </ul>
+            <p class="fusen-detail__caution">
+              {FUSEN_CAUTION_LEAD}
+              {FUSEN_CAUTION_BODY}
+            </p>
+          </div>
+        </li>
+      ))
+    }
+  </ul>
+
+  <p class="fusen-empty" data-fusen-empty hidden>この組み合わせの付箋は、今週はありません。「すべて」に戻してください。</p>
+
+  <dialog class="fusen-dialog" data-fusen-dialog aria-label="付箋の概要">
+    <div data-fusen-slot></div>
+    <form method="dialog" class="fusen-dialog__close">
+      <button class="btn btn--outline" type="submit">閉じる</button>
+    </form>
+  </dialog>
+</div>
+
+<script>
+  document.querySelectorAll<HTMLElement>('[data-fusen]').forEach((root) => {
+    const filter = root.querySelector<HTMLElement>('[data-fusen-filter]');
+    const empty = root.querySelector<HTMLElement>('[data-fusen-empty]');
+    const dialog = root.querySelector<HTMLDialogElement>('[data-fusen-dialog]');
+    const slot = root.querySelector<HTMLElement>('[data-fusen-slot]');
+    const items = Array.from(root.querySelectorAll<HTMLElement>('.fusen-item'));
+    const chips = Array.from(root.querySelectorAll<HTMLButtonElement>('.fusen-chip'));
+    if (!filter || !empty || !dialog || !slot) return;
+
+    // 絞り込み。分類と対象は別々に選べる
+    filter.hidden = false;
+    let cat = '';
+    let svc = '';
+    const apply = () => {
+      let shown = 0;
+      for (const li of items) {
+        const ok = (!cat || li.dataset.cat === cat) && (!svc || (li.dataset.svc ?? '').split(' ').includes(svc));
+        li.hidden = !ok;
+        if (ok) shown++;
+      }
+      empty.hidden = shown > 0;
+      for (const c of chips) {
+        if (c.dataset.cat !== undefined) c.setAttribute('aria-pressed', String(c.dataset.cat === cat));
+        if (c.dataset.svc !== undefined) c.setAttribute('aria-pressed', String(c.dataset.svc === svc));
+      }
+    };
+    for (const c of chips) {
+      c.addEventListener('click', () => {
+        if (c.dataset.cat !== undefined) cat = c.dataset.cat;
+        if (c.dataset.svc !== undefined) svc = c.dataset.svc;
+        apply();
+      });
+    }
+
+    // 付箋を押すと、その付箋の概要を写して重ねて開く。<dialog> が使えないブラウザでは何もしない（概要は付箋の下に出たまま）
+    if (typeof dialog.showModal !== 'function') {
+      root.classList.add('fusen--inline');
+      return;
+    }
+    for (const li of items) {
+      const btn = li.querySelector<HTMLButtonElement>('[data-fusen-open]');
+      const detail = li.querySelector<HTMLElement>('[data-fusen-detail]');
+      if (!btn || !detail) continue;
+      btn.addEventListener('click', () => {
+        slot.replaceChildren(detail.cloneNode(true));
+        dialog.showModal();
+      });
+    }
+    // 概要の外（暗いところ）を押しても閉じる
+    dialog.addEventListener('click', (e) => {
+      if (e.target === dialog) dialog.close();
+    });
+  });
+</script>
+
+<style>
+  .fusen {
+    /* 付箋の色＝内容の分類（src/lib/fusen.ts の FUSEN_CAT_KEYS と対）。文字は濃い墨で、どの色の上でも 7:1 以上 */
+    --fusen-houshu: #fbe58a;
+    --fusen-kijun: #b9dcf2;
+    --fusen-kenri: #f7c3cf;
+    --fusen-shingi: #c5e6b4;
+    --fusen-tokei: #d9cbf0;
+    --fusen-ink: #2a2620;
+    --fusen-shadow: 0 2px 3px rgba(58, 49, 36, 0.16), 0 12px 18px -10px rgba(58, 49, 36, 0.4);
+  }
+
+  .fusen-note--houshu { background: var(--fusen-houshu); }
+  .fusen-note--kijun { background: var(--fusen-kijun); }
+  .fusen-note--kenri { background: var(--fusen-kenri); }
+  .fusen-note--shingi { background: var(--fusen-shingi); }
+  .fusen-note--tokei { background: var(--fusen-tokei); }
+
+  .fusen-caution {
+    margin-bottom: var(--space-5);
+    padding: 12px 16px;
+    border-left: 4px solid var(--color-terra-500);
+    border-radius: 0 var(--radius-md) var(--radius-md) 0;
+    background: var(--color-terra-100);
+    font-size: 14.5px;
+    line-height: 1.8;
+    color: var(--color-ink);
+  }
+
+  .fusen-filter {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    margin-bottom: var(--space-6);
+    padding: 16px 18px;
+    border-radius: var(--radius-lg);
+    background: var(--color-paper);
+    box-shadow: var(--shadow-card);
+  }
+
+  .fusen-filter[hidden] {
+    display: none;
+  }
+
+  .fusen-filter__row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px 12px;
+  }
+
+  .fusen-filter__label {
+    flex: none;
+    width: 5.5em;
+    font-size: 14px;
+    font-weight: 700;
+    color: var(--color-green-900);
+  }
+
+  .fusen-chips {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+
+  .fusen-chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    min-height: 44px;
+    padding: 6px 14px;
+    border: 1.5px solid var(--color-green-700);
+    border-radius: var(--radius-pill);
+    background: var(--color-paper);
+    color: var(--color-green-900);
+    font: inherit;
+    font-size: 14.5px;
+    line-height: 1.4;
+    cursor: pointer;
+  }
+
+  .fusen-chip:hover {
+    background: var(--color-green-100);
+  }
+
+  .fusen-chip[aria-pressed='true'] {
+    background: var(--color-green-700);
+    color: #fff;
+  }
+
+  .fusen-chip__dot {
+    flex: none;
+    width: 14px;
+    height: 14px;
+    border: 1px solid rgba(42, 38, 32, 0.35);
+    border-radius: 3px;
+  }
+
+  .fusen-chip__count {
+    font-size: 12px;
+    opacity: 0.75;
+  }
+
+  .fusen-board {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(180px, 1fr));
+    gap: 22px 18px;
+  }
+
+  .fusen-item[hidden] {
+    display: none;
+  }
+
+  .fusen-note {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    width: 100%;
+    min-height: 190px;
+    padding: 20px 14px 14px;
+    border: 0;
+    border-radius: 2px 2px 16px 2px;
+    box-shadow: var(--fusen-shadow);
+    color: var(--fusen-ink);
+    font: inherit;
+    text-align: left;
+    cursor: pointer;
+    transition: transform var(--dur-fast) var(--ease-out);
+  }
+
+  /* 付箋の上の、のりの帯 */
+  .fusen-note::before {
+    content: '';
+    position: absolute;
+    inset: 0 0 auto 0;
+    height: 10px;
+    border-radius: 2px 2px 0 0;
+    background: rgba(42, 38, 32, 0.08);
+  }
+
+  .fusen-item:nth-child(3n + 1) .fusen-note { transform: rotate(-1deg); }
+  .fusen-item:nth-child(3n + 2) .fusen-note { transform: rotate(0.8deg); }
+  .fusen-item:nth-child(4n) .fusen-note { transform: rotate(-0.4deg); }
+
+  .fusen-item .fusen-note:hover,
+  .fusen-item .fusen-note:focus-visible {
+    transform: rotate(0) translateY(-3px);
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .fusen-note {
+      transition: none;
+    }
+  }
+
+  .fusen-note__cat {
+    font-size: 12px;
+    font-weight: 700;
+    letter-spacing: 0.04em;
+    opacity: 0.75;
+  }
+
+  .fusen-note__title {
+    font-family: var(--font-hand);
+    font-size: 19px;
+    line-height: 1.5;
+    overflow-wrap: anywhere;
+  }
+
+  .fusen-note__meta {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 4px 8px;
+    margin-top: auto;
+  }
+
+  .fusen-note__date {
+    font-size: 12.5px;
+  }
+
+  .fusen-note__svc {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 4px 6px;
+  }
+
+  .fusen-tag {
+    padding: 0 6px;
+    border: 1px solid rgba(42, 38, 32, 0.45);
+    border-radius: 4px;
+    font-size: 11.5px;
+    line-height: 1.6;
+  }
+
+  /* 札。proposed／decided はトピックと同じ見た目（global.css の .topic-status）。published だけここで足す */
+  .fusen-stage {
+    font-size: 11.5px;
+    padding: 1px 8px;
+  }
+
+  .topic-status--published {
+    border: 1.5px solid rgba(42, 38, 32, 0.6);
+    background: #fff;
+    color: var(--fusen-ink);
+  }
+
+  /* 概要。JavaScript があるときは付箋の下には出さず、押したときに重ねて開く */
+  .fusen-detail {
+    margin-top: 10px;
+    padding: 14px 16px;
+    border-radius: 2px 2px 14px 2px;
+    color: var(--fusen-ink);
+    font-size: 14.5px;
+    line-height: 1.85;
+  }
+
+  :global(.js-enabled) .fusen:not(.fusen--inline) .fusen-item .fusen-detail {
+    display: none;
+  }
+
+  /* 付箋の下に並ぶとき、題と分類は付箋の表と重なるので出さない */
+  .fusen-item .fusen-detail__cat,
+  .fusen-item .fusen-detail__title {
+    display: none;
+  }
+
+  .fusen-detail__cat {
+    font-size: 12.5px;
+    font-weight: 700;
+    letter-spacing: 0.04em;
+    opacity: 0.75;
+  }
+
+  .fusen-detail__title {
+    margin-block: 2px 10px;
+    font-family: var(--font-hand);
+    font-size: 23px;
+    line-height: 1.5;
+  }
+
+  .fusen-detail__meta {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 4px 10px;
+    margin-bottom: 10px;
+    font-size: 13px;
+  }
+
+  .fusen-detail__body {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    padding-left: 1.2em;
+    list-style: disc;
+  }
+
+  .fusen-detail__topic {
+    margin-top: 10px;
+  }
+
+  .fusen-detail a {
+    color: var(--color-green-900);
+    text-decoration: underline;
+    text-underline-offset: 3px;
+  }
+
+  .fusen-detail__links {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    margin-top: 10px;
+    font-weight: 600;
+  }
+
+  .fusen-detail__caution {
+    margin-top: 12px;
+    padding-top: 10px;
+    border-top: 1px dashed rgba(42, 38, 32, 0.45);
+    font-size: 13px;
+    line-height: 1.7;
+  }
+
+  .fusen-empty {
+    padding: var(--space-5) var(--space-3);
+    text-align: center;
+    font-size: 15px;
+    color: var(--color-ink-mute);
+  }
+
+  .fusen-dialog {
+    width: min(600px, calc(100% - 32px));
+    max-height: calc(100% - 32px);
+    margin: auto;
+    padding: 0;
+    border: 0;
+    border-radius: 2px 2px 22px 2px;
+    background: transparent;
+    box-shadow: var(--shadow-hi);
+    overflow: auto;
+  }
+
+  .fusen-dialog::backdrop {
+    background: rgba(26, 24, 20, 0.55);
+  }
+
+  .fusen-dialog .fusen-detail {
+    margin-top: 0;
+    padding: 24px 22px 18px;
+    border-radius: 0;
+    font-size: 15.5px;
+  }
+
+  /* 概要が長くても「閉じる」が画面の下に残るようにする */
+  .fusen-dialog__close {
+    position: sticky;
+    bottom: 0;
+    display: flex;
+    justify-content: flex-end;
+    padding: 12px 16px;
+    background: var(--color-paper);
+  }
+</style>

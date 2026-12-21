@@ -3,6 +3,7 @@ import { glob } from 'astro/loaders';
 import { OMOI_THEME_KEYS, OMOI_RELATION_KEYS } from './lib/omoi';
 import { THEME_KEYS } from './lib/themes';
 import { SCENE_KEYS, STATUS_KEYS } from './lib/topic-scenes';
+import { FUSEN_CAT_KEYS, FUSEN_STAGE_KEYS, FUSEN_SVC_KEYS } from './lib/fusen';
 
 // Themes for the cross-corner related-reading block (src/lib/themes.ts). Shared by topics and both contribution corners.
 const themes = z.array(z.enum(THEME_KEYS)).default([]);
@@ -75,6 +76,39 @@ const topics = defineCollection({
   }),
 });
 
+// 週刊・制度の付箋：トピックで1本に選ばなかった制度の動きを、付箋にして並べる週刊のコーナー（/fusen/）
+// 1号＝1ファイル（<発行日>.yaml）。書き方と毎週の手順は docs/fusen-runbook.md
+const fusen = defineCollection({
+  loader: glob({ pattern: '**/*.yaml', base: './src/content/fusen' }),
+  schema: z.object({
+    // 取り上げた期間（この間に出た資料）
+    from: z.coerce.date(),
+    to: z.coerce.date(),
+    // 調べた日。ボードの下に出る
+    checked: z.coerce.date(),
+    draft: z.boolean().default(false),
+    // 多くても12枚ほどに。動きの少ない週は少ない枚数のまま出す（水増ししない）
+    notes: z
+      .array(
+        z.object({
+          cat: z.enum(FUSEN_CAT_KEYS),
+          svc: z.array(z.enum(FUSEN_SVC_KEYS)).min(1),
+          date: z.string(),
+          org: z.string(),
+          title: z.string(),
+          // 付箋の表に出す札。案を「決まった」と読まれないために必ず書く
+          stage: z.enum(FUSEN_STAGE_KEYS),
+          body: z.array(z.string()).min(1).max(3),
+          // 原文（一次情報）。AIが中身を読んでいない資料は付箋にしない
+          links: z.array(z.object({ label: z.string(), url: z.string().url() })).min(1),
+          topic: z.string().optional(),
+        }),
+      )
+      .min(1)
+      .max(15),
+  }),
+});
+
 // 意思決定支援ページの「寄稿」：外部・内部の執筆者による読みもの（/sudachi/decision-support/<slug>/）
 const decisionSupport = defineCollection({
   loader: glob({ pattern: '**/*.md', base: './src/content/decision-support' }),
@@ -141,4 +175,4 @@ const postParentOmoi = defineCollection({
   }),
 });
 
-export const collections = { news, aiTips, topics, decisionSupport, postParentColumn, postParentOmoi, groupHomeColumn };
+export const collections = { news, aiTips, topics, fusen, decisionSupport, postParentColumn, postParentOmoi, groupHomeColumn };
