@@ -17,6 +17,8 @@ interface Props {
   bright?: boolean;
   /** Mirror the photo horizontally */
   flip?: boolean;
+  /** 写真の下の方を左から右へ歩いていく絵（背景を切り抜いた画像の URL）。飾りなので読み上げない */
+  walker?: string;
 }
 
 const {
@@ -30,10 +32,11 @@ const {
   placeholderLabel = 'HERO IMAGE',
   bright = false,
   flip = false,
+  walker,
 } = Astro.props;
 ---
 
-<section class:list={['hero', `hero--${size}`, bright && 'hero--bright', flip && 'hero--flip']} aria-label="ヒーロー">
+<section class:list={['hero', `hero--${size}`, bright && 'hero--bright', flip && 'hero--flip', walker && 'hero--walker']} aria-label="ヒーロー">
   {
     image ? (
       <div class="hero__bg" style={`background-image:url(${image}); background-position:${imagePosition};`} aria-hidden="true" />
@@ -44,6 +47,16 @@ const {
     )
   }
   <div class="hero__overlay" aria-hidden="true"></div>
+
+  {
+    walker && (
+      <div class="hero__walker" aria-hidden="true">
+        <span class="hero__walker-body">
+          <img class="hero__walker-img" src={walker} alt="" width="203" height="360" decoding="async" />
+        </span>
+      </div>
+    )
+  }
 
   <div class="hero__inner">
     <div class="hero__content">
@@ -243,9 +256,100 @@ const {
     100% { transform: translateY(100%); }
   }
 
+  /* 歩いていく絵。文字とボタンの下の余白を、左の外から右の外へ進む。
+     押せるものの邪魔をしないよう、クリックは素通しにして文字より後ろに置く。 */
+  .hero--walker {
+    --walker-h: 116px;
+    --walker-bottom: 4px;
+    /* 絵がはねた時の高さ（体の傾きの分も含む）＋すき間を、下の余白として必ず空けておく。
+       画面が低くて文字とボタンが下まで来ても、絵と重ならない。 */
+    padding-bottom: calc(var(--walker-h) * 1.12 + var(--walker-bottom) + 20px);
+  }
+
+  .hero__walker {
+    position: absolute;
+    left: 0;
+    bottom: var(--walker-bottom);
+    width: 100%;
+    z-index: 0;
+    pointer-events: none;
+    transform: translateX(calc(var(--walker-h) * -1));
+    animation: heroWalkAcross 34s linear 1.2s infinite;
+  }
+
+  .hero__walker-body {
+    position: relative;
+    display: block;
+    width: fit-content;
+  }
+
+  /* 足もとの影。はねた時に小さくなる */
+  .hero__walker-body::after {
+    content: '';
+    position: absolute;
+    left: 12%;
+    right: 12%;
+    bottom: -3px;
+    height: 9px;
+    border-radius: 50%;
+    background: rgba(0, 0, 0, 0.38);
+    filter: blur(3px);
+    z-index: -1;
+    animation: heroWalkShadow 0.56s ease-in-out infinite;
+  }
+
+  .hero__walker-img {
+    display: block;
+    height: var(--walker-h);
+    width: auto;
+    transform-origin: 50% 100%;
+    /* 暗い写真の上でも紺の服の輪郭が沈まないよう、うっすら明るい縁を付ける */
+    filter: drop-shadow(0 0 5px rgba(250, 246, 239, 0.4));
+    animation: heroWalkStep 1.12s ease-in-out infinite;
+  }
+
+  /* 横切るのに約24秒、そのあと画面の外で一休みしてから戻ってくる */
+  @keyframes heroWalkAcross {
+    0% { transform: translateX(calc(var(--walker-h) * -1)); }
+    72%, 100% { transform: translateX(100%); }
+  }
+
+  /* 左右に体をゆらしながら、1歩ごとに小さくはねる */
+  @keyframes heroWalkStep {
+    0%, 100% { transform: translateY(0) rotate(-4deg); }
+    25% { transform: translateY(calc(var(--walker-h) * -0.08)) rotate(0deg); }
+    50% { transform: translateY(0) rotate(4deg); }
+    75% { transform: translateY(calc(var(--walker-h) * -0.08)) rotate(0deg); }
+  }
+
+  @keyframes heroWalkShadow {
+    0%, 100% { transform: scaleX(1); opacity: 1; }
+    50% { transform: scaleX(0.78); opacity: 0.6; }
+  }
+
+  /* 動きを減らす設定の端末では歩かせず、右下に座ったままにする */
+  @media (prefers-reduced-motion: reduce) {
+    .hero__walker {
+      animation: none;
+      transform: none;
+      left: auto;
+      right: clamp(24px, 10%, 140px);
+      width: auto;
+    }
+    .hero__walker-img,
+    .hero__walker-body::after {
+      animation: none;
+    }
+  }
+
   @media (max-width: 768px) {
+    .hero__walker { animation-duration: 22s; }
     .hero--lg { min-height: 64vh; min-height: 64dvh; padding: 100px 0 80px; }
     .hero--md { min-height: 48vh; min-height: 48dvh; padding: 80px 0 64px; }
+    .hero--walker {
+      --walker-h: 58px;
+      padding-bottom: calc(var(--walker-h) * 1.12 + var(--walker-bottom) + 20px);
+    }
     .hero__scroll { display: none; }
 
     /* モバイルは文字が全幅に広がるため、左方向ではなく縦方向の均一なスクリムで可読性を担保 */
