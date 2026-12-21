@@ -36,7 +36,7 @@ const {
 } = Astro.props;
 ---
 
-<section class:list={['hero', `hero--${size}`, bright && 'hero--bright', flip && 'hero--flip']} aria-label="ヒーロー">
+<section class:list={['hero', `hero--${size}`, bright && 'hero--bright', flip && 'hero--flip', walker && 'hero--walker']} aria-label="ヒーロー">
   {
     image ? (
       <div class="hero__bg" style={`background-image:url(${image}); background-position:${imagePosition};`} aria-hidden="true" />
@@ -258,11 +258,18 @@ const {
 
   /* 歩いていく絵。文字とボタンの下の余白を、左の外から右の外へ進む。
      押せるものの邪魔をしないよう、クリックは素通しにして文字より後ろに置く。 */
-  .hero__walker {
+  .hero--walker {
     --walker-h: 116px;
+    --walker-bottom: 4px;
+    /* 絵がはねた時の高さ（体の傾きの分も含む）＋すき間を、下の余白として必ず空けておく。
+       画面が低くて文字とボタンが下まで来ても、絵と重ならない。 */
+    padding-bottom: calc(var(--walker-h) * 1.12 + var(--walker-bottom) + 20px);
+  }
+
+  .hero__walker {
     position: absolute;
     left: 0;
-    bottom: 10px;
+    bottom: var(--walker-bottom);
     width: 100%;
     z-index: 0;
     pointer-events: none;
@@ -336,9 +343,13 @@ const {
   }
 
   @media (max-width: 768px) {
-    .hero__walker { --walker-h: 58px; bottom: 4px; animation-duration: 22s; }
+    .hero__walker { animation-duration: 22s; }
     .hero--lg { min-height: 64vh; min-height: 64dvh; padding: 100px 0 80px; }
     .hero--md { min-height: 48vh; min-height: 48dvh; padding: 80px 0 64px; }
+    .hero--walker {
+      --walker-h: 58px;
+      padding-bottom: calc(var(--walker-h) * 1.12 + var(--walker-bottom) + 20px);
+    }
     .hero__scroll { display: none; }
 
     /* モバイルは文字が全幅に広がるため、左方向ではなく縦方向の均一なスクリムで可読性を担保 */
