@@ -98,10 +98,15 @@ const entrances = [
 declare const __SHOW_DRAFTS__: boolean;
 const fusenIssues = sortIssues(await getCollection('fusen', ({ data }) => !data.draft || __SHOW_DRAFTS__));
 const hasFusen = fusenIssues.length > 0;
-// ヒーローを歩く絵が、止まったあとに立てる案内板。最新号の枚数を出す。号が無ければ板は出さず、絵は今までどおり横切る
-const walkerSign = hasFusen
-  ? { href: '/fusen/', label: '今週の付箋', sub: `${fusenIssues[0].data.notes.length}枚を見る` }
-  : undefined;
+// ヒーローを歩く絵が引いてくる、おもちゃの電車。1両＝1つの案内で、先頭が絵のすぐ後ろ。
+// 「今週の付箋」の車両は、公開された号があるときだけつなぎ、最新号の枚数を出す
+const walkerTrain: { href: string; label: string; sub?: string; tone: 'kiiro' | 'cha' | 'ao' }[] = [
+  ...(hasFusen
+    ? [{ href: '/fusen/', label: '今週の付箋', sub: `${fusenIssues[0].data.notes.length}枚を見る`, tone: 'kiiro' as const }]
+    : []),
+  { href: '/kimachiya/', label: '木町家', sub: 'お店を見る', tone: 'cha' },
+  { href: '/nest-design/', label: 'nestDesign', sub: '制作を見る', tone: 'ao' },
+];
 if (!hasFusen) {
   for (const e of entrances) e.links = e.links.filter((l) => l.href !== '/fusen/');
 }
@@ -157,7 +162,7 @@ const milestones = [
     imagePosition="74% center"
     placeholderLabel="MAIN VISUAL — 厨房 / グループホーム / アート"
     walker="/images/daihyo-mascot-cutout.webp"
-    walkerSign={walkerSign}
+    walkerTrain={walkerTrain}
   >
     <div class="hero-actions">
       <a href="/about/" class="btn btn--accent btn--lg">
