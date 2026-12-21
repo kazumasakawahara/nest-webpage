@@ -1,0 +1,139 @@
+---
+// トップページに置く「週刊・制度の付箋」の案内。いちばん新しい号から付箋を数枚だけ見せて、/fusen/ へ送る。
+// 公開された号が無いあいだは、欄ごと出さない。
+import { getCollection } from 'astro:content';
+import { FUSEN_CAT_LABELS, FUSEN_STAGE_LABELS, FUSEN_TITLE, issueLabel, pickTeaser, sortIssues } from '../lib/fusen';
+
+// __SHOW_DRAFTS__ は astro.config.mjs で決めている（PR の確認用ページでだけ true）
+declare const __SHOW_DRAFTS__: boolean;
+const issues = sortIssues(await getCollection('fusen', ({ data }) => !data.draft || __SHOW_DRAFTS__));
+const latest = issues[0];
+const picks = latest ? pickTeaser(latest.data.notes, 4) : [];
+---
+
+{
+  latest && (
+    <section class="section section--tight fusen-teaser" aria-labelledby="fusen-teaser-title">
+      <div class="container">
+        <div class="section-head reveal">
+          <span class="eyebrow">Weekly Notes</span>
+          <div class="section-head__row">
+            <h2 class="section__title" id="fusen-teaser-title">
+              {FUSEN_TITLE}
+            </h2>
+            <a href="/fusen/" class="section-head__link">
+              {latest.data.notes.length}枚すべて見る
+              <span aria-hidden="true">→</span>
+            </a>
+          </div>
+        </div>
+        <p class="fusen-teaser__lead reveal">
+          グループホームと就労継続支援B型にかかわる制度の動きを、毎週、付箋にして並べています。今週は
+          {issueLabel(latest.data.from, latest.data.to)}に出た資料から、{latest.data.notes.length}枚です。
+        </p>
+        <ul class="fusen-teaser__list">
+          {picks.map((n) => (
+            <li>
+              <a href="/fusen/" class={`fusen-mini fusen-mini--${n.cat}`}>
+                <span class="fusen-mini__cat">{FUSEN_CAT_LABELS[n.cat]}</span>
+                <span class="fusen-mini__title">{n.title}</span>
+                <span class={`topic-status topic-status--${n.stage} fusen-mini__stage`}>{FUSEN_STAGE_LABELS[n.stage]}</span>
+              </a>
+            </li>
+          ))}
+        </ul>
+      </div>
+    </section>
+  )
+}
+
+<style>
+  .fusen-teaser__lead {
+    max-width: 46em;
+    margin-bottom: var(--space-5);
+    font-size: 15px;
+    line-height: 1.9;
+    color: var(--color-ink-mute);
+  }
+
+  .fusen-teaser__list {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 18px;
+  }
+
+  @media (max-width: 900px) {
+    .fusen-teaser__list {
+      grid-template-columns: repeat(2, 1fr);
+    }
+  }
+
+  .fusen-mini {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    height: 100%;
+    min-height: 150px;
+    padding: 20px 14px 14px;
+    border-radius: 2px 2px 16px 2px;
+    box-shadow: 0 2px 3px rgba(58, 49, 36, 0.16), 0 12px 18px -10px rgba(58, 49, 36, 0.4);
+    color: #2a2620;
+    transition: transform var(--dur-fast) var(--ease-out);
+  }
+
+  .fusen-mini::before {
+    content: '';
+    position: absolute;
+    inset: 0 0 auto 0;
+    height: 10px;
+    border-radius: 2px 2px 0 0;
+    background: rgba(42, 38, 32, 0.08);
+  }
+
+  .fusen-mini:hover,
+  .fusen-mini:focus-visible {
+    color: #2a2620;
+    transform: translateY(-3px);
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .fusen-mini {
+      transition: none;
+    }
+  }
+
+  /* 色は FusenBoard.astro の付箋と同じ（分類ごと）。変えるときは両方を直す */
+  .fusen-mini--houshu { background: #fbe58a; }
+  .fusen-mini--kijun { background: #b9dcf2; }
+  .fusen-mini--kenri { background: #f7c3cf; }
+  .fusen-mini--shingi { background: #c5e6b4; }
+  .fusen-mini--tokei { background: #d9cbf0; }
+
+  .fusen-mini__cat {
+    font-size: 12px;
+    font-weight: 700;
+    letter-spacing: 0.04em;
+    opacity: 0.75;
+  }
+
+  .fusen-mini__title {
+    font-family: var(--font-hand);
+    font-size: 18px;
+    line-height: 1.5;
+    overflow-wrap: anywhere;
+  }
+
+  .fusen-mini__stage {
+    align-self: flex-start;
+    margin-top: auto;
+    padding: 1px 8px;
+    font-size: 11.5px;
+  }
+
+  .topic-status--published {
+    border: 1.5px solid rgba(42, 38, 32, 0.6);
+    background: #fff;
+    color: #2a2620;
+  }
+</style>

@@ -11,6 +11,10 @@ const topics = (await getCollection('topics', ({ data }) => !data.draft)).sort(
 );
 const scenes = sceneCounts(topics.map((t) => ({ scenes: t.data.scenes })));
 
+// 「週刊・制度の付箋」（/fusen/）に公開された号があるときだけ、案内を出す。__SHOW_DRAFTS__ は astro.config.mjs で決めている
+declare const __SHOW_DRAFTS__: boolean;
+const hasFusen = (await getCollection('fusen', ({ data }) => !data.draft || __SHOW_DRAFTS__)).length > 0;
+
 const fmtDate = (d: Date) =>
   `${d.getFullYear()}.${String(d.getMonth() + 1).padStart(2, '0')}.${String(d.getDate()).padStart(2, '0')}`;
 ---
@@ -32,6 +36,14 @@ const fmtDate = (d: Date) =>
       <p class="topics-intro reveal">
         制度の改正は、新聞の見出しだけでは「自分たちに何が起きるのか」が見えにくいものです。このコーナーでは、なるべく条文そのものに当たりながら、暮らしと支援の現場の目線で読みほどきます。記事は少しずつ増やしていきます。
       </p>
+
+      {
+        hasFusen && (
+          <p class="topics-fusen reveal">
+            ここで1本に選ばなかった今週の動きは、<a href="/fusen/">週刊・制度の付箋</a>に短く並べています。
+          </p>
+        )
+      }
 
       <div class="topics-finder reveal" id="topics-finder" hidden>
         <label class="topics-finder__label" for="topics-q">トピックの中を、ことばで探す</label>
@@ -245,6 +257,15 @@ const fmtDate = (d: Date) =>
     color: var(--color-ink-mute);
     line-height: 2;
     margin-bottom: var(--space-6);
+  }
+
+  .topics-fusen {
+    margin-bottom: var(--space-5);
+    padding: 12px 16px;
+    border-left: 4px solid #d9a400;
+    background: #fff8e1;
+    font-size: 14.5px;
+    line-height: 1.8;
   }
 
   /* 白いカード。サイト内検索（/search/）と同じ線と輪の使い方にそろえる */
