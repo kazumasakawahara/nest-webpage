@@ -37,6 +37,12 @@ describe('navigation', () => {
     expect(navFootLinks.map((l) => l.href)).toEqual(['/contact/', '/access/']);
   });
 
+  it('never folds 意思決定支援 and 親なき後 in the sidebar', () => {
+    const sudachi = navGroups.flatMap((g) => g.links).find((l) => l.href === '/sudachi/');
+    expect(sudachi?.pinChildren).toBe(true);
+    expect(sudachi?.children?.map((c) => c.href)).toEqual(['/sudachi/decision-support/', '/post-parent/']);
+  });
+
   it('keeps the site search out of the numbered links (the sidebar shows it as a search box)', () => {
     expect(navSearchLink.href).toBe('/search/');
     expect(navGroups.flatMap((g) => g.links.map((l) => l.href))).not.toContain('/search/');
