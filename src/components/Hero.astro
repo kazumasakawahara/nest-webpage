@@ -21,7 +21,7 @@ interface Props {
   walker?: string;
   /**
    * 歩いてきた絵が止まったあと、横に立てる案内板（押すと href に進む）。walker と組で使う。
-   * 指定すると、絵は画面を横切り続けず、途中で止まる。動いているものを押させないため、板は止まってから出す。
+   * 指定すると、絵は板を掲げて歩いてきて、画面を横切り続けずに途中で止まる。動いているものを押させないため、板が押せるのは止まってから。
    */
   walkerSign?: { href: string; label: string; sub?: string };
 }
@@ -344,15 +344,17 @@ const {
   }
 
   /* ===== 案内板を持たせるとき（walkerSign） =====
-     左の外から歩いてきて --walker-stop の位置で止まり、止まってから横に板を出す。横切り続けない。
-     歩く 12.24 秒＋始まる前の 1.2 秒＝13.44 秒。足どり（1.12 秒×12 回）と影（0.56 秒×24 回）も同じ長さで終わる。 */
+     板を掲げたまま左の外から歩いてきて、--walker-stop の位置で止まる。横切り続けない。
+     板は歩いているあいだも見えるが、押せるのは止まってから（動いているものを指で追わせない）。
+     待たせないよう、歩くのは 5.2 秒＋始まる前の 0.4 秒＝5.6 秒。足どり（0.8 秒×7 回）と影（0.4 秒×14 回）も同じ長さで終わる。
+     狭い画面は歩く距離が短いので 3.6 秒＋0.4 秒＝4 秒（足どり 5 回、影 10 回）。 */
   .hero__walker.hero__walker--sign {
     --walker-stop: 50%;
     display: flex;
     align-items: flex-end;
     gap: 12px;
     transform: translateX(var(--walker-stop));
-    animation: heroWalkIn 12.24s linear 1.2s 1 backwards;
+    animation: heroWalkIn 5.2s linear 0.4s 1 backwards;
   }
 
   .hero__walker--sign .hero__walker-body {
@@ -360,11 +362,11 @@ const {
   }
 
   .hero__walker--sign .hero__walker-img {
-    animation: heroWalkStep 1.12s ease-in-out 12;
+    animation: heroWalkStep 0.8s ease-in-out 7;
   }
 
   .hero__walker--sign .hero__walker-body::after {
-    animation: heroWalkShadow 0.56s ease-in-out 24;
+    animation: heroWalkShadow 0.4s ease-in-out 14;
   }
 
   @keyframes heroWalkIn {
@@ -372,7 +374,8 @@ const {
     to { transform: translateX(var(--walker-stop)); }
   }
 
-  /* 板は付箋の形。止まるまでは見えず、押せず、キーボードでも選べない（visibility）。止まったら出てきて押せる */
+  /* 板は付箋の形。歩いているあいだは見えるだけで、指やマウスでは押せない（pointer-events）。
+     止まったときに小さく弾んで、押せるようになる。キーボードでは歩いているあいだも選べる（狙いをつける必要がないため） */
   .hero__sign {
     flex: none;
     display: flex;
@@ -388,11 +391,9 @@ const {
     color: #2a2620;
     line-height: 1.35;
     white-space: nowrap;
-    pointer-events: auto;
-    visibility: hidden;
-    opacity: 0;
+    pointer-events: none;
     transform: rotate(-2deg);
-    animation: heroSignUp 0.5s var(--ease-out) 13.5s 1 forwards;
+    animation: heroSignReady 0.45s var(--ease-out) 5.6s 1 forwards;
   }
 
   .hero__sign:hover,
@@ -416,9 +417,10 @@ const {
     font-weight: 700;
   }
 
-  @keyframes heroSignUp {
-    from { visibility: visible; opacity: 0; transform: translateY(8px) rotate(-2deg); }
-    to { visibility: visible; opacity: 1; transform: rotate(-2deg); }
+  @keyframes heroSignReady {
+    0% { pointer-events: auto; transform: rotate(-2deg) scale(1); }
+    50% { pointer-events: auto; transform: rotate(-2deg) scale(1.1); }
+    100% { pointer-events: auto; transform: rotate(-2deg) scale(1); }
   }
 
   /* 動きを減らす設定の端末では歩かせず、右下に座ったままにする */
@@ -443,19 +445,23 @@ const {
     }
     .hero__sign {
       animation: none;
-      visibility: visible;
-      opacity: 1;
+      pointer-events: auto;
     }
   }
 
   @media (max-width: 768px) {
     .hero__walker { animation-duration: 22s; }
-    /* 案内板つきは、狭い画面でも板が右に収まるよう、左寄りで止まる（歩く秒数は広い画面と同じ） */
+    /* 案内板つきは、狭い画面でも板が右に収まるよう、左寄りで止まる。歩く距離が短いので 4 秒で着く */
     .hero__walker.hero__walker--sign {
       --walker-stop: 14%;
-      animation-duration: 12.24s;
+      animation-duration: 3.6s;
     }
-    .hero__sign { margin-bottom: 0; }
+    .hero__walker--sign .hero__walker-img { animation-iteration-count: 5; }
+    .hero__walker--sign .hero__walker-body::after { animation-iteration-count: 10; }
+    .hero__sign {
+      margin-bottom: 0;
+      animation-delay: 4s;
+    }
     .hero--lg { min-height: 64vh; min-height: 64dvh; padding: 100px 0 80px; }
     .hero--md { min-height: 48vh; min-height: 48dvh; padding: 80px 0 64px; }
     .hero--walker {
