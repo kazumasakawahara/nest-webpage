@@ -78,6 +78,7 @@ export const navGroups: NavGroup[] = [
         children: [
           { label: '研修会', href: '/news/training/' },
           { label: 'トピック（法律・制度）', href: '/topics/' },
+          { label: '週刊・制度の付箋', href: '/fusen/' },
         ],
       },
       { label: '教えてAIさん', href: '/ai-tips/' },

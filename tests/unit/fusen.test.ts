@@ -9,6 +9,7 @@ import {
   catCounts,
   dayLabel,
   issueLabel,
+  pickTeaser,
   sortIssues,
   svcCounts,
 } from '../../src/lib/fusen';
@@ -63,6 +64,28 @@ describe('catCounts / svcCounts', () => {
       ['gh', 1],
       ['b', 2],
     ]);
+  });
+});
+
+describe('pickTeaser', () => {
+  const notes = [
+    { cat: 'houshu', id: 1 },
+    { cat: 'houshu', id: 2 },
+    { cat: 'kijun', id: 3 },
+    { cat: 'houshu', id: 4 },
+    { cat: 'tokei', id: 5 },
+  ] as const;
+
+  it('takes the first note of each category before repeating a category', () => {
+    expect(pickTeaser([...notes], 3).map((n) => n.id)).toEqual([1, 3, 5]);
+  });
+
+  it('fills up with the remaining notes in their original order', () => {
+    expect(pickTeaser([...notes], 4).map((n) => n.id)).toEqual([1, 3, 5, 2]);
+  });
+
+  it('returns every note when there are fewer than the limit', () => {
+    expect(pickTeaser([...notes].slice(0, 2), 4).map((n) => n.id)).toEqual([1, 2]);
   });
 });
 

@@ -6,6 +6,8 @@ import VoiceSection from '../components/VoiceSection.astro';
 import ServiceCardGrid from '../components/ServiceCardGrid.astro';
 import NewsList from '../components/NewsList.astro';
 import CtaBlock from '../components/CtaBlock.astro';
+import FusenTeaser from '../components/FusenTeaser.astro';
+import { getCollection } from 'astro:content';
 import { site } from '../lib/site';
 
 const services = [
@@ -84,11 +86,19 @@ const entrances = [
     body: '制度の動きと、現場で使える読みものを置いています。',
     links: [
       { label: 'トピック（法律・制度）', href: '/topics/' },
+      { label: '週刊・制度の付箋', href: '/fusen/' },
       { label: '意思決定支援', href: '/sudachi/decision-support/' },
       { label: '教えてAIさん', href: '/ai-tips/' },
     ],
   },
 ];
+
+// 「週刊・制度の付箋」は、公開された号があるときだけ入口に並べる。__SHOW_DRAFTS__ は astro.config.mjs で決めている
+declare const __SHOW_DRAFTS__: boolean;
+const hasFusen = (await getCollection('fusen', ({ data }) => !data.draft || __SHOW_DRAFTS__)).length > 0;
+if (!hasFusen) {
+  for (const e of entrances) e.links = e.links.filter((l) => l.href !== '/fusen/');
+}
 
 const promises = [
   {
@@ -371,6 +381,9 @@ const milestones = [
 
   <!-- ===== Voice ===== -->
   <VoiceSection />
+
+  <!-- ===== 週刊・制度の付箋（公開された号があるときだけ出る） ===== -->
+  <FusenTeaser />
 
   <!-- ===== News ===== -->
   <section class="section section--sand" aria-labelledby="news-title">

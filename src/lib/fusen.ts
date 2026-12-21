@@ -89,6 +89,17 @@ export function sortIssues<T extends { data: { to: Date } }>(issues: T[]): T[] {
   return [...issues].sort((a, b) => b.data.to.getTime() - a.data.to.getTime());
 }
 
+/**
+ * トップページの案内に見せる付箋を選ぶ。色が偏らないよう、まず分類ごとに最初の1枚を並び順のまま取り、
+ * 足りなければ残りを並び順で足す。元の配列は変えない。
+ */
+export function pickTeaser<T extends { cat: FusenCat }>(notes: T[], max: number): T[] {
+  const seen = new Set<FusenCat>();
+  const first = notes.filter((n) => (seen.has(n.cat) ? false : (seen.add(n.cat), true)));
+  const rest = notes.filter((n) => !first.includes(n));
+  return [...first, ...rest].slice(0, max);
+}
+
 /** 付箋が1枚以上ある分類だけを、FUSEN_CAT_KEYS の順で、枚数つきで返す（絞り込みのボタン用） */
 export function catCounts(notes: { cat: FusenCat }[]): { key: FusenCat; label: string; count: number }[] {
   return FUSEN_CAT_KEYS.map((key) => ({
