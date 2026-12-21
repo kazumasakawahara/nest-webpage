@@ -22,9 +22,10 @@ interface Props {
   /**
    * 絵が引いてくる、おもちゃの電車（1両＝1つの案内。押すと href に進む）。walker と組で使う。先頭の要素が絵のすぐ後ろの車両。
    * 指定すると、絵は電車を引いて歩いてきて、画面を横切り続けずに途中で止まる。動いているものを押させないため、車両が押せるのは止まってから。
-   * tone は車両の色（kiiro＝黄／cha＝茶／ao＝青）。
+   * tone は車両の色（kiiro＝黄／cha＝茶／ao＝青／midori＝緑／momo＝桃／fuji＝藤）。
+   * 広い画面では1列に並び、絵は右の端近くで止まる。狭い画面では3両ずつ2段に重ねる（絵に近い3両が下の段）。
    */
-  walkerTrain?: { href: string; label: string; sub?: string; tone: 'kiiro' | 'cha' | 'ao' }[];
+  walkerTrain?: { href: string; label: string; sub?: string; tone: 'kiiro' | 'cha' | 'ao' | 'midori' | 'momo' | 'fuji' }[];
 }
 
 const {
@@ -43,9 +44,11 @@ const {
 } = Astro.props;
 
 const hasTrain = Boolean(walker && walkerTrain && walkerTrain.length > 0);
+// 狭い画面で2段に重ねるときは、下の余白を2段ぶん空ける
+const trainTwoRows = hasTrain && walkerTrain!.length > 3;
 ---
 
-<section class:list={['hero', `hero--${size}`, bright && 'hero--bright', flip && 'hero--flip', walker && 'hero--walker']} aria-label="ヒーロー">
+<section class:list={['hero', `hero--${size}`, bright && 'hero--bright', flip && 'hero--flip', walker && 'hero--walker', trainTwoRows && 'hero--train-2dan']} aria-label="ヒーロー">
   {
     image ? (
       <div class="hero__bg" style={`background-image:url(${image}); background-position:${imagePosition};`} aria-hidden="true" />
@@ -63,7 +66,7 @@ const hasTrain = Boolean(walker && walkerTrain && walkerTrain.length > 0);
         {hasTrain && (
           <div class="hero__train">
             {walkerTrain!.map((car) => (
-              <a class={`hero__car hero__car--${car.tone}`} href={car.href}>
+              <a class:list={['hero__car', `hero__car--${car.tone}`, car.label.length > 6 && 'hero__car--long']} href={car.href}>
                 <span class="hero__car-body">
                   <span class="hero__car-label">{car.label}</span>
                   {car.sub && <span class="hero__car-sub">{car.sub}</span>}
@@ -353,28 +356,32 @@ const hasTrain = Boolean(walker && walkerTrain && walkerTrain.length > 0);
   }
 
   /* ===== おもちゃの電車を引かせるとき（walkerTrain） =====
-     絵が先頭で、車両を後ろ（左）につないで、左の外から歩いてくる。--walker-stop の位置で止まり、横切り続けない。
+     絵が先頭で、車両を後ろ（左）につないで、左の外から歩いてくる。右の端の近く（--walker-right だけ手前）で止まり、横切り続けない。
      車両は歩いているあいだも見えるが、押せるのは止まってから（動いているものを指で追わせない）。
-     歩くのは 6 秒＋始まる前の 0.4 秒＝6.4 秒。足どり（0.8 秒×8 回）と影（0.4 秒×16 回）、車輪の回転も同じ長さで終わる。
-     狭い画面は歩く距離が短いので 3.6 秒＋0.4 秒＝4 秒（足どり 5 回、影 10 回）。 */
+     歩くのは 7.2 秒＋始まる前の 0.4 秒＝7.6 秒。足どり（0.8 秒×9 回）と影（0.4 秒×18 回）、車輪の回転も同じ長さで終わる。
+     狭い画面は歩く距離が短いので 3.6 秒＋0.4 秒＝4 秒（足どり 5 回、影 10 回）。
+     箱の幅は写真いっぱい。中身を右に寄せてあり、箱ごと左の外（-100%）から 0 まで動かす。
+     写真の幅が足りないときは車両のほうが縮む（文字は箱の幅に合わせて小さくなる）。 */
   .hero__walker.hero__walker--train {
-    --walker-stop: 34%;
+    /* 右下の SCROLL の印に重ならない所で止まる */
+    --walker-right: 96px;
     --car-w: 132px;
     --car-h: 54px;
     --wheel: 16px;
+    container-type: inline-size;
     display: flex;
+    justify-content: flex-end;
     align-items: flex-end;
     gap: 6px;
-    left: var(--walker-stop);
-    width: max-content;
+    padding: 0 var(--walker-right) 0 12px;
+    box-sizing: border-box;
     transform: none;
-    animation: heroTrainIn 6s linear 0.4s 1 backwards;
+    animation: heroTrainIn 7.2s linear 0.4s 1 backwards;
   }
 
-  /* 幅は中身ぶん。-100% で自分の幅だけ左へ出るので、長い編成でも画面の外から入ってくる */
   @keyframes heroTrainIn {
-    from { left: 0; transform: translateX(-100%); }
-    to { left: var(--walker-stop); transform: translateX(0); }
+    from { transform: translateX(-100%); }
+    to { transform: translateX(0); }
   }
 
   .hero__walker--train .hero__walker-body {
@@ -382,11 +389,11 @@ const hasTrain = Boolean(walker && walkerTrain && walkerTrain.length > 0);
   }
 
   .hero__walker--train .hero__walker-img {
-    animation: heroWalkStep 0.8s ease-in-out 8;
+    animation: heroWalkStep 0.8s ease-in-out 9;
   }
 
   .hero__walker--train .hero__walker-body::after {
-    animation: heroWalkShadow 0.4s ease-in-out 16;
+    animation: heroWalkShadow 0.4s ease-in-out 18;
   }
 
   /* 先頭の要素が絵のすぐ後ろに来るよう、右から左へ並べる */
@@ -395,8 +402,9 @@ const hasTrain = Boolean(walker && walkerTrain && walkerTrain.length > 0);
     flex-direction: row-reverse;
     align-items: flex-end;
     gap: 7px;
+    min-width: 0;
     pointer-events: none;
-    animation: heroTrainReady 0.01s linear 6.4s 1 forwards;
+    animation: heroTrainReady 0.01s linear 7.6s 1 forwards;
   }
 
   @keyframes heroTrainReady {
@@ -405,9 +413,10 @@ const hasTrain = Boolean(walker && walkerTrain && walkerTrain.length > 0);
 
   .hero__car {
     position: relative;
-    flex: none;
-    display: block;
+    flex: 0 1 auto;
     width: var(--car-w);
+    min-width: 0;
+    display: block;
     padding-bottom: calc(var(--wheel) * 0.62);
     color: #2a2620;
   }
@@ -444,6 +453,9 @@ const hasTrain = Boolean(walker && walkerTrain && walkerTrain.length > 0);
   .hero__car--kiiro .hero__car-body { background: #fbe58a; }
   .hero__car--cha .hero__car-body { background: #f6c9a8; }
   .hero__car--ao .hero__car-body { background: #b9dcf2; }
+  .hero__car--midori .hero__car-body { background: #c5e3ae; }
+  .hero__car--momo .hero__car-body { background: #f7c4cf; }
+  .hero__car--fuji .hero__car-body { background: #d6c8ee; }
 
   .hero__car:hover .hero__car-body,
   .hero__car:focus-visible .hero__car-body {
@@ -456,13 +468,18 @@ const hasTrain = Boolean(walker && walkerTrain && walkerTrain.length > 0);
     border-radius: 12px;
   }
 
+  /* 文字は箱（写真）の幅に合わせて縮む。7文字より長い名前（グループホーム）は少し小さくして収める */
   .hero__car-label {
     font-family: var(--font-hand);
-    font-size: 18px;
+    font-size: clamp(12px, 1.6cqw, 18px);
+  }
+
+  .hero__car--long .hero__car-label {
+    font-size: clamp(10.5px, 1.4cqw, 16px);
   }
 
   .hero__car-sub {
-    font-size: 11.5px;
+    font-size: clamp(10px, 1.1cqw, 11.5px);
     font-weight: 700;
   }
 
@@ -483,11 +500,11 @@ const hasTrain = Boolean(walker && walkerTrain && walkerTrain.length > 0);
     border: 3px solid #3a3124;
     border-radius: 50%;
     background: linear-gradient(#3a3124, #3a3124) center / 2px 100% no-repeat, #faf6ef;
-    animation: heroWheel 6s linear 0.4s 1 backwards;
+    animation: heroWheel 7.2s linear 0.4s 1 backwards;
   }
 
   @keyframes heroWheel {
-    from { transform: rotate(-2520deg); }
+    from { transform: rotate(-3600deg); }
     to { transform: rotate(0deg); }
   }
 
@@ -510,7 +527,9 @@ const hasTrain = Boolean(walker && walkerTrain && walkerTrain.length > 0);
     /* 電車つきのときも歩かせず、車両ははじめから押せるようにしておく */
     .hero__walker.hero__walker--train {
       animation: none;
-      left: auto;
+      left: 0;
+      right: auto;
+      width: 100%;
     }
     .hero__train {
       animation: none;
@@ -520,19 +539,31 @@ const hasTrain = Boolean(walker && walkerTrain && walkerTrain.length > 0);
 
   @media (max-width: 768px) {
     .hero__walker { animation-duration: 22s; }
-    /* 電車つきは、狭い画面でも3両と絵が収まるよう、車両を小さくして左寄りで止まる。歩く距離が短いので 4 秒で着く */
+    /* 電車つきは、狭い画面では車両を小さくして3両ずつ2段に重ねる。絵に近い3両が下の段、続きの3両が上の段。
+       歩く距離が短いので 4 秒で着く */
     .hero__walker.hero__walker--train {
-      --walker-stop: 3.5%;
-      --car-w: 100px;
+      --walker-right: 8px;
+      --car-w: min(100px, calc((100vw - 64px) / 3));
       --car-h: 46px;
       --wheel: 12px;
       gap: 4px;
+      padding-left: 8px;
       animation-duration: 3.6s;
     }
-    .hero__train { gap: 5px; animation-delay: 4s; }
+    .hero__train {
+      flex-wrap: wrap-reverse;
+      gap: 6px 5px;
+      width: calc(var(--car-w) * 3 + 10px);
+      flex: none;
+      animation-delay: 4s;
+    }
+    .hero__car { flex: none; width: var(--car-w); }
     .hero__car::after { right: -6px; width: 7px; height: 3px; }
+    /* 上の段の右端（4両め）は、つなぐ相手がいないので連結器を出さない */
+    .hero__car:nth-child(3n + 4)::after { display: none; }
     .hero__car-body { padding: 0 3px; border-top-width: 5px; border-radius: 9px 9px 5px 5px; }
-    .hero__car-label { font-size: 14.5px; }
+    .hero__car-label { font-size: min(14.5px, 3.8vw); }
+    .hero__car--long .hero__car-label { font-size: min(12.5px, 3.3vw); }
     .hero__car-sub { font-size: 10px; }
     .hero__car-wheels i { border-width: 2px; animation-duration: 3.6s; }
     .hero__walker--train .hero__walker-img { animation-iteration-count: 5; }
@@ -542,6 +573,10 @@ const hasTrain = Boolean(walker && walkerTrain && walkerTrain.length > 0);
     .hero--walker {
       --walker-h: 58px;
       padding-bottom: calc(var(--walker-h) * 1.12 + var(--walker-bottom) + 20px);
+    }
+    /* 2段の電車（車両の背丈 46px＋車輪の出っぱり 約8px が2つと、段のすき間）ぶんを空ける */
+    .hero--walker.hero--train-2dan {
+      padding-bottom: calc(118px + var(--walker-bottom) + 20px);
     }
     .hero__scroll { display: none; }
 

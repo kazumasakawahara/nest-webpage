@@ -100,12 +100,20 @@ const fusenIssues = sortIssues(await getCollection('fusen', ({ data }) => !data.
 const hasFusen = fusenIssues.length > 0;
 // ヒーローを歩く絵が引いてくる、おもちゃの電車。1両＝1つの案内で、先頭が絵のすぐ後ろ。
 // 「今週の付箋」の車両は、公開された号があるときだけつなぎ、最新号の枚数を出す
-const walkerTrain: { href: string; label: string; sub?: string; tone: 'kiiro' | 'cha' | 'ao' }[] = [
+const walkerTrain: {
+  href: string;
+  label: string;
+  sub?: string;
+  tone: 'kiiro' | 'cha' | 'ao' | 'midori' | 'momo' | 'fuji';
+}[] = [
   ...(hasFusen
     ? [{ href: '/fusen/', label: '今週の付箋', sub: `${fusenIssues[0].data.notes.length}枚を見る`, tone: 'kiiro' as const }]
     : []),
   { href: '/kimachiya/', label: '木町家', sub: 'お店を見る', tone: 'cha' },
   { href: '/nest-design/', label: 'nestDesign', sub: '制作を見る', tone: 'ao' },
+  { href: '/group-home/', label: 'グループホーム', sub: '暮らしを見る', tone: 'midori' },
+  { href: '/post-parent/', label: '親なき後', sub: '備えを読む', tone: 'momo' },
+  { href: '/sudachi/decision-support/', label: '意思決定支援', sub: '考え方を読む', tone: 'fuji' },
 ];
 if (!hasFusen) {
   for (const e of entrances) e.links = e.links.filter((l) => l.href !== '/fusen/');
