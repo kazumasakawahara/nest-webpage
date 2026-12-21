@@ -1,4 +1,5 @@
 ---
+import { getCollection } from 'astro:content';
 import { navGroups, navFootLinks, navSearchLink, site } from '../lib/site';
 
 const currentPath = Astro.url.pathname;
@@ -17,6 +18,36 @@ function isActive(href: string) {
   if (href === '/') return currentPath === '/' || currentPath === '/index.html';
   return currentPath.startsWith(href);
 }
+
+// 子項目は、いま開いているまとまりだけ広げておく。pinChildren のものは畳まず、いつも札で出す
+function isOpen(link: (typeof numbered)[number]['links'][number]) {
+  return isActive(link.href) || (link.children ?? []).some((c) => isActive(c.href));
+}
+
+// いちばん新しい記事（nest News・トピック・教えてAIさん）。ロゴの下の札と、項目の横の印に使う
+const isoDay = (d: Date) => d.toISOString().slice(0, 10);
+const newest = async (name: 'news' | 'topics' | 'aiTips', base: string, kind: string) => {
+  const items = (await getCollection(name, ({ data }) => !data.draft)).sort(
+    (a, b) => b.data.date.valueOf() - a.data.date.valueOf(),
+  );
+  const top = items[0];
+  return top ? { kind, base, href: `${base}${top.id}/`, title: top.data.title, date: top.data.date } : null;
+};
+const newestEach = (
+  await Promise.all([
+    newest('news', '/news/', 'nest News'),
+    newest('topics', '/topics/', 'トピック'),
+    newest('aiTips', '/ai-tips/', '教えてAIさん'),
+  ])
+).filter((x) => x !== null);
+const latest = [...newestEach].sort((a, b) => b.date.valueOf() - a.date.valueOf())[0];
+// 項目の横の「新着」の印。出すかどうかは、読む人が開いた日から数えて決める（下のスクリプト）
+const newestDayOf = (href: string) => {
+  const hit = newestEach.find((x) => x.base === href);
+  return hit ? isoDay(hit.date) : undefined;
+};
+const contactLink = navFootLinks.find((l) => l.href === '/contact/');
+const otherFootLinks = navFootLinks.filter((l) => l.href !== '/contact/');
 ---
 
 <!-- モバイル用トップバー（デスクトップでは非表示） -->
@@ -74,6 +105,21 @@ function isActive(href: string) {
     <span>{membersLinkLabel}</span>
   </a>
 
+  {
+    latest && (
+      <a href={latest.href} class="sidebar__new">
+        <span class="sidebar__new-head">
+          <span class="sidebar__new-badge">新しい記事</span>
+          <time datetime={isoDay(latest.date)}>
+            {latest.date.getUTCMonth() + 1}月{latest.date.getUTCDate()}日
+          </time>
+          <span class="sidebar__new-kind">{latest.kind}</span>
+        </span>
+        <span class="sidebar__new-title">{latest.title}</span>
+      </a>
+    )
+  }
+
   <div class="sidebar__rule"></div>
 
   <nav class="sommaire" aria-label="メインナビゲーション">
@@ -82,31 +128,71 @@ function isActive(href: string) {
         <div class="sommaire__group">
           {group.heading && <p class="sommaire__heading">{group.heading}</p>}
           <ul class="sommaire__list">
-            {group.links.map((link) => (
-              <li class:list={['sommaire__item', { 'has-sub': link.children }]}>
-                <a
-                  href={link.href}
-                  class:list={['sommaire__link', { 'is-active': isActive(link.href) }]}
+            {group.links.map((link) => {
+              const foldable = link.children && !link.pinChildren;
+              const open = isOpen(link);
+              return (
+                <li
+                  class:list={[
+                    'sommaire__item',
+                    { 'has-sub': link.children, 'is-foldable': foldable, 'is-collapsed': foldable && !open },
+                  ]}
                 >
-                  <span class="sommaire__num">{String(link.num).padStart(2, '0')}</span>
-                  <span class="sommaire__lbl">{link.label}</span>
-                </a>
-                {link.children && (
-                  <ul class="sommaire__sub">
-                    {link.children.map((child) => (
-                      <li>
-                        <a
-                          href={child.href}
-                          class:list={['sommaire__sublink', { 'is-active': isActive(child.href) }]}
-                        >
-                          {child.label}
-                        </a>
-                      </li>
-                    ))}
-                  </ul>
-                )}
-              </li>
-            ))}
+                  <a
+                    href={link.href}
+                    class:list={['sommaire__link', { 'is-active': isActive(link.href) }]}
+                  >
+                    <span class="sommaire__num">{String(link.num).padStart(2, '0')}</span>
+                    <span class="sommaire__lbl">
+                      {link.label}
+                      {newestDayOf(link.href) && (
+                        <span class="sommaire__new" data-new-day={newestDayOf(link.href)} hidden>
+                          新着
+                        </span>
+                      )}
+                    </span>
+                  </a>
+                  {foldable && (
+                    <button
+                      type="button"
+                      class="sommaire__fold"
+                      aria-expanded={open ? 'true' : 'false'}
+                      aria-controls={`sub-${link.num}`}
+                      aria-label={`${link.label}の中のページ`}
+                      data-fold
+                    >
+                      <span aria-hidden="true" />
+                    </button>
+                  )}
+                  {link.children && (
+                    <ul
+                      id={`sub-${link.num}`}
+                      class:list={['sommaire__sub', { 'sommaire__sub--pin': link.pinChildren }]}
+                    >
+                      {link.children.map((child) => (
+                        <li>
+                          <a
+                            href={child.href}
+                            class:list={['sommaire__sublink', { 'is-active': isActive(child.href) }]}
+                          >
+                            {child.label}
+                            {newestDayOf(child.href) && (
+                              <span
+                                class="sommaire__new sommaire__new--dot"
+                                data-new-day={newestDayOf(child.href)}
+                                hidden
+                              >
+                                <span class="visually-hidden">（新着あり）</span>
+                              </span>
+                            )}
+                          </a>
+                        </li>
+                      ))}
+                    </ul>
+                  )}
+                </li>
+              );
+            })}
           </ul>
           {gi === 0 && (
             /* サイト内検索。ことばを入れて Enter（または虫眼鏡）で /search/?q= へ進む。JavaScript が無くても動く */
@@ -134,28 +220,43 @@ function isActive(href: string) {
 
   <div class="sidebar__foot">
     <div class="sidebar__rule"></div>
-    <p class="sidebar__ft-k">Contact</p>
-    <a href={`tel:${site.tel.replaceAll('-', '')}`} class="sidebar__tel">
-      {site.tel.replaceAll('-', ' ')}
-    </a>
-    <ul class="sidebar__footlinks">
+    {
+      contactLink && (
+        <a
+          href={contactLink.href}
+          class:list={['sidebar__cta', { 'is-active': isActive(contactLink.href) }]}
+        >
+          見学・ご相談はこちら
+        </a>
+      )
+    }
+    <div class="sidebar__telrow">
+      <a href={`tel:${site.tel.replaceAll('-', '')}`} class="sidebar__tel">
+        {site.tel.replaceAll('-', ' ')}
+      </a>
       {
-        navFootLinks.map((link) => (
-          <li>
-            <a
-              href={link.href}
-              class:list={['sidebar__footlink', { 'is-active': isActive(link.href) }]}
-            >
-              {link.label}
-            </a>
-          </li>
+        otherFootLinks.map((link) => (
+          <a
+            href={link.href}
+            class:list={['sidebar__footlink', { 'is-active': isActive(link.href) }]}
+          >
+            {link.label}
+          </a>
         ))
       }
-    </ul>
+    </div>
   </div>
 </header>
 
 <div class="sidebar__backdrop" data-menu-close aria-hidden="true"></div>
+
+<!-- JavaScript が動かないときは、畳まずに全部見せる -->
+<noscript>
+  <style>
+    .sommaire__item.is-collapsed .sommaire__sub { display: flex !important; }
+    .sommaire__fold { display: none !important; }
+  </style>
+</noscript>
 
 <style>
   /* ===== Sidebar (desktop, fixed left) ===== */
@@ -169,8 +270,8 @@ function isActive(href: string) {
     color: var(--color-cream);
     display: flex;
     flex-direction: column;
-    padding: 34px 24px 26px;
-    overflow-y: auto;
+    padding: 20px 24px 14px;
+    overflow: hidden;
     z-index: 100;
   }
 
@@ -181,7 +282,7 @@ function isActive(href: string) {
 
   .sidebar__logo {
     display: block;
-    width: 168px;
+    width: 136px;
     max-width: 100%;
     height: auto;
     transition: opacity var(--dur-fast) var(--ease-out);
@@ -192,14 +293,23 @@ function isActive(href: string) {
   }
 
   .sidebar__rule {
+    flex: none;
     height: 1px;
     background-color: rgba(250, 246, 239, 0.16);
-    margin: 22px 0 18px;
+    margin: 10px 0 4px;
   }
 
   /* ===== Sommaire (numbered index nav) ===== */
+  /* ロゴ・会員ページ・新しい記事の札と、下の相談のボタン・電話番号はいつも見える所に置き、
+     項目が入りきらない低い画面では、まんなかの一覧だけが動く */
   .sommaire {
     flex: 1;
+    min-height: 0;
+    overflow-y: auto;
+    margin: 0 -10px;
+    padding: 0 10px;
+    scrollbar-width: thin;
+    scrollbar-color: rgba(250, 246, 239, 0.3) transparent;
   }
 
   .sommaire__list {
@@ -208,7 +318,7 @@ function isActive(href: string) {
 
   /* まとまりの見出し（事業のご案内・お知らせ・読みもの・募集・ご支援） */
   .sommaire__group + .sommaire__group {
-    margin-top: 12px;
+    margin-top: 6px;
   }
 
   .sommaire__heading {
@@ -230,6 +340,95 @@ function isActive(href: string) {
     border-top: none;
   }
 
+  .sommaire__item {
+    position: relative;
+  }
+
+  /* 子項目を開け閉めするボタン（＋／－） */
+  .sommaire__fold {
+    position: absolute;
+    top: 0;
+    right: -6px;
+    width: 30px;
+    height: 30px;
+    display: grid;
+    place-items: center;
+    border: 0;
+    border-radius: 50%;
+    background: transparent;
+    color: var(--color-yamabuki);
+    cursor: pointer;
+  }
+
+  .sommaire__fold span,
+  .sommaire__fold span::after {
+    display: block;
+    width: 13px;
+    height: 1.5px;
+    background: currentColor;
+    border-radius: 1px;
+  }
+
+  .sommaire__fold span::after {
+    content: '';
+    transform: rotate(90deg);
+    transition: transform var(--dur-base) var(--ease-out);
+  }
+
+  .sommaire__fold[aria-expanded='true'] span::after {
+    transform: none;
+  }
+
+  .sommaire__fold:hover {
+    background: rgba(250, 246, 239, 0.12);
+  }
+
+  .sommaire__item.is-foldable > .sommaire__link {
+    padding-right: 30px;
+  }
+
+  .sommaire__item.is-collapsed > .sommaire__sub {
+    display: none;
+  }
+
+  /* 項目の横の「新着」の印 */
+  .sommaire__new {
+    display: inline-block;
+    margin-left: 7px;
+    padding: 3px 6px;
+    font-family: var(--font-sans);
+    font-size: 10px;
+    font-weight: 700;
+    line-height: 1;
+    letter-spacing: 0.08em;
+    color: var(--color-green-900);
+    background: var(--color-yamabuki);
+    border-radius: 999px;
+    vertical-align: 2px;
+  }
+
+  .sommaire__new--dot {
+    width: 7px;
+    height: 7px;
+    padding: 0;
+    margin-left: 5px;
+    border-radius: 50%;
+    vertical-align: 1px;
+  }
+
+  .visually-hidden {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+
+  .sommaire__new[hidden] {
+    display: none;
+  }
+
   .sommaire__link {
     display: grid;
     grid-template-columns: 26px 1fr;
@@ -239,7 +438,7 @@ function isActive(href: string) {
     font-family: var(--font-serif);
     font-size: 15px;
     letter-spacing: 0.06em;
-    padding: 7px 0;
+    padding: 3px 0;
     color: rgba(250, 246, 239, 0.82);
     transition: color var(--dur-fast) var(--ease-out);
   }
@@ -276,12 +475,12 @@ function isActive(href: string) {
   /* サイト内検索の欄（「nestについて」の下） */
   .sommaire__search {
     position: relative;
-    margin: 8px 0 4px;
+    margin: 5px 0 2px;
   }
 
   .sommaire__search-input {
     width: 100%;
-    height: 40px;
+    height: 36px;
     padding: 0 42px 0 12px;
     border: 1px solid rgba(250, 246, 239, 0.45);
     border-radius: var(--radius-pill);
@@ -316,7 +515,7 @@ function isActive(href: string) {
     display: grid;
     place-items: center;
     width: 40px;
-    height: 40px;
+    height: 36px;
     border: 0;
     border-radius: 50%;
     background: transparent;
@@ -355,31 +554,132 @@ function isActive(href: string) {
     color: #fff;
   }
 
+  /* 畳まずにいつも出す子項目（意思決定支援・親なき後）。山吹色のふちの札にして、目に留まるようにする */
+  .sommaire__sub--pin {
+    flex-wrap: nowrap;
+    gap: 5px;
+    padding: 1px 0 7px 20px;
+    margin-top: 0;
+  }
+
+  .sommaire__sub--pin .sommaire__sublink {
+    padding: 4px 9px;
+    font-size: 12px;
+    font-weight: 600;
+    white-space: nowrap;
+    color: var(--color-yamabuki);
+    border: 1px solid rgba(255, 210, 94, 0.7);
+    border-radius: 999px;
+    transition: background-color var(--dur-fast) var(--ease-out), color var(--dur-fast) var(--ease-out);
+  }
+
+  .sommaire__sub--pin .sommaire__sublink:hover,
+  .sommaire__sub--pin .sommaire__sublink.is-active {
+    background: var(--color-yamabuki);
+    color: var(--color-green-900);
+  }
+
+  /* ===== 新しい記事の札（ロゴと会員ページの下） ===== */
+  .sidebar__new {
+    display: block;
+    margin-top: 10px;
+    padding: 8px 12px 9px;
+    border-radius: 12px;
+    background: var(--color-yamabuki);
+    color: var(--color-green-900);
+    text-decoration: none;
+    transition: transform var(--dur-fast) var(--ease-out), box-shadow var(--dur-fast) var(--ease-out);
+  }
+
+  .sidebar__new:hover {
+    transform: translateY(-1px);
+    box-shadow: 0 4px 14px rgba(0, 0, 0, 0.28);
+  }
+
+  .sidebar__new-head {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    font-family: var(--font-sans);
+    font-size: 11px;
+    font-weight: 600;
+    white-space: nowrap;
+  }
+
+  .sidebar__new-badge {
+    padding: 4px 7px;
+    font-size: 10.5px;
+    font-weight: 700;
+    line-height: 1;
+    letter-spacing: 0.08em;
+    color: var(--color-yamabuki);
+    background: var(--color-green-900);
+    border-radius: 999px;
+  }
+
+  .sidebar__new-kind {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    opacity: 0.8;
+  }
+
+  .sidebar__new-title {
+    display: -webkit-box;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 2;
+    overflow: hidden;
+    margin-top: 4px;
+    font-family: var(--font-serif);
+    font-size: 13px;
+    font-weight: 600;
+    line-height: 1.45;
+  }
+
   /* ===== Foot (contact + members) ===== */
   .sidebar__foot {
     margin-top: auto;
-    padding-top: 18px;
+    padding-top: 8px;
   }
 
   .sidebar__foot .sidebar__rule {
-    margin: 0 0 16px;
+    margin: 0 0 10px;
   }
 
-  .sidebar__ft-k {
-    font-family: var(--font-mono);
-    font-size: 9.5px;
-    letter-spacing: 0.26em;
-    text-transform: uppercase;
-    color: rgba(250, 246, 239, 0.5);
-    margin-bottom: 7px;
+  .sidebar__cta {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 42px;
+    margin-bottom: 6px;
+    border-radius: 999px;
+    background: var(--color-terra-300);
+    color: var(--color-green-900);
+    font-family: var(--font-serif);
+    font-size: 15px;
+    font-weight: 700;
+    letter-spacing: 0.04em;
+    text-decoration: none;
+    transition: background-color var(--dur-fast) var(--ease-out);
+  }
+
+  .sidebar__cta:hover,
+  .sidebar__cta.is-active {
+    background: var(--color-cream);
+  }
+
+  .sidebar__telrow {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 8px;
   }
 
   .sidebar__tel {
-    display: block;
     font-family: var(--font-display);
-    font-size: 21px;
+    font-size: 20px;
     font-weight: 500;
-    letter-spacing: 0.04em;
+    letter-spacing: 0.03em;
+    white-space: nowrap;
     color: var(--color-cream);
     text-decoration: none;
   }
@@ -388,19 +688,11 @@ function isActive(href: string) {
     color: var(--color-yamabuki);
   }
 
-  .sidebar__footlinks {
-    list-style: none;
-    display: flex;
-    flex-wrap: wrap;
-    gap: 2px 18px;
-    margin-top: 10px;
-  }
-
   .sidebar__footlink {
-    display: inline-block;
     font-family: var(--font-serif);
     font-size: 13.5px;
-    letter-spacing: 0.06em;
+    letter-spacing: 0.04em;
+    white-space: nowrap;
     color: rgba(250, 246, 239, 0.82);
     text-decoration: none;
     padding: 4px 0; /* タップ領域を 24px 以上に */
@@ -423,8 +715,8 @@ function isActive(href: string) {
     align-items: center;
     justify-content: center;
     gap: 8px;
-    margin-top: 18px;
-    min-height: 44px;
+    margin-top: 10px;
+    min-height: 40px;
     padding: 8px 12px;
     font-family: var(--font-serif);
     font-size: 14px;
@@ -449,6 +741,18 @@ function isActive(href: string) {
 
   .member-ico {
     flex: none;
+  }
+
+  /* とても低い画面では、まんなかだけでなく全体を動かす */
+  @media (max-height: 640px) {
+    .site-sidebar {
+      overflow-y: auto;
+    }
+
+    .sommaire {
+      flex: none;
+      overflow: visible;
+    }
   }
 
   /* ===== Mobile top bar + drawer ===== */
@@ -552,6 +856,7 @@ function isActive(href: string) {
     .site-sidebar {
       width: min(320px, 86vw);
       padding-top: 80px;
+      overflow-y: auto;
       transform: translateX(-100%);
       transition: transform var(--dur-base) var(--ease-in-out);
       box-shadow: 10px 0 40px rgba(0, 0, 0, 0.18);
@@ -559,6 +864,22 @@ function isActive(href: string) {
 
     .site-sidebar.is-open {
       transform: none;
+    }
+
+    .sommaire__link {
+      padding: 7px 0;
+    }
+
+    .sommaire__fold {
+      top: 3px;
+      width: 32px;
+      height: 32px;
+    }
+
+    /* 引き出しのメニューでは、全体を1本で動かす */
+    .sommaire {
+      flex: none;
+      overflow: visible;
     }
 
     .sidebar__backdrop.is-open {
@@ -592,6 +913,22 @@ function isActive(href: string) {
     });
 
     backdrop?.addEventListener('click', closeMenu);
+
+    // 子項目の開け閉め
+    nav.querySelectorAll<HTMLButtonElement>('[data-fold]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const open = btn.getAttribute('aria-expanded') !== 'true';
+        btn.setAttribute('aria-expanded', String(open));
+        btn.closest('.sommaire__item')?.classList.toggle('is-collapsed', !open);
+      });
+    });
+
+    // 「新着」の印は、載せてから14日のあいだだけ出す（読む人が開いた日から数える）
+    const DAY = 24 * 60 * 60 * 1000;
+    nav.querySelectorAll<HTMLElement>('[data-new-day]').forEach((el) => {
+      const day = Date.parse(`${el.dataset.newDay}T00:00:00+09:00`);
+      if (Date.now() - day < 14 * DAY) el.hidden = false;
+    });
 
     // Close on link click (mobile drawer)
     nav.querySelectorAll('a').forEach((a) => {
