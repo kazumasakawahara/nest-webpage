@@ -40,6 +40,9 @@ const past = issues.slice(1);
               <span class="fusen-week__range">{issueLabel(latest.data.from, latest.data.to)}に出た資料から</span>
               {latest.data.draft && <span class="badge badge--closed">下書き（公開前）</span>}
             </h2>
+            <p class="fusen-update">
+              毎週月曜日の更新を予定しています。担当者が更新を忘れることがあるかもしれません。いつの資料かは、上の期間でお確かめください。
+            </p>
             <FusenBoard notes={latest.data.notes} />
             <p class="fusen-checked">
               調べた日：{dayLabel(latest.data.checked)}　／　この号のアドレス：
@@ -58,6 +61,7 @@ const past = issues.slice(1);
           <li><b>札で、案か決定かを示します。</b>「まだ案の段階」は、審議会などで方向が示された段階です。決まったことではありません。「決まったこと」は、法令や告示、通知で決まったものです。</li>
           <li><b>概要は2〜3行です。</b>数字や時期は、原文のどこに書いてあるかを添えています。判断の前に、原文で確かめてください。</li>
           <li><b>動きの少ない週は、枚数が少なくなります。</b>枚数をそろえるために付箋を足すことはしません。</li>
+          <li><b>更新は毎週月曜日の予定です。</b>担当者が更新を忘れることがあるかもしれません。新しい号が出ていないときは、前の号がそのまま表示されます。</li>
         </ul>
       </div>
 
@@ -109,6 +113,14 @@ const past = issues.slice(1);
     font-family: var(--font-sans);
     font-size: 15px;
     font-weight: 500;
+    color: var(--color-ink-mute);
+  }
+
+  .fusen-update {
+    max-width: 46em;
+    margin-bottom: var(--space-4);
+    font-size: 14px;
+    line-height: 1.8;
     color: var(--color-ink-mute);
   }
 
