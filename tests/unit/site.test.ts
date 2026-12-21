@@ -37,9 +37,8 @@ describe('navigation', () => {
     expect(navFootLinks.map((l) => l.href)).toEqual(['/contact/', '/access/']);
   });
 
-  it('never folds 意思決定支援 and 親なき後 in the sidebar', () => {
+  it('lists 意思決定支援 and 親なき後 under 地域生活支援 (folded like the other groups)', () => {
     const sudachi = navGroups.flatMap((g) => g.links).find((l) => l.href === '/sudachi/');
-    expect(sudachi?.pinChildren).toBe(true);
     expect(sudachi?.children?.map((c) => c.href)).toEqual(['/sudachi/decision-support/', '/post-parent/']);
   });
 

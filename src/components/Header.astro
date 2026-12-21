@@ -19,7 +19,7 @@ function isActive(href: string) {
   return currentPath.startsWith(href);
 }
 
-// 子項目は、いま開いているまとまりだけ広げておく。pinChildren のものは畳まず、いつも札で出す
+// 子項目は、いま開いているまとまりだけ広げておく
 function isOpen(link: (typeof numbered)[number]['links'][number]) {
   return isActive(link.href) || (link.children ?? []).some((c) => isActive(c.href));
 }
@@ -129,7 +129,7 @@ const otherFootLinks = navFootLinks.filter((l) => l.href !== '/contact/');
           {group.heading && <p class="sommaire__heading">{group.heading}</p>}
           <ul class="sommaire__list">
             {group.links.map((link) => {
-              const foldable = link.children && !link.pinChildren;
+              const foldable = Boolean(link.children);
               const open = isOpen(link);
               return (
                 <li
@@ -167,7 +167,7 @@ const otherFootLinks = navFootLinks.filter((l) => l.href !== '/contact/');
                   {link.children && (
                     <ul
                       id={`sub-${link.num}`}
-                      class:list={['sommaire__sub', { 'sommaire__sub--pin': link.pinChildren }]}
+                      class="sommaire__sub"
                     >
                       {link.children.map((child) => (
                         <li>
@@ -552,31 +552,6 @@ const otherFootLinks = navFootLinks.filter((l) => l.href !== '/contact/');
   .sommaire__sublink:hover,
   .sommaire__sublink.is-active {
     color: #fff;
-  }
-
-  /* 畳まずにいつも出す子項目（意思決定支援・親なき後）。山吹色のふちの札にして、目に留まるようにする */
-  .sommaire__sub--pin {
-    flex-wrap: nowrap;
-    gap: 5px;
-    padding: 1px 0 7px 20px;
-    margin-top: 0;
-  }
-
-  .sommaire__sub--pin .sommaire__sublink {
-    padding: 4px 9px;
-    font-size: 12px;
-    font-weight: 600;
-    white-space: nowrap;
-    color: var(--color-yamabuki);
-    border: 1px solid rgba(255, 210, 94, 0.7);
-    border-radius: 999px;
-    transition: background-color var(--dur-fast) var(--ease-out), color var(--dur-fast) var(--ease-out);
-  }
-
-  .sommaire__sub--pin .sommaire__sublink:hover,
-  .sommaire__sub--pin .sommaire__sublink.is-active {
-    background: var(--color-yamabuki);
-    color: var(--color-green-900);
   }
 
   /* ===== 新しい記事の札（ロゴと会員ページの下） ===== */

@@ -20,8 +20,6 @@ export type NavLink = {
   label: string;
   href: string;
   children?: { label: string; href: string }[];
-  /** true のとき、サイドバーで子項目を畳まず、いつも札の形で出す（意思決定支援・親なき後） */
-  pinChildren?: boolean;
 };
 
 /**
@@ -64,7 +62,6 @@ export const navGroups: NavGroup[] = [
       {
         label: '地域生活支援',
         href: '/sudachi/',
-        pinChildren: true,
         children: [
           { label: '意思決定支援', href: '/sudachi/decision-support/' },
           { label: '親なき後', href: '/post-parent/' },
