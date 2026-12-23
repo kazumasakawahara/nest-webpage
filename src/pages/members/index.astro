@@ -4,7 +4,9 @@ import SeasonBanner from '../../components/members/SeasonBanner.astro';
 import { getCollection } from 'astro:content';
 import { createServerClient } from '../../lib/supabase';
 import { isEventOver } from '../../lib/event-news';
+import TayoriCard from '../../components/members/TayoriCard.astro';
 import { isSeason, kisetsuOf } from '../../lib/kisetsu';
+import { isTayoriKey, tayoriOf } from '../../lib/tayori';
 
 export const prerender = false;
 
@@ -50,6 +52,10 @@ const now = new Date();
 const preview = Astro.url.searchParams.get('kisetsu');
 const kisetsu = kisetsuOf(now, isSeason(preview) ? preview : undefined);
 
+// nest からの季節の便り（クリスマスカード・年賀状など）。?tayori=christmas|nenga|valentine で見え方を確かめられる
+const tayoriPreview = Astro.url.searchParams.get('tayori');
+const tayori = tayoriOf(now, isTayoriKey(tayoriPreview) ? tayoriPreview : undefined);
+
 // nest News の新しい記事3本と、これからの催し（News 一覧と同じく、研修会は showInNews のものだけ）
 const allNews = (await getCollection('news', ({ data }) => !data.draft)).sort(
   (a, b) => b.data.date.getTime() - a.data.date.getTime(),
@@ -73,6 +79,8 @@ const fmtJst = (iso: string) =>
     <div class="mhome__inner">
       <SeasonBanner kisetsu={kisetsu} name={displayName} />
 
+      {tayori && <TayoriCard tayori={tayori} name={displayName} />}
+
       {latestAnnouncement && (
         <article class="mhome__oshirase">
           <h2 class="mhome__oshirase-title">事務局からのお知らせ</h2>
@@ -80,7 +88,7 @@ const fmtJst = (iso: string) =>
         </article>
       )}
 
-      <h2 class="mhome__midashi">会員ページでできること</h2>
+      <h2 class="mhome__midashi">会員ページのご案内</h2>
       <ul class="mhome__fuda">
         <li class="fuda fuda--subako">
           <svg class="fuda__e" viewBox="0 0 48 48" aria-hidden="true">

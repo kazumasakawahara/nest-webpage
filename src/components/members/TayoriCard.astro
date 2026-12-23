@@ -1,0 +1,274 @@
+---
+// 会員ホームに届く「nest からの季節の便り」。封筒を押すとカードが開く。
+// どのカードをいつ出すか・文面は src/lib/tayori.ts。ここには絵と見た目だけを置く。
+import type { TayoriToday } from '../../lib/tayori';
+
+interface Props {
+  tayori: TayoriToday;
+  name: string;
+}
+const { tayori, name } = Astro.props;
+const { card } = tayori;
+
+const yuki = [[24, 30], [70, 62], [118, 22], [262, 40], [226, 96], [40, 120], [282, 132], [150, 60], [196, 28]];
+const kazari = [[66, 150, '#ffd25e'], [50, 172, '#e9695c'], [80, 176, '#fff'], [44, 196, '#ffd25e'], [86, 200, '#e9695c'], [64, 194, '#fff']];
+const heart = 'M0 6C-10-4-22 4-16 16-12 24-4 28 0 34 4 28 12 24 16 16 22 4 10-4 0 6z';
+const hearts = [[40, 50, 0.9, '#e58aa0'], [262, 44, 0.7, '#f3b9c6'], [250, 150, 1, '#e58aa0'], [30, 170, 0.6, '#f3b9c6'], [120, 28, 0.5, '#f3b9c6']];
+---
+
+<section class={`tayori tayori--${card.key}`} data-tayori aria-label="nest からの季節の便り">
+  <div class="tayori__fuutou">
+    <svg class="tayori__fuutou-e" viewBox="0 0 64 48" aria-hidden="true">
+      <rect x="3" y="5" width="58" height="38" rx="4" fill="#fffdf8" stroke="currentColor" stroke-width="2.5" />
+      <path d="M4 8l28 20L60 8" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linejoin="round" />
+      <circle cx="32" cy="29" r="6" class="tayori__fuu" />
+    </svg>
+    <p class="tayori__todoku">{card.envelope}</p>
+    <button type="button" class="tayori__akeru" data-tayori-btn aria-expanded="true" aria-controls="tayori-card">
+      カードをしまう
+    </button>
+  </div>
+
+  <div class="tayori__card" id="tayori-card" data-tayori-card>
+    <div class="tayori__e" aria-hidden="true">
+      <svg viewBox="0 0 300 240" preserveAspectRatio="xMidYMid slice" focusable="false">
+        {card.key === 'christmas' && (
+          <g>
+            <rect width="300" height="240" fill="#1f4a2c" />
+            {yuki.map(([x, y]) => <circle cx={x} cy={y} r="3" fill="#fff" opacity=".85" />)}
+            <path d="M0 240v-26c50-14 100-10 150-4s100 4 150-6v36z" fill="#fff" />
+            {/* もみの木 */}
+            <path d="M65 118l-34 44h16l-26 36h88l-26-36h16z" fill="#3f7d4a" />
+            <rect x="59" y="198" width="12" height="16" fill="#6b4a33" />
+            <path d="M65 100l4 9 10 1-8 7 3 10-9-6-9 6 3-10-8-7 10-1z" fill="#ffd25e" />
+            {kazari.map(([x, y, c]) => <circle cx={x} cy={y} r="4.5" fill={c} />)}
+            {/* 巣箱とリース */}
+            <path d="M196 42v40M232 42v40" stroke="#e8dcc4" stroke-width="2" />
+            <rect x="182" y="100" width="64" height="72" rx="3" fill="#f3e3c3" stroke="#6b4a33" stroke-width="2.5" />
+            <path d="M168 104l46-36 46 36z" fill="#b8322a" stroke="#6b4a33" stroke-width="2.5" stroke-linejoin="round" />
+            <path d="M166 102c4-8 10-6 16-14 8-10 16-12 22-18 6-8 14-8 20 0 6 6 14 8 22 18 6 8 12 6 16 14-8-6-16-2-24-10-8-8-14-14-24-22-10 8-16 14-24 22-8 8-16 4-24 10z" fill="#fff" />
+            <circle cx="214" cy="130" r="17" fill="none" stroke="#3f7d4a" stroke-width="9" />
+            <circle cx="214" cy="130" r="10" fill="#3b2a1e" />
+            {[[201, 118], [228, 122], [205, 144], [226, 141]].map(([x, y]) => <circle cx={x} cy={y} r="3" fill="#e9695c" />)}
+            <path d="M206 112l8 5 8-5-2 9h-12z" fill="#b8322a" />
+            <path d="M200 160h28" stroke="#6b4a33" stroke-width="3.5" stroke-linecap="round" />
+            {/* 赤い帽子の小鳥 */}
+            <g transform="translate(128 192)">
+              <path d="M-16 2l-22-8 4 13z" fill="#8a6a48" />
+              <ellipse rx="18" ry="14" fill="#8a6a48" />
+              <ellipse cx="2" cy="5" rx="12" ry="8" fill="#f2e6d2" />
+              <circle cx="15" cy="-9" r="10" fill="#8a6a48" />
+              <path d="M-12-4c8-6 18-4 20 4-8 4-16 2-20-4z" fill="#6b4f35" />
+              <circle cx="18.5" cy="-11" r="1.9" fill="#2a2620" />
+              <path d="M24-10l9 2-9 3z" fill="#f0b23a" />
+              <path d="M6-16c2-12 12-18 22-12-6 2-8 8-6 14z" fill="#d83a30" />
+              <path d="M5-15c6-4 14-3 18 1" stroke="#fff" stroke-width="4.5" stroke-linecap="round" fill="none" />
+              <circle cx="29" cy="-28" r="3.6" fill="#fff" />
+              <path d="M-3 13v6M5 13v6" stroke="#f0b23a" stroke-width="1.6" />
+            </g>
+          </g>
+        )}
+
+        {card.key === 'nenga' && (
+          <g>
+            <rect width="300" height="240" fill="#fffaf0" />
+            <circle cx="150" cy="150" r="74" fill="#d83a30" />
+            <path d="M0 240v-70c40-26 70-30 104-10 30-34 70-40 104-6 30-12 62-6 92 14v72z" fill="#2f5f3a" />
+            <path d="M0 240v-40c60-18 120-14 170-4s90 8 130-4v48z" fill="#3f7d4a" />
+            {/* 松の枝 */}
+            <path d="M-4 40c40 6 70 20 96 42" stroke="#6b4a33" stroke-width="5" fill="none" stroke-linecap="round" />
+            {[[30, 44], [56, 56], [80, 72]].map(([x, y]) => (
+              <g transform={`translate(${x} ${y})`} stroke="#2f5f3a" stroke-width="2.4" stroke-linecap="round">
+                {[-70, -45, -20, 5, 30, 55, 80].map((r) => <path d="M0 0v-24" transform={`rotate(${r})`} />)}
+              </g>
+            ))}
+            {/* 巣箱 */}
+            <rect x="202" y="140" width="52" height="58" rx="3" fill="#f3e3c3" stroke="#6b4a33" stroke-width="2.5" />
+            <path d="M190 144l38-30 38 30z" fill="#a34f2f" stroke="#6b4a33" stroke-width="2.5" stroke-linejoin="round" />
+            <circle cx="228" cy="164" r="9" fill="#3b2a1e" />
+            <path d="M206 136c14 8 30 8 44 0" stroke="#d9a92a" stroke-width="4" fill="none" stroke-linecap="round" />
+            <circle cx="228" cy="141" r="5" fill="#f0902e" />
+            <path d="M218 186h20" stroke="#6b4a33" stroke-width="3" stroke-linecap="round" />
+            {/* 小鳥 */}
+            <g transform="translate(128 206)">
+              <path d="M-16 2l-22-8 4 13z" fill="#8a6a48" />
+              <ellipse rx="18" ry="14" fill="#8a6a48" />
+              <ellipse cx="2" cy="5" rx="12" ry="8" fill="#f2e6d2" />
+              <circle cx="15" cy="-9" r="10" fill="#8a6a48" />
+              <path d="M-12-4c8-6 18-4 20 4-8 4-16 2-20-4z" fill="#6b4f35" />
+              <circle cx="18.5" cy="-11" r="1.9" fill="#2a2620" />
+              <path d="M24-10l9 2-9 3z" fill="#f0b23a" />
+            </g>
+            {/* 干支の印 */}
+            <g transform="translate(258 44)">
+              <rect x="-22" y="-22" width="44" height="44" rx="6" fill="#c8372d" />
+              <text y="11" text-anchor="middle" font-size="30" font-family="'Shippori Mincho B1', serif" font-weight="700" fill="#fffaf0">{tayori.eto}</text>
+            </g>
+          </g>
+        )}
+
+        {card.key === 'valentine' && (
+          <g>
+            <rect width="300" height="240" fill="#fbe9ec" />
+            {hearts.map(([x, y, s, c]) => <path d={heart} fill={c} transform={`translate(${x} ${y}) scale(${s})`} />)}
+            {/* 枝と巣箱 */}
+            <path d="M304 60c-60-8-110 12-170 8" stroke="#6b4a33" stroke-width="7" fill="none" stroke-linecap="round" />
+            <path d="M190 66v34M226 62v38" stroke="#6b4a33" stroke-width="2" />
+            <rect x="178" y="118" width="60" height="68" rx="3" fill="#f3e3c3" stroke="#6b4a33" stroke-width="2.5" />
+            <path d="M164 122l44-34 44 34z" fill="#7a4a33" stroke="#6b4a33" stroke-width="2.5" stroke-linejoin="round" />
+            <path d={heart} fill="#3b2a1e" transform="translate(208 134) scale(.62)" />
+            <path d="M196 174h24" stroke="#6b4a33" stroke-width="3.5" stroke-linecap="round" />
+            {/* ハートをくわえた小鳥 */}
+            <g transform="translate(92 176)">
+              <path d="M-16 2l-22-8 4 13z" fill="#9aa63c" />
+              <ellipse rx="18" ry="14" fill="#9aa63c" />
+              <ellipse cx="2" cy="5" rx="12" ry="8" fill="#ece9c8" />
+              <circle cx="15" cy="-9" r="10" fill="#9aa63c" />
+              <path d="M-12-4c8-6 18-4 20 4-8 4-16 2-20-4z" fill="#7d8a2e" />
+              <circle cx="18" cy="-11" r="4" fill="#fff" />
+              <circle cx="18.5" cy="-11" r="1.9" fill="#2a2620" />
+              <path d="M24-10l9 2-9 3z" fill="#5a4630" />
+              <path d={heart} fill="#d83a55" transform="translate(42 -22) scale(.7)" />
+              <path d="M-3 13v7M5 13v7" stroke="#5a4630" stroke-width="1.6" />
+            </g>
+            <path d="M40 204h130" stroke="#6b4a33" stroke-width="5" stroke-linecap="round" />
+          </g>
+        )}
+      </svg>
+    </div>
+
+    <div class="tayori__bun">
+      <p class="tayori__atena">{name} 様</p>
+      <h2 class="tayori__title">{card.title}</h2>
+      {card.lines.map((line) => <p class="tayori__line">{line}</p>)}
+      <p class="tayori__sashidashi">
+        {card.key === 'nenga' && <span>{tayori.nengaDate}</span>}
+        <span>{card.from_name}</span>
+      </p>
+    </div>
+  </div>
+</section>
+
+<script>
+  // 封筒を押すとカードが開く。スクリプトが動かない時は、開いたまま見える
+  const root = document.querySelector<HTMLElement>('[data-tayori]');
+  const btn = root?.querySelector<HTMLButtonElement>('[data-tayori-btn]');
+  if (root && btn) {
+    const set = (open: boolean) => {
+      root.classList.toggle('is-closed', !open);
+      btn.setAttribute('aria-expanded', String(open));
+      btn.textContent = open ? 'カードをしまう' : 'カードを開く';
+    };
+    set(false);
+    root.classList.add('is-ready');
+    btn.addEventListener('click', () => set(root.classList.contains('is-closed')));
+  }
+</script>
+
+<style>
+  .tayori {
+    --iro: var(--color-green-700);
+    --kami: #fffdf8;
+    margin-top: var(--space-5);
+    color: var(--iro);
+  }
+  .tayori--christmas { --iro: #1f4a2c; --aka: #b8322a; }
+  .tayori--nenga { --iro: #8f2a22; --aka: #c8372d; }
+  .tayori--valentine { --iro: #6a3a2a; --aka: #d83a55; }
+
+  .tayori__fuutou {
+    display: flex;
+    align-items: center;
+    gap: var(--space-4);
+    padding: var(--space-3) var(--space-5);
+    background: var(--kami);
+    border: 2px dashed color-mix(in srgb, var(--aka) 55%, transparent);
+    border-radius: var(--radius-md);
+  }
+  .tayori__fuutou-e { width: 52px; height: auto; flex: none; }
+  .tayori__fuu { fill: var(--aka); }
+  .tayori__todoku {
+    margin: 0;
+    flex: 1;
+    font-family: var(--font-serif);
+    font-size: 19px;
+    font-weight: 600;
+    line-height: 1.5;
+  }
+  .tayori__akeru {
+    flex: none;
+    padding: 11px 24px;
+    border: 0;
+    border-radius: var(--radius-pill);
+    background: var(--aka);
+    color: #fff;
+    font: inherit;
+    font-size: 15px;
+    font-weight: 700;
+    cursor: pointer;
+  }
+  .tayori__akeru:hover { filter: brightness(0.92); }
+  .tayori__akeru:focus-visible { outline: 3px solid var(--iro); outline-offset: 3px; }
+
+  .tayori__card {
+    display: grid;
+    grid-template-columns: minmax(0, 5fr) minmax(0, 6fr);
+    margin-top: var(--space-3);
+    background: var(--kami);
+    border: 1px solid var(--color-line);
+    border-radius: var(--radius-md);
+    box-shadow: var(--shadow-card);
+    overflow: hidden;
+    transform-origin: top center;
+  }
+  .tayori.is-closed .tayori__card { display: none; }
+  .tayori.is-ready .tayori__card { animation: tayori-hiraku 520ms var(--ease-out); }
+  @keyframes tayori-hiraku {
+    from { opacity: 0; transform: perspective(900px) rotateX(-55deg) scaleY(0.7); }
+    to { opacity: 1; transform: none; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .tayori.is-ready .tayori__card { animation: none; }
+  }
+
+  .tayori__e { min-height: 260px; position: relative; }
+  .tayori__e svg { position: absolute; inset: 0; width: 100%; height: 100%; max-width: none; }
+
+  .tayori__bun {
+    padding: var(--space-6);
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    color: var(--color-ink);
+  }
+  .tayori__atena { margin: 0 0 var(--space-3); font-size: 15px; color: var(--color-ink-mute); }
+  .tayori__title {
+    margin: 0 0 var(--space-4);
+    font-family: var(--font-hand);
+    font-size: 30px;
+    font-weight: 600;
+    line-height: 1.4;
+    color: var(--aka);
+  }
+  .tayori__line { margin: 0 0 var(--space-3); line-height: 1.9; }
+  .tayori__sashidashi {
+    margin: var(--space-3) 0 0;
+    display: flex;
+    justify-content: flex-end;
+    gap: var(--space-4);
+    font-family: var(--font-serif);
+    font-weight: 600;
+    color: var(--iro);
+  }
+
+  @media (max-width: 640px) {
+    .tayori__fuutou { flex-wrap: wrap; gap: var(--space-3); padding: var(--space-4); }
+    .tayori__fuutou-e { width: 44px; }
+    .tayori__todoku { font-size: 17px; flex-basis: calc(100% - 60px); }
+    .tayori__akeru { width: 100%; padding: 13px; }
+    .tayori__card { grid-template-columns: 1fr; }
+    .tayori__e { min-height: 0; aspect-ratio: 5 / 3.4; }
+    .tayori__bun { padding: var(--space-5); }
+    .tayori__title { font-size: 26px; }
+  }
+</style>
