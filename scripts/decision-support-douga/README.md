@@ -23,3 +23,9 @@ node zukai.mjs /tmp/zukai.png
 
 台本を直すと場面の時刻が変わる。ページの章のボタン（decision-support.astro の `data-t`）と、動画の長さの表記も直す。
 声は作るたびに少し変わるので、作り直したら文字に起こして台本と見比べる。Cloudflare は1ファイル 25MB まで。
+
+## 動画を入れ替えるとき（2か月に一度ほど）
+
+1. 新しい動画は、前の動画を上書きせず、別の名前で置く（例 `public/videos/decision-support/gaiyou-2027-02.mp4` と、そのポスター）
+2. `src/lib/decision-support-videos.ts` の配列のいちばん上に1つ足す。いちばん上がページの概要の欄に出て、前の動画は「研修会などで使える動画」の欄に残ってダウンロードできる
+3. `honpen.html` と `daihon.json` は回ごとに写して使う（前の回の台本と絵は残しておく）
