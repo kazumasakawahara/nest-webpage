@@ -12,4 +12,4 @@ f+=''.join(f'[a{i}]' for i in range(n))+f"amix=inputs={n}:normalize=0,apad=whole
 print(ins+' -filter_complex "'+f+'"')
 P
 )
-eval ffmpeg -v error -y -framerate 24 -i "$D/f/%05d.jpg" $ARGS -map 0:v -map '"[a]"' -c:v libx264 -preset slow -crf 21 -pix_fmt yuv420p -c:a aac -b:a 128k -ar 44100 -movflags +faststart -shortest "$O"
+eval ffmpeg -v error -y -framerate 24 -i "$D/f/%05d.jpg" $ARGS -map 0:v -map '"[a]"' -c:v libx264 -preset medium -crf 26 -pix_fmt yuv420p -c:a aac -b:a 96k -ar 44100 -movflags +faststart -shortest "$O"

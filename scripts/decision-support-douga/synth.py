@@ -25,10 +25,10 @@ def make(i):
             subprocess.run(['ffmpeg', '-v', 'error', '-y', *fmt, '-i', 'pipe:0', '-ar', '24000', '-ac', '1', path], input=raw, check=True)
             return i, 'ok'
         except Exception as e:
-            err = getattr(e, 'read', lambda: b'')().decode('utf8', 'replace')[:300] or repr(e)[:300]; time.sleep(4 * (n + 1))
+            err = getattr(e, 'read', lambda: b'')().decode('utf8', 'replace')[:300] or repr(e)[:300]; time.sleep(15 * (n + 1))
     return i, 'NG ' + err
 idx = sorted(only) if only else range(len(ch))
-with ThreadPoolExecutor(4) as ex: res = list(ex.map(make, idx))
+with ThreadPoolExecutor(2) as ex: res = list(ex.map(make, idx))
 print(res)
 for i, c in enumerate(ch):
     p = f'{out}/{i:03d}.wav'
