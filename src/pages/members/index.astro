@@ -1,6 +1,12 @@
 ---
 import MembersLayout from '../../layouts/MembersLayout.astro';
+import SeasonBanner from '../../components/members/SeasonBanner.astro';
+import { getCollection } from 'astro:content';
 import { createServerClient } from '../../lib/supabase';
+import { isEventOver } from '../../lib/event-news';
+import TayoriCard from '../../components/members/TayoriCard.astro';
+import { isSeason, kisetsuOf } from '../../lib/kisetsu';
+import { isTayoriKey, tayoriOf } from '../../lib/tayori';
 
 export const prerender = false;
 
@@ -40,100 +46,265 @@ if (member.role === 'family') {
 }
 
 const displayName = member.display_name ?? '会員';
+
+// 季節の飾りとあいさつ。?kisetsu=haru|natsu|aki|fuyu を付けると、ほかの季節の見え方を確かめられる
+const now = new Date();
+const preview = Astro.url.searchParams.get('kisetsu');
+const kisetsu = kisetsuOf(now, isSeason(preview) ? preview : undefined);
+
+// nest からの季節の便り（クリスマスカード・年賀状など）。?tayori=christmas|nenga|valentine で見え方を確かめられる
+const tayoriPreview = Astro.url.searchParams.get('tayori');
+const tayori = tayoriOf(now, isTayoriKey(tayoriPreview) ? tayoriPreview : undefined);
+
+// nest News の新しい記事3本と、これからの催し（News 一覧と同じく、研修会は showInNews のものだけ）
+const allNews = (await getCollection('news', ({ data }) => !data.draft)).sort(
+  (a, b) => b.data.date.getTime() - a.data.date.getTime(),
+);
+const recentNews = allNews.filter(({ data }) => data.tag !== '研修会' || data.showInNews).slice(0, 3);
+const upcomingEvents = allNews
+  .filter(({ data }) => data.eventDate && !isEventOver(data.eventDate, now))
+  .sort((a, b) => a.data.eventDate!.getTime() - b.data.eventDate!.getTime())
+  .slice(0, 3);
+
+const fmtDate = (d: Date) => `${d.getFullYear()}年${d.getMonth() + 1}月${d.getDate()}日`;
+// eventDate は YYYY-MM-DD を UTC の 0 時として読んだもの
+const WEEK = ['日', '月', '火', '水', '木', '金', '土'];
+const fmtEvent = (d: Date) => `${d.getUTCMonth() + 1}月${d.getUTCDate()}日（${WEEK[d.getUTCDay()]}）`;
+const fmtJst = (iso: string) =>
+  new Date(iso).toLocaleDateString('ja-JP', { timeZone: 'Asia/Tokyo', year: 'numeric', month: 'long', day: 'numeric' });
 ---
 
-<MembersLayout title="会員トップ" description="NPO法人 nest 会員ページのトップ">
-  <section class="section">
-    <div class="container container--narrow">
-      <h1 class="section__title">{displayName} 様、ようこそ</h1>
+<MembersLayout title="会員ホーム" description="NPO法人 nest 会員ページのホーム">
+  <section class="mhome">
+    <div class="mhome__inner">
+      <SeasonBanner kisetsu={kisetsu} name={displayName} />
+
+      {tayori && <TayoriCard tayori={tayori} name={displayName} />}
 
       {latestAnnouncement && (
-        <article class="mcard">
-          <h2 class="mcard__title">お知らせ</h2>
-          <p class="mcard__body">{latestAnnouncement.body_markdown}</p>
+        <article class="mhome__oshirase">
+          <h2 class="mhome__oshirase-title">事務局からのお知らせ</h2>
+          <p class="mhome__oshirase-body">{latestAnnouncement.body_markdown}</p>
         </article>
       )}
 
-      {latestNewsletter && (
-        <article class="mcard">
-          <h2 class="mcard__title">最新の機関誌「巣箱」</h2>
-          <p class="mcard__body">
-            {latestNewsletter.title}（{new Date(latestNewsletter.published_on).toLocaleDateString('ja-JP')}）
+      <h2 class="mhome__midashi">会員ページのご案内</h2>
+      <ul class="mhome__fuda">
+        <li class="fuda fuda--subako">
+          <svg class="fuda__e" viewBox="0 0 48 48" aria-hidden="true">
+            <path d="M8 22 24 8l16 14z" fill="#a34f2f" />
+            <rect x="12" y="22" width="24" height="20" rx="2" fill="#f3e3c3" stroke="#6b4a33" stroke-width="2" />
+            <circle cx="24" cy="31" r="4.5" fill="#3b2a1e" />
+          </svg>
+          <h3 class="fuda__title">機関誌「巣箱」を読む</h3>
+          <p class="fuda__body">
+            {latestNewsletter
+              ? <>いちばん新しい号は「{latestNewsletter.title}」（{fmtJst(latestNewsletter.published_on)}）です。これまでの号も読めます。</>
+              : <>これまでの号をまとめて読めます。</>}
           </p>
-          <a href="/members/newsletter/" class="btn btn--outline">バックナンバー一覧へ</a>
-        </article>
-      )}
+          <a href="/members/newsletter/" class="btn btn--primary">巣箱の一覧を開く</a>
+        </li>
 
-      {upcomingMeeting && (
-        <article class="mcard">
-          <h2 class="mcard__title">次回家族会</h2>
-          <p class="mcard__body">
-            <strong>{upcomingMeeting.title}</strong><br />
-            {new Date(upcomingMeeting.held_on).toLocaleDateString('ja-JP')}
-            {upcomingMeeting.location && <> @ {upcomingMeeting.location}</>}
+        <li class="fuda fuda--note">
+          <svg class="fuda__e" viewBox="0 0 48 48" aria-hidden="true">
+            <rect x="10" y="7" width="28" height="34" rx="3" fill="#fff" stroke="#2d5a27" stroke-width="2" />
+            <path d="M16 7v34" stroke="#2d5a27" stroke-width="2" />
+            <path d="M21 17h12M21 24h12M21 31h8" stroke="#4a8c3f" stroke-width="2" stroke-linecap="round" />
+          </svg>
+          <h3 class="fuda__title">自分ノートを書く</h3>
+          <p class="fuda__body">
+            お子さんのこと、親御さん自身のことを、スマホに話して残せます。今日は問いを1つだけ、という使い方で構いません。
           </p>
-          <a href="/members/family/" class="btn btn--outline">詳しく見る</a>
-        </article>
-      )}
+          <a href="/members/my-note/" class="btn btn--primary">自分ノートを開く</a>
+        </li>
 
-      <article class="mcard mcard--app">
-        <h2 class="mcard__title">親の気づきノート（無料アプリ）</h2>
-        <p class="mcard__body">
-          障害のあるお子さんと暮らす親御さん向けの、月にいちどのふりかえりです。
-          お子さんが自分で選んだこと、親が先に答えてしまったこと。9つの問いに、スマホで5分ほど答えます。
-          点数も合否もなく、書いたことはお使いの端末の中にだけ残ります。nest にも届きません。
-        </p>
-        <p class="mcard__links">
-          <a href="/apps/oya-kizuki/" class="btn btn--outline">アプリをひらく</a>
-          <a href="/apps/oya-kizuki/about/" class="mcard__sub">くわしい紹介・使い方 →</a>
-        </p>
-        <p class="mcard__note">
-          支援のお仕事をされている方には、姉妹版の<a href="/apps/kizuki/about/">「支援者の気づきノート」</a>があります。
-        </p>
-      </article>
+        {member.role === 'family' && (
+          <li class="fuda fuda--kazoku">
+            <svg class="fuda__e" viewBox="0 0 48 48" aria-hidden="true">
+              <path d="M10 22h22v8a11 11 0 0 1-22 0z" fill="#fff" stroke="#8c4326" stroke-width="2" />
+              <path d="M32 24h3a4 4 0 0 1 0 8h-3" fill="none" stroke="#8c4326" stroke-width="2" />
+              <path d="M16 16c-2-3 2-4 0-8M24 16c-2-3 2-4 0-8" fill="none" stroke="#a34f2f" stroke-width="2" stroke-linecap="round" />
+            </svg>
+            <h3 class="fuda__title">家族会</h3>
+            <p class="fuda__body">
+              {upcomingMeeting
+                ? <>次回は <strong>{fmtJst(upcomingMeeting.held_on)}</strong>、「{upcomingMeeting.title}」です。{upcomingMeeting.location && <>場所は{upcomingMeeting.location}です。</>}</>
+                : <>次回の日取りが決まりましたら、ここでお知らせします。これまでの記録も読めます。</>}
+            </p>
+            <a href="/members/family/" class="btn btn--primary">家族会のページを開く</a>
+          </li>
+        )}
 
-      {!latestAnnouncement && !latestNewsletter && !upcomingMeeting && (
-        <p class="text-soft">
-          現在、お知らせはありません。<br />
-          上部のメニューから各コンテンツをご覧いただけます。
-        </p>
-      )}
+        <li class="fuda fuda--kizuki">
+          <svg class="fuda__e" viewBox="0 0 48 48" aria-hidden="true">
+            <circle cx="24" cy="21" r="12" fill="#fff6d6" stroke="#8c6a12" stroke-width="2" />
+            <path d="M19 36h10M21 41h6" stroke="#8c6a12" stroke-width="2" stroke-linecap="round" />
+            <path d="M24 14v8l5 3" fill="none" stroke="#8c6a12" stroke-width="2" stroke-linecap="round" />
+          </svg>
+          <h3 class="fuda__title">親の気づきノート</h3>
+          <p class="fuda__body">
+            月に一度のふりかえりです。お子さんが自分で選んだこと、親が先に答えてしまったこと。9つの問いに、スマホで5分ほど答えます。書いたことはお使いの端末の中にだけ残ります。
+          </p>
+          <a href="/apps/oya-kizuki/" class="btn btn--primary">アプリを開く</a>
+          <p class="fuda__sub">
+            <a href="/apps/oya-kizuki/about/">詳しい紹介と使い方</a>
+            <span>支援のお仕事をされている方には<a href="/apps/kizuki/about/">「支援者の気づきノート」</a>があります。</span>
+          </p>
+        </li>
+      </ul>
+
+      <div class="mhome__ima">
+        <section class="ima">
+          <h2 class="mhome__midashi">nest の近ごろ</h2>
+          <ul class="ima__list">
+            {recentNews.map((item) => (
+              <li>
+                <a href={`/news/${item.id}/`} class="ima__link">
+                  <time datetime={item.data.date.toISOString()}>{fmtDate(item.data.date)}</time>
+                  <span class="ima__title">{item.data.title}</span>
+                </a>
+              </li>
+            ))}
+          </ul>
+          <p class="ima__more"><a href="/news/">nest News をもっと読む</a></p>
+        </section>
+
+        {upcomingEvents.length > 0 && (
+          <section class="ima ima--moyooshi">
+            <h2 class="mhome__midashi">これからの催し</h2>
+            <ul class="ima__list">
+              {upcomingEvents.map((item) => (
+                <li>
+                  <a href={`/news/${item.id}/`} class="ima__link">
+                    <time datetime={item.data.eventDate!.toISOString().slice(0, 10)}>{fmtEvent(item.data.eventDate!)}</time>
+                    <span class="ima__title">
+                      {item.data.soldOut && <span class="badge badge--sold-out">満席</span>}
+                      {item.data.title}
+                    </span>
+                  </a>
+                </li>
+              ))}
+            </ul>
+          </section>
+        )}
+      </div>
     </div>
   </section>
 </MembersLayout>
 
 <style>
-  .mcard {
-    background: var(--color-cream);
-    padding: var(--space-5);
-    border-radius: var(--radius-lg);
+  .mhome { padding: var(--space-6) var(--space-4) var(--space-9); }
+  .mhome__inner { max-width: 920px; margin-inline: auto; }
+
+  .mhome__oshirase {
+    margin-top: var(--space-5);
+    padding: var(--space-4) var(--space-5);
+    background: var(--color-paper);
+    border-left: 6px solid var(--color-terra-500);
+    border-radius: var(--radius-sm) var(--radius-md) var(--radius-md) var(--radius-sm);
     box-shadow: var(--shadow-soft);
-    margin-block: var(--space-4);
   }
-  .mcard__title {
-    font-family: var(--font-heading);
-    margin-top: 0;
+  .mhome__oshirase-title {
+    font-family: var(--font-sans);
+    font-size: 15px;
+    font-weight: 700;
+    color: var(--color-terra-700);
+    margin: 0 0 var(--space-2);
   }
-  .mcard__links {
-    display: flex;
-    align-items: center;
-    flex-wrap: wrap;
-    gap: var(--space-4);
-    margin: var(--space-3) 0 0;
-  }
-  .mcard__sub {
-    font-size: 14px;
+  .mhome__oshirase-body { margin: 0; white-space: pre-line; }
+
+  .mhome__midashi {
+    font-family: var(--font-hand);
+    font-size: 26px;
     font-weight: 600;
-    color: var(--color-green-700);
+    color: var(--color-green-900);
+    margin: var(--space-7) 0 var(--space-4);
   }
-  .mcard__note {
+
+  .mhome__fuda {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: var(--space-5);
+  }
+  .fuda {
+    --iro: var(--color-green-700);
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    padding: var(--space-5) var(--space-5) var(--space-5) calc(var(--space-5) + 10px);
+    background: var(--color-paper);
+    border: 1px solid var(--color-line);
+    border-radius: var(--radius-sm) var(--radius-md) var(--radius-md) var(--radius-sm);
+    box-shadow: var(--shadow-soft);
+  }
+  /* 冊子の背のような色の帯 */
+  .fuda::before {
+    content: '';
+    position: absolute;
+    inset: 0 auto 0 0;
+    width: 10px;
+    background: var(--iro);
+    border-radius: var(--radius-sm) 0 0 var(--radius-sm);
+  }
+  .fuda--subako { --iro: var(--color-terra-500); }
+  .fuda--kazoku { --iro: #b9785a; }
+  .fuda--kizuki { --iro: #d9a92a; }
+  .fuda .btn { padding: 11px 22px; }
+  .fuda__e { width: 44px; height: 44px; margin-bottom: var(--space-2); }
+  .fuda__title {
+    font-family: var(--font-serif);
+    font-size: 21px;
+    font-weight: 600;
+    color: var(--color-green-900);
+    margin: 0 0 var(--space-2);
+  }
+  .fuda__body {
+    margin: 0 0 var(--space-4);
+    font-size: 15px;
+    line-height: 1.8;
+    flex: 1;
+  }
+  .fuda__sub {
     margin: var(--space-3) 0 0;
     font-size: 14px;
+    line-height: 1.7;
     color: var(--color-ink-mute);
+    display: grid;
+    gap: var(--space-1);
   }
-  .mcard__note a {
+  .fuda__sub a, .ima__more a {
     color: var(--color-green-700);
     text-decoration: underline;
     text-underline-offset: 3px;
+  }
+
+  .mhome__ima {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+    column-gap: var(--space-7);
+  }
+  .ima__list { list-style: none; margin: 0; padding: 0; border-top: 1px solid var(--color-line); }
+  .ima__link {
+    display: grid;
+    gap: 2px;
+    padding: var(--space-3) var(--space-1);
+    border-bottom: 1px solid var(--color-line);
+    color: var(--color-ink);
+    text-decoration: none;
+  }
+  .ima__link time { font-size: 13px; color: var(--color-ink-mute); }
+  .ima--moyooshi .ima__link time { font-size: 15px; font-weight: 700; color: var(--color-terra-700); }
+  .ima__title { font-weight: 600; line-height: 1.6; }
+  .ima__link:hover .ima__title { color: var(--color-green-700); text-decoration: underline; text-underline-offset: 3px; }
+  .ima__more { margin: var(--space-3) 0 0; font-size: 14px; }
+
+  @media (max-width: 640px) {
+    .mhome { padding: var(--space-4) var(--space-3) var(--space-8); }
+    .mhome__fuda { grid-template-columns: 1fr; gap: var(--space-4); }
+    .mhome__midashi { font-size: 23px; margin-top: var(--space-6); }
   }
 </style>
