@@ -4,7 +4,6 @@ date: 2026-12-23
 tag: お知らせ
 summary: 意思決定支援のページの動画と図解を新しくしました。動画は「『決める』を、本人の手に」。朝のシャツ選びの場面から始まる6分ほどのお話で、字幕がついています。研修会や勉強会で使えるように、ダウンロードもできます。
 image: /videos/decision-support/gaiyou-poster.jpg
-draft: true
 ---
 
 [意思決定支援のページ](/sudachi/decision-support/)の動画と図解を、新しく作り直しました。
