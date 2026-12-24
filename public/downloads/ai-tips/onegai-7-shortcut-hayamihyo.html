@@ -1,0 +1,97 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>はじめてのショートカット早見表</title>
+<style>
+:root { color-scheme: light dark; --bg:#f7f3ea; --card:#fff; --ink:#26302b; --sub:#5b6660; --line:#e2ddd0; --accent:#2f6b45; --key:#fdfcf9; --keyline:#bdb7a6; --hit:#fff0b3; }
+@media (prefers-color-scheme: dark) { :root { --bg:#191d1b; --card:#232927; --ink:#ebefec; --sub:#a9b4ae; --line:#36403b; --accent:#8fd0a8; --key:#2e3632; --keyline:#56635d; --hit:#5c4d12; } }
+* { box-sizing: border-box; }
+body { margin: 0 auto; max-width: 460px; padding: 14px 14px 24px; background: var(--bg); color: var(--ink); font: 16px/1.5 -apple-system, "Hiragino Sans", "Yu Gothic UI", "Meiryo", sans-serif; }
+h1 { font-size: 19px; margin: 0 0 10px; }
+.os { display: flex; gap: 8px; margin-bottom: 10px; }
+.os button { flex: 1; font: inherit; padding: 8px; border: 1px solid var(--keyline); border-radius: 8px; background: var(--card); color: var(--ink); cursor: pointer; }
+.os button[aria-pressed="true"] { background: var(--accent); border-color: var(--accent); color: var(--bg); font-weight: 700; }
+#q { width: 100%; font: inherit; padding: 9px 12px; border: 1px solid var(--keyline); border-radius: 8px; background: var(--card); color: var(--ink); }
+button:focus-visible, #q:focus { outline: 3px solid var(--accent); outline-offset: 1px; }
+section { background: var(--card); border: 1px solid var(--line); border-radius: 10px; padding: 9px 13px; margin-top: 11px; }
+h2 { font-size: 15px; margin: 0 0 3px; color: var(--accent); }
+.row { display: flex; justify-content: space-between; align-items: center; gap: 10px; padding: 6px 0; border-top: 1px solid var(--line); }
+h2 + .row { border-top: 0; }
+.hit .what { background: var(--hit); }
+.keys { display: flex; gap: 4px; flex-shrink: 0; align-items: center; color: var(--sub); font-size: 13px; }
+kbd { font: 14px/1.1 "Segoe UI", -apple-system, "Hiragino Sans", "Meiryo", sans-serif; color: var(--ink); padding: 5px 7px; min-width: 27px; text-align: center; background: var(--key); border: 1px solid var(--keyline); border-bottom-width: 3px; border-radius: 6px; }
+p { font-size: 14px; color: var(--sub); margin: 12px 2px 0; }
+[hidden] { display: none !important; }
+</style>
+</head>
+<body>
+<h1>はじめてのショートカット早見表</h1>
+<div class="os" role="group" aria-label="パソコンの種類">
+  <button type="button" data-os="win">Windows</button>
+  <button type="button" data-os="mac">Mac</button>
+</div>
+<input id="q" type="text" placeholder="やりたいことで探す（例：戻す、撮る）" aria-label="やりたいことで探す" autocomplete="off">
+<main id="main"></main>
+<p id="none" hidden>見つかりません。別の言葉でも試してみてください。</p>
+<p id="help"></p>
+<p>はじめに出てくるキーを押したまま、最後のキーを1回押します。ソフトによっては、働きが違うことがあります。（2026年12月）</p>
+<script>
+// [やりたいこと, Windows のキー, Mac のキー, 検索用の別の言い方]  キーは空白区切り。null はその機種では載せない
+const DATA = [
+  ["毎日使う", [
+    ["コピーする", "Ctrl C", "command C", "写す 複写"],
+    ["貼り付ける", "Ctrl V", "command V", "ペースト"],
+    ["切り取る", "Ctrl X", "command X", "カット 移す"],
+    ["今の操作をなかったことにする", "Ctrl Z", "command Z", "元に戻す 取り消す 間違えた"],
+    ["なかったことを、やり直す", "Ctrl Y", "shift command Z", "戻しすぎた"],
+    ["全部選ぶ", "Ctrl A", "command A", "選択"]]],
+  ["書類をしまう・探す", [
+    ["保存する", "Ctrl S", "command S", "しまう 上書き"],
+    ["印刷する", "Ctrl P", "command P", "プリント 紙"],
+    ["書類やページの中の言葉を探す", "Ctrl F", "command F", "検索"]]],
+  ["インターネットを見るとき", [
+    ["閉じたタブを元に戻す", "Ctrl Shift T", "shift command T", "戻す 間違えて閉じた 復元"],
+    ["新しいタブを開く", "Ctrl T", "command T", ""],
+    ["今のタブを閉じる", "Ctrl W", "command W", "消す"],
+    ["文字を大きくする", "Ctrl +", "command +", "拡大 見えにくい"],
+    ["文字の大きさを元に戻す", "Ctrl 0", "command 0", "拡大 縮小"]]],
+  ["画面を切り替える・撮る", [
+    ["使っているソフトを切り替える", "Alt Tab", "command tab", "アプリ 移る"],
+    ["画面の一部を写真に撮る", "Windows Shift S", "shift command 4", "スクリーンショット 撮影 切り抜き"],
+    ["デスクトップを出す", "Windows D", null, "全部よける 最小化"],
+    ["絵文字を出す", "Windows .", "control command スペース", "顔 記号"]]],
+  ["席を離れるとき", [
+    ["画面に鍵をかける", "Windows L", "control command Q", "ロック 離席 個人情報"]]]
+];
+const main = document.getElementById("main"), q = document.getElementById("q"), none = document.getElementById("none");
+const norm = s => s.normalize("NFKC").toLowerCase();
+const el = (t, c, x) => { const e = document.createElement(t); if (c) e.className = c; if (x) e.textContent = x; return e; };
+let os = /Mac|iPhone|iPad/.test(navigator.platform || navigator.userAgent) ? "mac" : "win";
+function draw() {
+  document.querySelectorAll(".os button").forEach(b => b.setAttribute("aria-pressed", b.dataset.os === os));
+  document.getElementById("help").textContent = os === "win"
+    ? "「Windows」は、窓の印が付いたキーです。"
+    : "command は ⌘、shift は ⇧、control は ⌃ の印が付いたキーです。";
+  const terms = norm(q.value).split(/\s+/).filter(Boolean);
+  main.replaceChildren(); let count = 0;
+  for (const [title, rows] of DATA) {
+    const s = el("section"); s.append(el("h2", "", title)); let n = 0;
+    for (const [what, win, mac, alt] of rows) {
+      const keys = os === "win" ? win : mac;
+      if (!keys || !terms.every(t => norm(what + " " + alt + " " + keys).includes(t))) continue;
+      const r = el("div", terms.length ? "row hit" : "row"), k = el("span", "keys");
+      keys.split(" ").forEach((x, i) => { if (i) k.append("＋"); k.append(el("kbd", "", x)); });
+      r.append(el("span", "what", what), k); s.append(r); n++;
+    }
+    if (n) main.append(s); count += n;
+  }
+  none.hidden = count > 0;
+}
+document.querySelector(".os").addEventListener("click", e => { const b = e.target.closest("button"); if (b) { os = b.dataset.os; draw(); } });
+q.addEventListener("input", draw);
+draw();
+</script>
+</body>
+</html>
