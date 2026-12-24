@@ -1,5 +1,5 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 400" width="640" height="400" role="img" aria-labelledby="t d">
-  <title id="t">合図のキーで、AIさんが袖からカンペを出す</title>
+  <title id="t">決めたキーを押すと、AIさんが袖からカンペを出す</title>
   <desc id="d">左で、机のパソコンに向かう人が「あのキー、何だっけ……」と首をかしげている。右の幕のかげから、AIさん人形が半分だけ体を出し、三つの操作とキーが書かれた縦長のカンペを差し出している。</desc>
   <defs>
     <style>
@@ -87,7 +87,7 @@
   <!-- tag -->
   <g transform="translate(308 36)">
     <rect width="196" height="30" rx="15" fill="#d97757"/>
-    <text x="98" y="20" class="hand" font-size="15" fill="#fff" text-anchor="middle" font-weight="700">合図で出て、合図で消える</text>
+    <text x="98" y="20" class="hand" font-size="15" fill="#fff" text-anchor="middle" font-weight="700">押すと出て、押すと消える</text>
   </g>
   <text x="20" y="386" class="serif mute" font-size="12">特集・こんな風にお願いするといいよ　その7</text>
 </svg>
