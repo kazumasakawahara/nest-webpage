@@ -1,0 +1,183 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 640 400" width="640" height="400" role="img" aria-label="小さな事務所の絵。入口の机に、まとめ役のAIさん人形が座り、訪ねてきた人の話を聞いている。奥では3体のAIさん人形が、それぞれ別の書類に向かっている。壁には「約束ごと」の貼り紙、棚には「資料」のラベル、机の上には「引き継ぎノート」がある。">
+  <defs>
+    <style>
+      .cap { font-family: 'Zen Kurenaido', 'Shippori Mincho B1', serif; }
+    </style>
+    <!-- AIさん人形（頭の中心が x=0、頭の上端が y=0） -->
+    <g id="ai-san">
+      <line x1="0" y1="-10" x2="0" y2="0" stroke="#2d5a27" stroke-width="4" stroke-linecap="round"/>
+      <circle cx="0" cy="-14" r="5" fill="#d97757"/>
+      <rect x="-34" y="0" width="68" height="58" rx="14" fill="#2d5a27"/>
+      <path d="M-20 24 q6 6 12 0" fill="none" stroke="#faf6ef" stroke-width="3" stroke-linecap="round"/>
+      <path d="M8 24 q6 6 12 0" fill="none" stroke="#faf6ef" stroke-width="3" stroke-linecap="round"/>
+      <path d="M-10 42 q10 7 20 0" fill="none" stroke="#faf6ef" stroke-width="3" stroke-linecap="round"/>
+      <rect x="-26" y="62" width="52" height="46" rx="10" fill="#4a8c3f"/>
+    </g>
+    <!-- 奥の担当の机（机の上に書類） -->
+    <g id="tantou-desk">
+      <rect x="-40" y="0" width="80" height="12" rx="4" fill="#c9a877"/>
+      <rect x="-34" y="12" width="6" height="34" fill="#b08f5f"/>
+      <rect x="28" y="12" width="6" height="34" fill="#b08f5f"/>
+    </g>
+    <clipPath id="upper-body">
+      <rect x="-120" y="-120" width="240" height="372"/>
+    </clipPath>
+  </defs>
+
+  <!-- 背景と床 -->
+  <rect width="640" height="400" rx="16" fill="#faf6ef"/>
+  <path d="M0 338 H640 V384 a16 16 0 0 1 -16 16 H16 a16 16 0 0 1 -16 -16 Z" fill="#f0ead8"/>
+  <line x1="0" y1="338" x2="640" y2="338" stroke="#e6e0d4" stroke-width="2.5"/>
+
+  <!-- 壁の貼り紙「約束ごと」 -->
+  <g transform="translate(34 30) rotate(-2)">
+    <rect width="132" height="100" rx="4" fill="#ffffff" stroke="#b85f3d" stroke-width="2.5"/>
+    <circle cx="66" cy="8" r="5" fill="#d97757"/>
+    <text x="66" y="38" text-anchor="middle" class="cap" font-size="21" fill="#b85f3d">約束ごと</text>
+    <line x1="18" y1="54" x2="114" y2="54" stroke="#d9cfbb" stroke-width="3" stroke-linecap="round"/>
+    <line x1="18" y1="68" x2="104" y2="68" stroke="#d9cfbb" stroke-width="3" stroke-linecap="round"/>
+    <line x1="18" y1="82" x2="94" y2="82" stroke="#d9cfbb" stroke-width="3" stroke-linecap="round"/>
+  </g>
+
+  <!-- 棚「資料」 -->
+  <g transform="translate(196 34)">
+    <rect width="176" height="96" rx="6" fill="#ffffff" stroke="#b08f5f" stroke-width="2.5"/>
+    <line x1="0" y1="62" x2="176" y2="62" stroke="#b08f5f" stroke-width="2.5"/>
+    <!-- ファイル -->
+    <rect x="14" y="14" width="16" height="46" rx="2" fill="#7ea9d1"/>
+    <rect x="33" y="10" width="16" height="50" rx="2" fill="#d97757"/>
+    <rect x="52" y="16" width="16" height="44" rx="2" fill="#c9a44a"/>
+    <rect x="71" y="12" width="16" height="48" rx="2" fill="#4a8c3f"/>
+    <rect x="90" y="18" width="16" height="42" rx="2" fill="#7ea9d1" transform="rotate(8 98 60)"/>
+    <!-- ラベル -->
+    <rect x="116" y="18" width="50" height="30" rx="5" fill="#f9e8df" stroke="#b85f3d" stroke-width="2"/>
+    <text x="141" y="40" text-anchor="middle" class="cap" font-size="19" fill="#b85f3d">資料</text>
+    <!-- 下の段：重ねた書類 -->
+    <rect x="16" y="72" width="60" height="7" rx="2" fill="#e6e0d4"/>
+    <rect x="20" y="80" width="60" height="7" rx="2" fill="#d9cfbb"/>
+    <rect x="96" y="74" width="62" height="14" rx="2" fill="#f0ead8" stroke="#d9cfbb" stroke-width="1.5"/>
+  </g>
+
+  <!-- 奥の担当（3体。それぞれ別の書類に向かっている） -->
+  <text x="512" y="48" text-anchor="middle" class="cap" font-size="19" fill="#6b665e">奥で働く、担当たち</text>
+  <g>
+    <g transform="translate(436 78) scale(0.56)"><use href="#ai-san" xlink:href="#ai-san"/></g>
+    <g transform="translate(512 78) scale(0.56)"><use href="#ai-san" xlink:href="#ai-san"/></g>
+    <g transform="translate(588 78) scale(0.56)"><use href="#ai-san" xlink:href="#ai-san"/></g>
+    <g transform="translate(436 128) scale(0.86)"><use href="#tantou-desk" xlink:href="#tantou-desk"/></g>
+    <g transform="translate(512 128) scale(0.86)"><use href="#tantou-desk" xlink:href="#tantou-desk"/></g>
+    <g transform="translate(588 128) scale(0.86)"><use href="#tantou-desk" xlink:href="#tantou-desk"/></g>
+    <!-- 机の上の書類（3種類） -->
+    <g transform="translate(436 116)">
+      <rect x="-15" y="-4" width="30" height="16" rx="2" fill="#ffffff" stroke="#b85f3d" stroke-width="1.8" transform="rotate(-4)"/>
+      <line x1="-9" y1="2" x2="9" y2="1" stroke="#b85f3d" stroke-width="1.6"/>
+      <line x1="-9" y1="7" x2="5" y2="6" stroke="#b85f3d" stroke-width="1.6"/>
+    </g>
+    <g transform="translate(512 116)">
+      <rect x="-15" y="-4" width="30" height="16" rx="2" fill="#ffffff" stroke="#3a6ea5" stroke-width="1.8"/>
+      <rect x="-10" y="4" width="4" height="5" fill="#3a6ea5"/>
+      <rect x="-3" y="1" width="4" height="8" fill="#3a6ea5"/>
+      <rect x="4" y="-1" width="4" height="10" fill="#3a6ea5"/>
+    </g>
+    <g transform="translate(588 116)">
+      <rect x="-15" y="-4" width="30" height="16" rx="2" fill="#ffffff" stroke="#c9a44a" stroke-width="1.8" transform="rotate(4)"/>
+      <circle cx="-5" cy="4" r="4" fill="none" stroke="#c9a44a" stroke-width="1.6"/>
+      <line x1="2" y1="2" x2="10" y2="3" stroke="#c9a44a" stroke-width="1.6"/>
+      <line x1="2" y1="7" x2="8" y2="8" stroke="#c9a44a" stroke-width="1.6"/>
+    </g>
+  </g>
+
+  <!-- まとめ役から担当へ、仕事を渡す点線 -->
+  <g fill="none" stroke="#4a8c3f" stroke-width="2.5" stroke-dasharray="6 7" stroke-linecap="round">
+    <path d="M392 214 C420 200 430 190 436 176"/>
+    <path d="M400 222 C456 214 500 200 512 176"/>
+    <path d="M404 232 C490 232 574 214 588 176"/>
+  </g>
+  <g fill="#4a8c3f">
+    <path d="M436 170 l-7 10 l12 2 z"/>
+    <path d="M512 170 l-8 9 l12 3 z"/>
+    <path d="M588 170 l-9 8 l12 4 z"/>
+  </g>
+
+  <!-- まとめ役のAIさん人形（蝶ネクタイ）。入口の机の向こうに座っている -->
+  <g transform="translate(336 172)">
+    <use href="#ai-san" xlink:href="#ai-san"/>
+    <path d="M0 66 l-15 -9 v18 z" fill="#b85f3d"/>
+    <path d="M0 66 l15 -9 v18 z" fill="#b85f3d"/>
+    <circle cx="0" cy="66" r="4" fill="#c9a44a"/>
+  </g>
+
+  <!-- 入口の机 -->
+  <g>
+    <rect x="232" y="262" width="210" height="16" rx="5" fill="#c9a877"/>
+    <rect x="244" y="278" width="186" height="60" rx="4" fill="#b08f5f"/>
+    <rect x="258" y="290" width="158" height="36" rx="6" fill="#ffffff" stroke="#2d5a27" stroke-width="2.5"/>
+    <text x="337" y="316" text-anchor="middle" class="cap" font-size="22" fill="#1a3d18">まとめ役</text>
+    <!-- 机の上の引き継ぎノート -->
+    <g transform="translate(374 238) rotate(-5)">
+      <rect width="62" height="26" rx="3" fill="#f9e8df" stroke="#b85f3d" stroke-width="2.2"/>
+      <line x1="8" y1="2" x2="8" y2="24" stroke="#b85f3d" stroke-width="2"/>
+    </g>
+  </g>
+  <!-- 引き継ぎノートの名前（線でノートを指す） -->
+  <path d="M430 262 q22 16 44 18" fill="none" stroke="#b85f3d" stroke-width="2" stroke-linecap="round"/>
+  <text x="548" y="287" text-anchor="middle" class="cap" font-size="20" fill="#b85f3d">引き継ぎノート</text>
+
+  <!-- 訪ねてきた人（代表マスコット。立ち姿） -->
+  <g transform="translate(118 222) scale(0.36)">
+    <!-- 脚 -->
+    <rect x="-40" y="236" width="34" height="86" rx="10" fill="#1c2942"/>
+    <rect x="6" y="236" width="34" height="86" rx="10" fill="#243654"/>
+    <ellipse cx="-26" cy="322" rx="26" ry="10" fill="#4a3b2f"/>
+    <ellipse cx="26" cy="322" rx="26" ry="10" fill="#4a3b2f"/>
+    <g clip-path="url(#upper-body)">
+      <!-- 首 -->
+      <rect x="-14" y="48" width="28" height="22" rx="7" fill="#e6b892"/>
+      <!-- 胴体（紺フリース） -->
+      <path d="M-66 252 C-78 168 -58 80 -18 64 C-8 58 8 58 18 64 C58 80 78 168 66 252 Z" fill="#22314f"/>
+      <!-- 襟・インナー -->
+      <path d="M-30 70 Q0 56 30 70 L22 98 Q0 84 -22 98 Z" fill="#2c3c5e"/>
+      <path d="M-17 78 Q0 68 17 78 L11 100 Q0 92 -11 100 Z" fill="#e9eef5"/>
+      <line x1="0" y1="96" x2="0" y2="244" stroke="#33456b" stroke-width="3"/>
+    </g>
+    <!-- 髪（後ろ・白髪ウェーブ） -->
+    <path d="M-72 6 C-88 -66 -44 -100 0 -100 C44 -100 88 -66 72 6 C64 -6 54 -4 48 8 C40 -8 30 -6 24 8 C16 -8 4 -8 -2 8 C-10 -8 -22 -8 -28 8 C-36 -6 -48 -6 -54 10 C-60 2 -66 2 -72 6 Z" fill="#8c908c"/>
+    <!-- 顔 -->
+    <circle cx="0" cy="0" r="60" fill="#f0c9a8"/>
+    <path d="M-52 -52 C-30 -74 30 -74 52 -50" stroke="#a9ada8" stroke-width="7" fill="none" stroke-linecap="round"/>
+    <path d="M-44 -34 C-30 -50 -6 -52 6 -40" stroke="#7d817d" stroke-width="4" fill="none" stroke-linecap="round" opacity="0.7"/>
+    <path d="M46 -30 C34 -46 14 -48 4 -38" stroke="#7d817d" stroke-width="4" fill="none" stroke-linecap="round" opacity="0.7"/>
+    <!-- ほほ -->
+    <circle cx="-38" cy="24" r="10" fill="#e79a78" opacity="0.5"/>
+    <circle cx="38" cy="24" r="10" fill="#e79a78" opacity="0.5"/>
+    <!-- 笑顔の目 -->
+    <path d="M-38 6 Q-26 -8 -14 6" stroke="#4a3b2f" stroke-width="4.5" fill="none" stroke-linecap="round"/>
+    <path d="M14 6 Q26 -8 38 6" stroke="#4a3b2f" stroke-width="4.5" fill="none" stroke-linecap="round"/>
+    <!-- 金縁メガネ -->
+    <g stroke="#c9a44a" stroke-width="3.5" fill="#ffffff" fill-opacity="0.14">
+      <ellipse cx="-26" cy="6" rx="22" ry="15"/>
+      <ellipse cx="26" cy="6" rx="22" ry="15"/>
+    </g>
+    <path d="M-4 4 Q0 -1 4 4" stroke="#c9a44a" stroke-width="3.5" fill="none"/>
+    <line x1="-48" y1="2" x2="-64" y2="-4" stroke="#c9a44a" stroke-width="3"/>
+    <line x1="48" y1="2" x2="64" y2="-4" stroke="#c9a44a" stroke-width="3"/>
+    <!-- 笑顔 -->
+    <path d="M-26 30 Q0 40 26 30 Q0 68 -26 30 Z" fill="#9e4a3a"/>
+    <path d="M-21 32 Q0 40 21 32 Q0 35 -21 32 Z" fill="#faf6ef"/>
+    <!-- 腕（左は下ろし、右はまとめ役のほうへ差し出す） -->
+    <path d="M-56 132 C-70 170 -70 200 -66 226" fill="none" stroke="#22314f" stroke-width="30" stroke-linecap="round"/>
+    <circle cx="-66" cy="236" r="13" fill="#f0c9a8"/>
+    <path d="M56 132 C80 150 104 150 128 140" fill="none" stroke="#243654" stroke-width="30" stroke-linecap="round"/>
+    <circle cx="140" cy="136" r="13" fill="#f0c9a8"/>
+  </g>
+
+  <!-- ふきだし -->
+  <g>
+    <rect x="142" y="150" width="146" height="44" rx="14" fill="#ffffff" stroke="#2d5a27" stroke-width="2.5"/>
+    <path d="M172 194 l-10 16 l22 -14 z" fill="#ffffff" stroke="#2d5a27" stroke-width="2.5"/>
+    <rect x="166" y="188" width="24" height="8" fill="#ffffff"/>
+    <text x="215" y="179" text-anchor="middle" class="cap" font-size="20" fill="#1a3d18">これ、お願い</text>
+  </g>
+
+  <text x="320" y="378" text-anchor="middle" class="cap" font-size="19" fill="#2d5a27">話しかける相手は、まとめ役ひとり。仕事は奥の担当が、同時に進める</text>
+</svg>
