@@ -267,14 +267,21 @@ const milestones = [
         <h2 class="section__title section__title--center" id="rep-title">代表ごあいさつ</h2>
         <div class="rep__layout">
           <figure class="rep__portrait">
-            <img
-              src="/images/rep-hayashi.webp"
-              alt="特定非営利活動法人nest 代表 林 澄江"
+            <!-- 画面に入ったとき1回だけ動いて止まる（4.8秒・無音）。動きを減らす設定の人や再生できない環境では、静止画のまま -->
+            <video
+              data-play-once
+              src="/videos/rep-hayashi-once.mp4"
+              poster="/images/rep-hayashi.webp"
+              role="img"
+              aria-label="特定非営利活動法人nest 代表 林 澄江"
               width="1188"
               height="1324"
-              loading="lazy"
-              decoding="async"
-            />
+              muted
+              playsinline
+              disablepictureinpicture
+              preload="none"
+              tabindex="-1"
+            ></video>
           </figure>
           <div class="rep__main">
             <div class="rep__body">
@@ -355,22 +362,14 @@ const milestones = [
 
       <!-- 入会は事業ではないので、事業カードとは別枠にする -->
       <a href="/join/" class="join-band reveal">
-        <!-- 画面に入ったとき1回だけ動いて止まる（4.8秒・無音）。動きを減らす設定の人や再生できない環境では、静止画のまま -->
-        <video
+        <img
+          src="/images/daihyo-mascot.webp"
+          alt="nest代表のマスコット人形（コーヒーを手にした笑顔のフェルト人形）"
           class="join-band__img"
-          data-play-once
-          src="/videos/daihyo-mascot-once.mp4"
-          poster="/images/daihyo-mascot-poster.webp"
-          role="img"
-          aria-label="nest代表のマスコット人形（コーヒーを手にした笑顔のフェルト人形）"
-          width="480"
-          height="534"
-          muted
-          playsinline
-          disablepictureinpicture
-          preload="none"
-          tabindex="-1"
-        ></video>
+          width="1126"
+          height="704"
+          loading="lazy"
+        />
         <div class="join-band__body">
           <h3 class="join-band__title"><span aria-hidden="true">💌</span> 入会・ご支援のお願い</h3>
           <p class="join-band__text">正会員・賛助会員、ボランティアの方を募集しています。nestの活動を支えてください。</p>
@@ -684,12 +683,14 @@ const milestones = [
     z-index: 0;
   }
 
-  .rep__portrait img {
+  .rep__portrait video {
     position: relative;
     z-index: 1;
     display: block;
     width: 100%;
     height: auto;
+    aspect-ratio: 1188 / 1324;
+    object-fit: cover;
     border-radius: var(--radius-lg);
     background-color: var(--color-paper);
     box-shadow: var(--shadow-card);
