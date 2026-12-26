@@ -267,14 +267,21 @@ const milestones = [
         <h2 class="section__title section__title--center" id="rep-title">代表ごあいさつ</h2>
         <div class="rep__layout">
           <figure class="rep__portrait">
-            <img
-              src="/images/rep-hayashi.webp"
-              alt="特定非営利活動法人nest 代表 林 澄江"
+            <!-- 画面に入ったとき1回だけ動いて止まる（4.8秒・無音）。動きを減らす設定の人や再生できない環境では、静止画のまま -->
+            <video
+              data-play-once
+              src="/videos/rep-hayashi-once.mp4"
+              poster="/images/rep-hayashi.webp"
+              role="img"
+              aria-label="特定非営利活動法人nest 代表 林 澄江"
               width="1188"
               height="1324"
-              loading="lazy"
-              decoding="async"
-            />
+              muted
+              playsinline
+              disablepictureinpicture
+              preload="none"
+              tabindex="-1"
+            ></video>
           </figure>
           <div class="rep__main">
             <div class="rep__body">
@@ -435,6 +442,26 @@ const milestones = [
     </div>
   </section>
 </BaseLayout>
+
+<script>
+  // data-play-once の動画を、画面に入ったとき1回だけ再生する。
+  if (!matchMedia('(prefers-reduced-motion: reduce)').matches) {
+    const once = new IntersectionObserver(
+      (entries) => {
+        for (const entry of entries) {
+          if (!entry.isIntersecting) continue;
+          once.unobserve(entry.target);
+          const video = entry.target as HTMLVideoElement;
+          video.muted = true;
+          // 省電力モードなどで再生を断られたら、静止画のままにする
+          video.play().catch(() => {});
+        }
+      },
+      { threshold: 0.7 },
+    );
+    document.querySelectorAll<HTMLVideoElement>('video[data-play-once]').forEach((v) => once.observe(v));
+  }
+</script>
 
 <style>
   .hero-actions {
@@ -656,12 +683,14 @@ const milestones = [
     z-index: 0;
   }
 
-  .rep__portrait img {
+  .rep__portrait video {
     position: relative;
     z-index: 1;
     display: block;
     width: 100%;
     height: auto;
+    aspect-ratio: 1188 / 1324;
+    object-fit: cover;
     border-radius: var(--radius-lg);
     background-color: var(--color-paper);
     box-shadow: var(--shadow-card);
