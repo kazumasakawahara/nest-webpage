@@ -355,14 +355,22 @@ const milestones = [
 
       <!-- 入会は事業ではないので、事業カードとは別枠にする -->
       <a href="/join/" class="join-band reveal">
-        <img
-          src="/images/daihyo-mascot.webp"
-          alt="nest代表のマスコット人形（コーヒーを手にした笑顔のフェルト人形）"
+        <!-- 画面に入ったとき1回だけ動いて止まる（4.8秒・無音）。動きを減らす設定の人や再生できない環境では、静止画のまま -->
+        <video
           class="join-band__img"
-          width="1126"
-          height="704"
-          loading="lazy"
-        />
+          data-play-once
+          src="/videos/daihyo-mascot-once.mp4"
+          poster="/images/daihyo-mascot-poster.webp"
+          role="img"
+          aria-label="nest代表のマスコット人形（コーヒーを手にした笑顔のフェルト人形）"
+          width="480"
+          height="534"
+          muted
+          playsinline
+          disablepictureinpicture
+          preload="none"
+          tabindex="-1"
+        ></video>
         <div class="join-band__body">
           <h3 class="join-band__title"><span aria-hidden="true">💌</span> 入会・ご支援のお願い</h3>
           <p class="join-band__text">正会員・賛助会員、ボランティアの方を募集しています。nestの活動を支えてください。</p>
@@ -435,6 +443,26 @@ const milestones = [
     </div>
   </section>
 </BaseLayout>
+
+<script>
+  // data-play-once の動画を、画面に入ったとき1回だけ再生する。
+  if (!matchMedia('(prefers-reduced-motion: reduce)').matches) {
+    const once = new IntersectionObserver(
+      (entries) => {
+        for (const entry of entries) {
+          if (!entry.isIntersecting) continue;
+          once.unobserve(entry.target);
+          const video = entry.target as HTMLVideoElement;
+          video.muted = true;
+          // 省電力モードなどで再生を断られたら、静止画のままにする
+          video.play().catch(() => {});
+        }
+      },
+      { threshold: 0.7 },
+    );
+    document.querySelectorAll<HTMLVideoElement>('video[data-play-once]').forEach((v) => once.observe(v));
+  }
+</script>
 
 <style>
   .hero-actions {
