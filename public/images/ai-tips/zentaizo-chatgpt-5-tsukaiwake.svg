@@ -1,4 +1,4 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 348" width="640" height="348" role="img" aria-label="使い分けを決める3段の図。最初の問い「手元のファイルや歯止めが関わる（外に出したくない資料など）」が「はい」なら、Codex を手元の Mac で実行する。「いいえ」なら次の問い「開発や自動化である（コード・定期実行など）」へ進み、「はい」なら Codex で、クラウドでもよい。どちらも「いいえ」なら ChatGPT（相談・資料作り）を使う。">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 348" width="640" height="348" role="img" aria-label="使い分けを決める3段の図。最初の問い「手元のファイルや歯止めが関わる（外に出したくない資料など）」が「はい」なら、Codex を手元のパソコンで実行する。「いいえ」なら次の問い「開発や自動化である（コード・定期実行など）」へ進み、「はい」なら Codex で、クラウドでもよい。どちらも「いいえ」なら ChatGPT（相談・資料作り）を使う。">
   <defs>
     <style>
       .cap { font-family: 'Zen Kurenaido', 'Shippori Mincho B1', 'Hiragino Sans', 'Yu Gothic', sans-serif; }
@@ -15,7 +15,7 @@
   <path d="M332 62 L380 62" fill="none" stroke="#6b6459" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#ah)"/>
   <rect x="386" y="24" width="230" height="76" rx="10" fill="#fbe7de" stroke="#a34f2f" stroke-width="2"/>
   <text x="501.0" y="56.0" text-anchor="middle" class="cap" font-size="19" font-weight="700" fill="#8a4026">Codex</text>
-  <text x="501.0" y="80.0" text-anchor="middle" class="cap" font-size="14" fill="#a34f2f">手元の Mac で実行</text>
+  <text x="501.0" y="80.0" text-anchor="middle" class="cap" font-size="14" fill="#a34f2f">手元のパソコンで実行</text>
   <path d="M176 104 L176 130" fill="none" stroke="#6b6459" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#ah)"/>
   <text x="190" y="122" text-anchor="start" class="cap" font-size="14" fill="#5c564c">いいえ</text>
   <rect x="24" y="136" width="304" height="76" rx="10" fill="#ffffff" stroke="#b08f5f" stroke-width="2"/>
