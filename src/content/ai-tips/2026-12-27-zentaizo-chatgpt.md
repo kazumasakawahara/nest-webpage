@@ -14,7 +14,7 @@ ChatGPT という名前は、多くの方がご存じだと思います。とこ
 
 <div class="callout">
   <span class="callout__label">🧭 読む前に</span>
-  <p>製品の情報は、2026年12月27日に OpenAI の公式ページで確かめた内容です。画面や名前は、今後変わることがあります。元にした資料が Mac で使う前提でまとめたものなので、この記事でも「手元の Mac」と書きます。Claude と、Gemini・Antigravity についても、同じ事務所のたとえで別の回にまとめます。</p>
+  <p>製品の情報は、2026年12月27日に OpenAI の公式ページで確かめた内容です。画面や名前は、今後変わることがあります。元にした資料が Mac で使う前提でまとめたものなので、この記事でも「手元の Mac」と書きます。<a href="/ai-tips/2026-12-27-zentaizo-claude/">Claude の全体像</a>と、<a href="/ai-tips/2026-12-27-zentaizo-gemini-antigravity/">Gemini・Antigravity の全体像</a>も、同じ事務所のたとえで別の回にまとめています。</p>
 </div>
 
 <div class="qa">

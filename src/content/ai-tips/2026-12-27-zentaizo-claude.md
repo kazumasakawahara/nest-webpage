@@ -35,7 +35,7 @@ Claude を使っていると、名前がいくつも出てきます。Claude、C
 
 <div class="callout">
   <span class="callout__label">🧭 読む前に</span>
-  <p>製品の情報は、2026年12月27日に公式ページで確認した内容です。名前や画面は、今後変わることがあります。この回は Claude の話です。ChatGPT・Codex と、Gemini・Antigravity の全体像は、同じ事務所のたとえで別の回に書きます。</p>
+  <p>製品の情報は、2026年12月27日に公式ページで確認した内容です。名前や画面は、今後変わることがあります。この回は Claude の話です。<a href="/ai-tips/2026-12-27-zentaizo-chatgpt/">ChatGPT・Codex の全体像</a>と、<a href="/ai-tips/2026-12-27-zentaizo-gemini-antigravity/">Gemini・Antigravity の全体像</a>は、同じ事務所のたとえで別の回に書いています。</p>
 </div>
 
 ## 事務所は、4段でできている
