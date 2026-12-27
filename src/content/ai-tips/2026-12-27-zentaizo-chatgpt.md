@@ -5,7 +5,7 @@ summary: ChatGPT は使っていても、Codex、Work、プラグイン、クラ
 draft: true
 kind: aibou
 series: [zentaizo]
-titleLines: ["ChatGPT と|Codex の|全体像", "会員証、|窓口、|作業場、|頭脳の|4段で見る"]
+titleLines: ["ChatGPT と Codex の|全体像", "会員証、|窓口、|作業場、|頭脳の|4段で見る"]
 ---
 
 ChatGPT という名前は、多くの方がご存じだと思います。ところが少し調べ始めると、Codex、Work、プラグイン、クラウドと、知らない名前が次々に出てきます。どれが別の商品で、どれが同じものの別の呼び名なのか。私自身、そこが分からずにいました。

@@ -184,6 +184,7 @@ Gemini のデスクトップアプリも、手元のフォルダをつないだ�
 Google の話をしてきましたが、この骨格は Claude にも ChatGPT にもあります。名前が違うだけで、役割は対応しています。
 
 <div style="overflow-x: auto;">
+<div style="min-width: 600px;">
 
 | 役割 | Claude | ChatGPT・Codex | Google |
 |---|---|---|---|
@@ -196,6 +197,9 @@ Google の話をしてきましたが、この骨格は Claude にも ChatGPT �
 | 頭脳 | Fable、Opus、Sonnet、Haiku | Astra、Sol、Terra、Luna | Carbon、Neon、Helium、Hydrogen |
 
 </div>
+</div>
+
+<small>※ 画面の幅が狭いときは、表を横に送ると、右の列まで見られます。</small>
 
 <a href="/ai-tips/2026-12-27-zentaizo-claude/">Claude の全体像</a>と、<a href="/ai-tips/2026-12-27-zentaizo-chatgpt/">ChatGPT・Codex の全体像</a>は、同じ事務所のたとえで別の回に書いています。
 
