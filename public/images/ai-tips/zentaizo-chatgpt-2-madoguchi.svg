@@ -1,4 +1,4 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 252" width="640" height="252" role="img" aria-label="窓口を整理した図。左の大きな箱は ChatGPT（相談・調査・資料作成）で、下にある Chat（会話で答える）と Work（仕事を進める）の2つの箱から上向きの矢印が集まっている。2つが1つにまとまったことを表す。右の大きな箱は Codex（開発・自動化）で、下にあるアプリと IDE（見ながら進める）と CLI（自動で呼び出す）の2つの箱へ下向きの矢印が出ている。同じ窓口に画面が2種類あることを表す。">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 252" width="640" height="252" role="img" aria-label="窓口を整理した図。左の大きな箱は ChatGPT（相談・調査・資料作成）で、下にある Chat（会話で答える）と Work（仕事を進める）の2つの箱から上向きの矢印が集まっている。2つが1つにまとまっていくことを表す。右の大きな箱は Codex（開発・自動化）で、下にあるアプリと IDE（見ながら進める）と CLI（自動で呼び出す）の2つの箱へ下向きの矢印が出ている。同じ窓口に画面が2種類あることを表す。">
   <defs>
     <style>
       .cap { font-family: 'Zen Kurenaido', 'Shippori Mincho B1', 'Hiragino Sans', 'Yu Gothic', sans-serif; }
