@@ -1,0 +1,33 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 252" width="640" height="252" role="img" aria-label="窓口を整理した図。左の大きな箱は ChatGPT（相談・調査・資料作成）で、下にある Chat（会話で答える）と Work（仕事を進める）の2つの箱から上向きの矢印が集まっている。2つが1つにまとまったことを表す。右の大きな箱は Codex（開発・自動化）で、下にあるアプリと IDE（見ながら進める）と CLI（自動で呼び出す）の2つの箱へ下向きの矢印が出ている。同じ窓口に画面が2種類あることを表す。">
+  <defs>
+    <style>
+      .cap { font-family: 'Zen Kurenaido', 'Shippori Mincho B1', 'Hiragino Sans', 'Yu Gothic', sans-serif; }
+    </style>
+    <marker id="ah" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M2 1 L8 5 L2 9" fill="none" stroke="#6b6459" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
+    </marker>
+  </defs>
+  <rect width="640" height="252" rx="16" fill="#faf6ef"/>
+  <rect x="24" y="24" width="284" height="72" rx="10" fill="#e6f0e2" stroke="#2d5a27" stroke-width="2"/>
+  <text x="166.0" y="54.0" text-anchor="middle" class="cap" font-size="19" font-weight="700" fill="#234a1f">ChatGPT</text>
+  <text x="166.0" y="78.0" text-anchor="middle" class="cap" font-size="14" fill="#3d6b36">相談・調査・資料作成</text>
+  <rect x="332" y="24" width="284" height="72" rx="10" fill="#fbe7de" stroke="#a34f2f" stroke-width="2"/>
+  <text x="474.0" y="54.0" text-anchor="middle" class="cap" font-size="19" font-weight="700" fill="#8a4026">Codex</text>
+  <text x="474.0" y="78.0" text-anchor="middle" class="cap" font-size="14" fill="#a34f2f">開発・自動化</text>
+  <path d="M93 152 L93 102" fill="none" stroke="#6b6459" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#ah)"/>
+  <path d="M239 152 L239 102" fill="none" stroke="#6b6459" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#ah)"/>
+  <path d="M401 100 L401 150" fill="none" stroke="#6b6459" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#ah)"/>
+  <path d="M547 100 L547 150" fill="none" stroke="#6b6459" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#ah)"/>
+  <rect x="24" y="156" width="138" height="72" rx="10" fill="#ffffff" stroke="#b08f5f" stroke-width="2"/>
+  <text x="93.0" y="186.0" text-anchor="middle" class="cap" font-size="18" font-weight="700" fill="#33302b">Chat</text>
+  <text x="93.0" y="210.0" text-anchor="middle" class="cap" font-size="14" fill="#5c564c">会話で答える</text>
+  <rect x="170" y="156" width="138" height="72" rx="10" fill="#ffffff" stroke="#b08f5f" stroke-width="2"/>
+  <text x="239.0" y="186.0" text-anchor="middle" class="cap" font-size="18" font-weight="700" fill="#33302b">Work</text>
+  <text x="239.0" y="210.0" text-anchor="middle" class="cap" font-size="14" fill="#5c564c">仕事を進める</text>
+  <rect x="332" y="156" width="138" height="72" rx="10" fill="#ffffff" stroke="#b08f5f" stroke-width="2"/>
+  <text x="401.0" y="186.0" text-anchor="middle" class="cap" font-size="18" font-weight="700" fill="#33302b">アプリと IDE</text>
+  <text x="401.0" y="210.0" text-anchor="middle" class="cap" font-size="14" fill="#5c564c">見ながら進める</text>
+  <rect x="478" y="156" width="138" height="72" rx="10" fill="#ffffff" stroke="#b08f5f" stroke-width="2"/>
+  <text x="547.0" y="186.0" text-anchor="middle" class="cap" font-size="18" font-weight="700" fill="#33302b">CLI</text>
+  <text x="547.0" y="210.0" text-anchor="middle" class="cap" font-size="14" fill="#5c564c">自動で呼び出す</text>
+</svg>
