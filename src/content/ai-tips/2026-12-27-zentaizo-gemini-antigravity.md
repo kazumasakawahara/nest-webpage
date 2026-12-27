@@ -56,7 +56,7 @@ Google のAIを使ってみようとすると、名前の多さに戸惑いま�
 | Gemini Carbon | 最も強い推論。複雑な開発、知識労働、科学 | Pro、Ultra |
 | Gemini Neon | 最先端の水準で、仕事を速く仕上げる | Pro、Ultra |
 | Gemini Helium | 速さと効率。大量の処理、日常の仕事 | すべて（無料を含む） |
-| Gemini Hydrogen | 基本のモデルの一つ（公式の説明文は確認できていません） | すべて（無料を含む） |
+| Gemini Hydrogen | 先端の知能を、だれにでも。日々の開発と、任せる仕事に向けた速さと効率 | すべて（無料を含む） |
 
 有料プランでは、Google 以外のモデル（Claude Sonnet 5.5、Claude Opus 5.5）も選べます。個人向けのプランと月額（日本向けの表示）は、次のとおりです。
 
@@ -161,7 +161,7 @@ Antigravity には、離れた場所から動かす方法があり、名前が�
 | パソコンを閉じても続けたい、長い作業 | Remote Agents | Google のクラウドで動く。手元だけにある道具は使えない |
 | 相談、調べもの、資料作り | Gemini アプリ | Web とスマートフォンでは、クラウドで動く |
 
-ひとつ、誤解しやすい点があります。**手元で動かしていても、AIが読んだ内容は Google のサーバーに送られます。** 手元に残るのは作業場と道具であって、頭脳ではありません。この点は Claude も ChatGPT も同じです。
+ひとつ、誤解しやすい点があります。**アプリや CLI で使うかぎり、手元で動かしていても、AIに読ませた内容は、手元の外のサーバーへ出ていきます。** 送り先はふつう Google です。手元に残るのは作業場と道具であって、頭脳ではありません。頭脳がふつう手元にはない点は、Claude も ChatGPT も同じです。
 
 福祉の職場では、ここがいちばん気になるところだと思います。利用者さんの名前や健康のことが書かれた書類を読ませてよいかどうかは、AIの設定より先に、職場の決まりで決まります。先にそちらを確かめてください。
 
@@ -203,7 +203,7 @@ Google の話をしてきましたが、この骨格は Claude にも ChatGPT �
 
 <a href="/ai-tips/2026-12-27-zentaizo-claude/">Claude の全体像</a>と、<a href="/ai-tips/2026-12-27-zentaizo-chatgpt/">ChatGPT・Codex の全体像</a>は、同じ事務所のたとえで別の回に書いています。
 
-表の「フック」は、道具を使う前後に、自分で用意した点検を差し込む仕組みです。3社を並べたのは、どれが優れているかを比べるためではありません。ひとつ分かれば、ほかの二つも同じ地図で読める、ということを見てもらうためです。
+表の「フック」は、道具を使う前後に、自分で用意した点検を差し込む仕組みです。ただし Antigravity では、自分で入れたフックが失敗したり時間切れになったりすると、止めずに通す作りです。3社を並べたのは、どれが優れているかを比べるためではありません。ひとつ分かれば、ほかの二つも同じ地図で読める、ということを見てもらうためです。
 
 覚えておくことは、三つに絞れます。
 
@@ -224,6 +224,7 @@ Google の話をしてきましたが、この骨格は Claude にも ChatGPT �
 - [Antigravity：モデルの選び方](https://antigravity.google/docs/models)
 - [Antigravity：プランと利用枠](https://antigravity.google/docs/plans)
 - [Antigravity：Gemini CLI からの移行](https://antigravity.google/docs/cli/gcli-migration)
+- [Gemini CLI の公式リポジトリの説明（個人向けの提供が移った日付）](https://github.com/google-gemini/gemini-cli)
 - [Antigravity：Jules からの移行](https://antigravity.google/docs/migration/jules)
 - [Gemini アプリのリリースノート](https://gemini.google/release-notes/)
 - [Google AI のプラン（日本向けの価格）](https://gemini.google/subscriptions/)
