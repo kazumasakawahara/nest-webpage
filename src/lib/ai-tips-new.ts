@@ -47,6 +47,7 @@ export const FEATURE_NAMES: Record<string, string> = {
   oshieru: 'AIさんに、教える',
   kiroku: '撮るだけじゃ、もったいない',
   onegai: 'こんな風にお願いするといいよ',
+  zentaizo: 'AIさんの全体像',
 };
 
 /** 新着欄で記事に添える「どの棚の記事か」の札。特集にも並ぶ記事は特集名を添える */
