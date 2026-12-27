@@ -1,7 +1,7 @@
 ---
 import { getCollection, render } from 'astro:content';
 import BaseLayout from '../../layouts/BaseLayout.astro';
-import { eventEndsAt, eventNotice, findReport } from '../../lib/event-news';
+import { eventEndsAt, eventNotice, findReport, pageBuiltAt } from '../../lib/event-news';
 
 export async function getStaticPaths() {
   const items = await getCollection('news', ({ data }) => !data.draft);
@@ -16,7 +16,9 @@ const { Content } = await render(item);
 
 // イベントの告知記事なら、冒頭に「満席」「終了」「開催報告」のどれかを出す
 const { eventDate, soldOut } = item.data;
-const notice = eventNotice({ eventDate, soldOut, hasReport: !!report }, new Date());
+// __E2E_NOW__ は astro.config.mjs で決めている（画面の通しテストのときだけ日時が入る。ふだんは空で、実際の日時を使う）
+declare const __E2E_NOW__: string;
+const notice = eventNotice({ eventDate, soldOut, hasReport: !!report }, pageBuiltAt(__E2E_NOW__));
 // ビルドの時点でまだ開催前なら、開催日を過ぎた時点でブラウザ側で「終了」に切り替える（BaseLayout のスクリプト）
 const endsAt = eventDate && (notice === 'soldOut' || notice === 'none') ? eventEndsAt(eventDate).toISOString() : undefined;
 
