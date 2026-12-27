@@ -45,7 +45,7 @@ Google のAIを使ってみようとすると、名前の多さに戸惑いま�
 いちばん奥にいるのが頭脳です。AIの世界では、考える役のことを「モデル」と呼びます。モデルは、通常は Google のサーバーにあります。
 
 <figure class="mockup mockup--wide">
-  <img src="/images/ai-tips/zentaizo-gemini-1-kokkaku.svg" alt="上から下へ4つの箱が並ぶ図。1段目は「会員証：Google アカウント（利用資格と、専用ロッカー）」、2段目は「窓口：Gemini アプリ か Antigravity（何を頼むかで選ぶ）」、3段目は「作業場と道具：手元のパソコン か クラウド（どこで動かすかで、使える道具が変わる）」、4段目は「頭脳：モデル（考えるのは Google のサーバー）」。3段目と4段目の間は、行き来する両向きの矢印でつながっている。" width="640" height="400" loading="lazy" decoding="async" />
+  <img src="/images/ai-tips/zentaizo-gemini-1-kokkaku.svg" alt="上から下へ4つの箱が並ぶ図。1段目は「会員証：Google アカウント（利用資格と、専用ロッカー）」、2段目は「窓口：Gemini アプリ か Antigravity（何を頼むかで選ぶ）」、3段目は「作業場と道具：手元のパソコン か クラウド（どこで動かすかで、使える道具が変わる）」、4段目は「頭脳：モデル（考えるのは、手元ではなく外のサーバー）」。3段目と4段目の間は、行き来する両向きの矢印でつながっている。" width="640" height="400" loading="lazy" decoding="async" />
   <figcaption>▲ 事務所の4段。上から順に通っていく</figcaption>
 </figure>
 

@@ -18,5 +18,5 @@
   <line x1="320" y1="284" x2="320" y2="304" stroke="#6b665e" stroke-width="1.8" marker-end="url(#ah)" marker-start="url(#ah)"/>
   <rect x="100" y="308" width="440" height="68" rx="10" fill="#fbeae2" stroke="#e0a488" stroke-width="1.5"/>
   <text class="lbl" x="320.0" y="336.0" text-anchor="middle" font-size="19" font-weight="700" fill="#7d3a20">頭脳：モデル</text>
-  <text class="lbl" x="320.0" y="360.0" text-anchor="middle" font-size="15" fill="#a34f2f">考えるのは Google のサーバー</text>
+  <text class="lbl" x="320.0" y="360.0" text-anchor="middle" font-size="15" fill="#a34f2f">考えるのは、手元ではなく外のサーバー</text>
 </svg>

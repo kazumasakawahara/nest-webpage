@@ -39,7 +39,7 @@ ChatGPT という名前は、多くの方がご存じだと思います。とこ
 ## 骨格は4段。会員証、窓口、作業場と道具、頭脳
 
 <figure class="mockup mockup--full">
-  <img src="/images/ai-tips/zentaizo-chatgpt-1-kokkaku.svg" alt="上から順に4つの箱が並ぶ図。会員証（ChatGPT のアカウント。利用資格と専用ロッカー）、窓口（ChatGPT か Codex。何を頼むかで選ぶ）、作業場と道具（手元の Mac かクラウド。どこで動かすかで道具が変わる）、頭脳（モデル。考えるのは OpenAI のサーバー）。上の3つは下向きの矢印でつながり、作業場と頭脳のあいだは両向きの矢印でつながっている。" width="640" height="424" loading="lazy" decoding="async" />
+  <img src="/images/ai-tips/zentaizo-chatgpt-1-kokkaku.svg" alt="上から順に4つの箱が並ぶ図。会員証（ChatGPT のアカウント。利用資格と専用ロッカー）、窓口（ChatGPT か Codex。何を頼むかで選ぶ）、作業場と道具（手元の Mac かクラウド。どこで動かすかで道具が変わる）、頭脳（モデル。考えるのは、手元ではなく外のサーバー）。上の3つは下向きの矢印でつながり、作業場と頭脳のあいだは両向きの矢印でつながっている。" width="640" height="424" loading="lazy" decoding="async" />
   <figcaption>▲ 会員証で入り、窓口を選び、作業場で道具を使い、頭脳が考える</figcaption>
 </figure>
 
