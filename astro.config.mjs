@@ -50,6 +50,9 @@ export default defineConfig({
       __SHOW_DRAFTS__: JSON.stringify(
         Boolean(process.env.WORKERS_CI_BRANCH) && process.env.WORKERS_CI_BRANCH !== 'main',
       ),
+      // 画面の通しテスト（tests/e2e）のときだけ、イベント記事のページを作る時点の「いま」を固定する（src/lib/event-news.ts）。
+      // playwright.config.ts が E2E_NOW を付けて dev サーバーを起動する。本番と手元のビルドでは空で、実際の日時を使う
+      __E2E_NOW__: JSON.stringify(process.env.E2E_NOW ?? ''),
     },
   },
   prefetch: {

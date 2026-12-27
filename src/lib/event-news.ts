@@ -26,6 +26,16 @@ export function findReport<T extends NewsLike>(items: T[], announcementId: strin
     .sort((a, b) => b.data.date.getTime() - a.data.date.getTime())[0];
 }
 
+/**
+ * ページを作る時点の「いま」。ふだんは実際の日時。
+ * 画面の通しテスト（tests/e2e）だけ、環境変数 E2E_NOW で開催前の日時に固定する
+ * （astro.config.mjs の __E2E_NOW__ を呼び出し側が渡す。playwright.config.ts が E2E_NOW を付けてサーバーを起動する）。
+ * 固定しないと、開催日を過ぎたあとは「ブラウザ側で終了に切り替わる」ページを作れず、試験できない
+ */
+export function pageBuiltAt(fixed?: string): Date {
+  return fixed ? new Date(fixed) : new Date();
+}
+
 export type EventNotice = 'report' | 'over' | 'soldOut' | 'none';
 
 /**

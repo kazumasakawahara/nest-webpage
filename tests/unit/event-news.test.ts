@@ -1,7 +1,7 @@
 import { readdirSync, readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { describe, it, expect } from 'vitest';
-import { eventEndsAt, isEventOver, findReport, eventNotice } from '~/lib/event-news';
+import { eventEndsAt, isEventOver, findReport, eventNotice, pageBuiltAt } from '~/lib/event-news';
 
 // frontmatter の日付は z.coerce.date() で UTC の 0 時として読まれる
 const day = (s: string) => new Date(`${s}T00:00:00Z`);
@@ -81,5 +81,19 @@ describe('news content: event reports', () => {
   it.each(reports)('$file points to an announcement with eventDate', ({ reportOf }) => {
     expect(files).toContain(`${reportOf}.md`);
     expect(field(front(`${reportOf}.md`), 'eventDate')).toMatch(/^\d{4}-\d{2}-\d{2}$/);
+  });
+});
+
+describe('pageBuiltAt', () => {
+  it('is the real time unless E2E_NOW fixes it', () => {
+    const before = Date.now();
+    const now = pageBuiltAt(undefined).getTime();
+    expect(now).toBeGreaterThanOrEqual(before);
+    expect(now).toBeLessThanOrEqual(Date.now());
+    expect(pageBuiltAt('').getTime()).toBeGreaterThanOrEqual(before);
+  });
+
+  it('is the fixed time when E2E_NOW is given', () => {
+    expect(pageBuiltAt('2026-10-01T00:00:00+09:00').toISOString()).toBe('2026-09-30T15:00:00.000Z');
   });
 });
