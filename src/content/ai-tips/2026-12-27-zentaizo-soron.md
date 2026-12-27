@@ -2,7 +2,7 @@
 title: AIさんの全体像 ― どのAIも、同じ事務所の4段でできている
 date: 2026-12-27
 summary: Claude、ChatGPT、Gemini。使い始めると、Claude Code、Codex、Antigravity、CLI、スキルと、名前が次々に増えていきます。3つの会社の公式ページを読んで並べると、名前は違っても作りは同じでした。全体を「仕事を頼める事務所」にたとえ、会員証、窓口、作業場と道具、頭脳の4段で地図を描きます。この回は3つのAIに共通する地図で、細かい名前はお使いのAIさんの回に分けて書きました。製品の情報は、2026年12月27日に公式ページで確認した内容です。
-draft: true
+draft: false
 kind: aibou
 series: [zentaizo]
 titleLines: ["AIさんの全体像", "どのAIも、|同じ事務所の|4段でできている"]

@@ -2,7 +2,7 @@
 title: Gemini の事務所 ― 相談は Gemini、任せる仕事は Antigravity
 date: 2026-12-27
 summary: いま Gemini に入っているアカウントは、個人のものでしょうか、職場で配られたものでしょうか。Google のAIは、どちらの会員証かで使える範囲が変わります。この回では、Gemini、Antigravity、Gemini CLI といった名前を、「仕事を頼める事務所」の地図の上に置いていきます。相談や資料作りは Gemini アプリ、開発や自動化は Antigravity。プランと価格、道具の置き場所、歯止めの仕組みを順に書きました。製品の情報は、2026年12月27日に Google の公式ページで確認した内容です。
-draft: true
+draft: false
 kind: aibou
 series: [zentaizo]
 titleLines: ["Gemini の事務所", "相談は Gemini、|任せる仕事は Antigravity"]

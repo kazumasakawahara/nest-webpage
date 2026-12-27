@@ -2,7 +2,7 @@
 title: Claude の事務所 ― 窓口は Claude 本体と Claude Code
 date: 2026-12-27
 summary: Claude、Claude Code、Cowork、デスクトップ版、CLI。チャットと Cowork が一つにまとまり始めてから、どれが何なのかが分かりにくくなりました。この回では、Claude の名前を「仕事を頼める事務所」の地図の上に置いていきます。窓口は Claude 本体と Claude Code の二つ。道具の置き場所と届く先、権限とフックという歯止め、手元とクラウドの使い分けを、図を4枚使って順に書きました。製品の情報は、2026年12月27日に公式ページで確認した内容です。
-draft: true
+draft: false
 kind: aibou
 series: [zentaizo]
 titleLines: ["Claude の事務所", "窓口は\u00a0|Claude 本体と\u00a0|Claude Code"]

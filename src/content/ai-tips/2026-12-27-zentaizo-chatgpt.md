@@ -2,7 +2,7 @@
 title: ChatGPT の事務所 ― 相談は ChatGPT、開発と自動化は Codex
 date: 2026-12-27
 summary: Codex を使うには、別の契約が要るのでしょうか。要りません。会員証は ChatGPT のアカウント1枚です。この回では、ChatGPT、Codex、Work、プラグインといった名前を、「仕事を頼める事務所」の地図の上に置いていきます。窓口は ChatGPT と Codex の二つ。道具の置き場所と届く先、サンドボックスと承認という歯止め、手元とクラウドの使い分けを、図を5枚使って順に説明します。2026年12月27日に OpenAI の公式ページで確かめた内容です。
-draft: true
+draft: false
 kind: aibou
 series: [zentaizo]
 titleLines: ["ChatGPT の事務所", "相談は ChatGPT、|開発と自動化は Codex"]
