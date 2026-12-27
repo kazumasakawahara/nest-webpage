@@ -30,8 +30,9 @@ const GOOGLE_ORDER = [
   '2026-09-24-google-3-notebook-desk',
 ];
 
-// 特集・AIさんの全体像（読む順＝Claude → ChatGPT・Codex → Gemini・Antigravity。ファイル名順ではないので明示）
+// 特集・AIさんの全体像（読む順＝総論 → Claude → ChatGPT・Codex → Gemini・Antigravity。ファイル名順ではないので明示）
 const ZENTAIZO_ORDER = [
+  '2026-12-27-zentaizo-soron',
   '2026-12-27-zentaizo-claude',
   '2026-12-27-zentaizo-chatgpt',
   '2026-12-27-zentaizo-gemini-antigravity',
