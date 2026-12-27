@@ -52,7 +52,8 @@ const aiTips = defineCollection({
     // oshieru=特集・AIさんに、教える（好きな分野から入る。読者が先生、AIが新人）
     // kiroku=特集・撮るだけじゃ、もったいない（なんでも箱 raw に放り込み、AIが仕分けて糸を張る）
     // onegai=特集・こんな風にお願いするといいよ（うまくいった頼み方を一つずつ。常設型で「全N回」と数えない）
-    series: z.array(z.enum(['dougu', 'haiyu', 'google', 'asobi', 'genko', 'ronbun', 'oshieru', 'kiroku', 'onegai'])).optional(),
+    // zentaizo=特集・AIさんの全体像（Claude／ChatGPT・Codex／Gemini・Antigravity を、同じ事務所のたとえで1本ずつ）
+    series: z.array(z.enum(['dougu', 'haiyu', 'google', 'asobi', 'genko', 'ronbun', 'oshieru', 'kiroku', 'onegai', 'zentaizo'])).optional(),
   }),
 });
 

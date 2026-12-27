@@ -30,12 +30,20 @@ const GOOGLE_ORDER = [
   '2026-09-24-google-3-notebook-desk',
 ];
 
+// 特集・AIさんの全体像（読む順＝Claude → ChatGPT・Codex → Gemini・Antigravity。ファイル名順ではないので明示）
+const ZENTAIZO_ORDER = [
+  '2026-12-27-zentaizo-claude',
+  '2026-12-27-zentaizo-chatgpt',
+  '2026-12-27-zentaizo-gemini-antigravity',
+];
+
 const rankIn = (order: string[]) => (e: TipLike) => {
   const i = order.indexOf(e.id);
   return i === -1 ? Number.MAX_SAFE_INTEGER : i;
 };
 const anshinRank = rankIn(ANSHIN_ORDER);
 const googleRank = rankIn(GOOGLE_ORDER);
+const zentaizoRank = rankIn(ZENTAIZO_ORDER);
 
 const byId = (a: TipLike, b: TipLike) => a.id.localeCompare(b.id);
 const byDateAsc = (a: TipLike, b: TipLike) => a.data.date.getTime() - b.data.date.getTime() || b.id.localeCompare(a.id);
@@ -66,6 +74,7 @@ export function aiTipsShelves<T extends TipLike>(all: T[]) {
     kirokuExtras: kirokuAll.filter((e) => e.id.includes('kiroku-ex-')),
     // 常設型。ファイル名の連番順＝その1、その2…。「全N回」とは数えない
     onegaiItems: all.filter(inFeature('onegai')).sort(byId),
+    zentaizoItems: all.filter(inFeature('zentaizo')).sort((a, b) => zentaizoRank(a) - zentaizoRank(b) || byId(a, b)),
     // 相棒編：読みもの＋連載本編（ファイル名の連番順）＋実践編（日付順）
     aibouIntro: all.find((e) => e.data.kind === 'aibou'),
     seriesItems: all.filter((e) => e.data.kind === 'series').sort(byId),
@@ -97,6 +106,7 @@ export function tipNeighbors<T extends TipLike>(all: T[], item: T): TipNeighbors
     oshieru: s.oshieruItems,
     kiroku: [...s.kirokuItems, ...s.kirokuExtras],
     onegai: s.onegaiItems,
+    zentaizo: s.zentaizoItems,
   };
   const featureIds = [item.data.kind, ...(item.data.series ?? [])].filter(
     // まだ1本しかない特集は前後が無いので、棚の前後に回す
