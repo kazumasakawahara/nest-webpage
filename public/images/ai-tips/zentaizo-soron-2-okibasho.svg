@@ -1,6 +1,6 @@
-<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 640 430" width="640" height="430" role="img" aria-label="道具の置き場所を3つの絵で表した図。上に道具の見本が3つ並ぶ。約束ごとを書いた紙、スキル（レシピカード）、外のサービスにつなぐ線。左の絵は、ノートパソコンをのせた机。開いた引き出しに3つの道具が入っている。机の引き出し（手元のパソコン）で、手元の仕事でだけ使える。中央の絵は、扉の開いたロッカー。棚に3つの道具が入り、扉に会員証が下がっている。専用ロッカー（アカウント）で、使える場所は会社によって違う。右の絵は、口の開いたリュックサック。3つの道具が入っている。案件ファイル（リポジトリ）で、仕事と一緒に持ち運べる。">
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 640 548" width="640" height="548" role="img" aria-label="道具の置き場所と、使える作業場を表した図。上に道具の見本が3つ並ぶ。約束ごとを書いた紙、スキル（レシピカード）、外のサービスにつなぐ線。その下に置き場所の絵が3つある。左は、ノートパソコンをのせた机の、開いた引き出し。机の引き出し（手元のパソコン）で、自分のパソコンに置いた道具が入る。中央は、口の開いたリュックサック。案件ファイル（リポジトリ）で、仕事の資料と一緒に入れた道具が入る。引き出しからリュックサックへ矢印があり、「案件ファイルに移すと、持ち運べる」と書いてある。右は、扉の開いたロッカー。専用ロッカー（アカウント）で、自分のアカウントに登録した道具が入る。いちばん下に作業場の箱が2つある。「手元で動かす」と「クラウドで動かす」。机の引き出しからの矢印は「手元で動かす」にだけ届く。リュックサックからの矢印は両方に届く。ロッカーからの矢印は点線で両方に向かい、どちらに届くかは会社によって違う。">
 <defs>
-<style>.t{font-family:'Zen Kurenaido','Hiragino Sans','Yu Gothic','Noto Sans JP',sans-serif;font-size:17px;font-weight:700;fill:#2b2b2b}.s{font-family:'Zen Kurenaido','Hiragino Sans','Yu Gothic','Noto Sans JP',sans-serif;font-size:13px;fill:#5a554c}.n{font-family:'Zen Kurenaido','Hiragino Sans','Yu Gothic','Noto Sans JP',sans-serif;font-size:13px;font-weight:700;fill:#2b2b2b}.k{font-family:'Zen Kurenaido','Hiragino Sans','Yu Gothic','Noto Sans JP',sans-serif;font-size:9px;font-weight:700;fill:#2d5a27}</style>
+<style>.t{font-family:'Zen Kurenaido','Hiragino Sans','Yu Gothic','Noto Sans JP',sans-serif;font-size:17px;font-weight:700;fill:#2b2b2b}.s{font-family:'Zen Kurenaido','Hiragino Sans','Yu Gothic','Noto Sans JP',sans-serif;font-size:13px;fill:#5a554c}.n{font-family:'Zen Kurenaido','Hiragino Sans','Yu Gothic','Noto Sans JP',sans-serif;font-size:13px;font-weight:700;fill:#2b2b2b}.a{fill:none;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}.k{font-family:'Zen Kurenaido','Hiragino Sans','Yu Gothic','Noto Sans JP',sans-serif;font-size:9px;font-weight:700;fill:#2d5a27}</style>
 <!-- 約束ごとを書いた紙（30×40） -->
 <g id="kami">
   <path d="M0 0 H22 L30 8 V40 H0 Z" fill="#ffffff" stroke="#6b655a" stroke-width="1.6" stroke-linejoin="round"/>
@@ -20,8 +20,12 @@
   <rect x="8" y="8" width="14" height="13" rx="3" fill="#3f7a37" stroke="#2d5a27" stroke-width="1.4"/>
   <path d="M12 8 V1.5 M18 8 V1.5" stroke="#6b655a" stroke-width="2.4" stroke-linecap="round"/>
 </g>
+<marker id="ag" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M2 1 L8 5 L2 9" fill="none" stroke="#2d5a27" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></marker>
+<marker id="ab" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M2 1 L8 5 L2 9" fill="none" stroke="#7a5a34" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></marker>
+<marker id="ak" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M2 1 L8 5 L2 9" fill="none" stroke="#5f6b73" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></marker>
+<marker id="ao" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M2 1 L8 5 L2 9" fill="none" stroke="#a34f2f" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></marker>
 </defs>
-<rect width="640" height="430" fill="#faf6ef"/>
+<rect width="640" height="548" fill="#faf6ef"/>
 
 <!-- 道具の見本 -->
 <rect x="20" y="14" width="600" height="60" rx="10" fill="#ffffff" stroke="#d9d2c4" stroke-width="1.5"/>
@@ -58,8 +62,8 @@
   <path d="M144 265 H168" stroke="#7a5a34" stroke-width="3.2" stroke-linecap="round"/>
 </g>
 
-<!-- 中央：ロッカー -->
-<g>
+<!-- 右：ロッカー -->
+<g transform="translate(203 0)">
   <ellipse cx="322" cy="318" rx="74" ry="6" fill="#ece5d6"/>
   <!-- 本体 -->
   <rect x="278" y="112" width="96" height="205" rx="4" fill="#dfe6ea" stroke="#5f6b73" stroke-width="2"/>
@@ -79,8 +83,8 @@
   <path d="M254 214 H270 M254 220 H266" stroke="#2d5a27" stroke-width="1.5" stroke-linecap="round"/>
 </g>
 
-<!-- 右：リュックサック -->
-<g>
+<!-- 中央：リュックサック -->
+<g transform="translate(-200 0)">
   <ellipse cx="520" cy="318" rx="80" ry="6" fill="#ece5d6"/>
   <!-- 肩ひも -->
   <path d="M466 190 C446 220 448 280 468 304" fill="none" stroke="#2d5a27" stroke-width="7" stroke-linecap="round"/>
@@ -105,19 +109,36 @@
   <path d="M598 214 H616 M602 236 H622 M598 258 H616" stroke="#8a8275" stroke-width="2.2" stroke-linecap="round"/>
 </g>
 
-<!-- 名前と届く先 -->
+<!-- 引き出しからリュックサックへ -->
+<path class="a" d="M178 200 C186 132 236 112 280 134" stroke="#a34f2f" marker-end="url(#ao)"/>
+<text class="n" x="226" y="104" text-anchor="middle" style="fill:#a34f2f">案件ファイルに移すと、持ち運べる</text>
+
+<!-- 名前と中身 -->
 <text class="t" x="115" y="350" text-anchor="middle">机の引き出し</text>
-<text class="s" x="115" y="370" text-anchor="middle">手元のパソコン</text>
-<rect x="22" y="382" width="186" height="30" rx="15" fill="#f1ece2" stroke="#8a8275" stroke-width="1.5"/>
-<text class="n" x="115" y="402" text-anchor="middle">手元の仕事でだけ使える</text>
+<text class="s" x="115" y="369" text-anchor="middle">手元のパソコン</text>
+<text class="n" x="115" y="388" text-anchor="middle">自分のパソコンに置いた道具</text>
 
-<text class="t" x="322" y="350" text-anchor="middle">専用ロッカー</text>
-<text class="s" x="322" y="370" text-anchor="middle">アカウント</text>
-<rect x="218" y="382" width="208" height="30" rx="15" fill="#ffffff" stroke="#8a8275" stroke-width="1.5" stroke-dasharray="5 4"/>
-<text class="n" x="322" y="402" text-anchor="middle">使える場所は会社によって違う</text>
+<text class="t" x="320" y="350" text-anchor="middle">案件ファイル</text>
+<text class="s" x="320" y="369" text-anchor="middle">リポジトリ</text>
+<text class="n" x="320" y="388" text-anchor="middle">仕事の資料と一緒に入れた道具</text>
 
-<text class="t" x="525" y="350" text-anchor="middle">案件ファイル</text>
-<text class="s" x="525" y="370" text-anchor="middle">リポジトリ</text>
-<rect x="432" y="382" width="186" height="30" rx="15" fill="#e3efdf" stroke="#2d5a27" stroke-width="1.5"/>
-<text class="n" x="525" y="402" text-anchor="middle">仕事と一緒に持ち運べる</text>
+<text class="t" x="525" y="350" text-anchor="middle">専用ロッカー</text>
+<text class="s" x="525" y="369" text-anchor="middle">アカウント</text>
+<text class="n" x="525" y="388" text-anchor="middle">アカウントに登録した道具</text>
+
+<!-- 使える作業場への矢印 -->
+<path class="a" d="M115 398 V446" stroke="#7a5a34" marker-end="url(#ab)"/>
+<path class="a" d="M290 398 V446" stroke="#2d5a27" marker-end="url(#ag)"/>
+<path class="a" d="M350 398 V446" stroke="#2d5a27" marker-end="url(#ag)"/>
+<path class="a" d="M505 398 V422 H215 V446" stroke="#5f6b73" stroke-dasharray="6 5" marker-end="url(#ak)"/>
+<path class="a" d="M545 398 V446" stroke="#5f6b73" stroke-dasharray="6 5" marker-end="url(#ak)"/>
+
+<!-- 作業場 -->
+<rect x="30" y="450" width="280" height="62" rx="10" fill="#f8e4da" stroke="#a34f2f" stroke-width="2"/>
+<text class="t" x="170" y="477" text-anchor="middle">手元で動かす</text>
+<text class="s" x="170" y="498" text-anchor="middle">引き出しの道具が使える</text>
+<rect x="330" y="450" width="280" height="62" rx="10" fill="#f8e4da" stroke="#a34f2f" stroke-width="2"/>
+<text class="t" x="470" y="477" text-anchor="middle">クラウドで動かす</text>
+<text class="s" x="470" y="498" text-anchor="middle">引き出しの道具は届かない</text>
+<text class="s" x="610" y="534" text-anchor="end">点線は「どちらに届くかは、会社によって違う」</text>
 </svg>
