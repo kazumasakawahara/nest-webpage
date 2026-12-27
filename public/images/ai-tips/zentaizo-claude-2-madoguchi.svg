@@ -1,4 +1,4 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 246" width="640" height="246" role="img" aria-label="窓口は2つ。左の Claude 本体には、チャットと旧 Cowork が上向きの矢印でまとまっている。右の Claude Code からは、デスクトップ版と CLI という2つの画面へ下向きの矢印が出ている図">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 246" width="640" height="246" role="img" aria-label="窓口は2つ。左の Claude 本体には、チャットと旧 Cowork が上向きの矢印でまとまっている。右の Claude Code からは、デスクトップ版と CLI という主な2つの画面へ下向きの矢印が出ている図">
 <defs><style>.t{font-family:'Zen Kurenaido', 'Hiragino Sans', 'Yu Gothic', 'Noto Sans JP', sans-serif;font-size:17px;font-weight:700;fill:#2b2b2b}.s{font-family:'Zen Kurenaido', 'Hiragino Sans', 'Yu Gothic', 'Noto Sans JP', sans-serif;font-size:13px;fill:#5a554c}.a{fill:none;stroke:#6b655a;stroke-width:2}</style>
 <marker id="ah" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M2 1 L8 5 L2 9" fill="none" stroke="#6b655a" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></marker></defs>
 <rect width="640" height="246" fill="#faf6ef"/>
@@ -9,7 +9,7 @@
 <path d="M397 88 L397 156" class="a" marker-end="url(#ah)"/>
 <path d="M542 88 L542 156" class="a" marker-end="url(#ah)"/>
 <text class="s" x="170" y="128" text-anchor="middle">ひとつになった</text>
-<text class="s" x="470" y="128" text-anchor="middle">画面がふたつ</text>
+<text class="s" x="470" y="128" text-anchor="middle">主な画面はふたつ</text>
 <rect x="30" y="160" width="135" height="62" rx="10" fill="#f1ece2" stroke="#8a8275" stroke-width="2"/><text class="t" x="97" y="186" text-anchor="middle">チャット</text><text class="s" x="97" y="208" text-anchor="middle">会話で答える</text>
 <rect x="175" y="160" width="135" height="62" rx="10" fill="#f1ece2" stroke="#8a8275" stroke-width="2"/><text class="t" x="242" y="186" text-anchor="middle">旧 Cowork</text><text class="s" x="242" y="208" text-anchor="middle">仕事を進める</text>
 <rect x="330" y="160" width="135" height="62" rx="10" fill="#f1ece2" stroke="#8a8275" stroke-width="2"/><text class="t" x="397" y="186" text-anchor="middle">デスクトップ版</text><text class="s" x="397" y="208" text-anchor="middle">見ながら進める</text>
