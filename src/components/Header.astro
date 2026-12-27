@@ -1,6 +1,7 @@
 ---
 import { getCollection } from 'astro:content';
 import { navGroups, navFootLinks, navSearchLink, site } from '../lib/site';
+import { sameDayRank } from '../lib/ai-tips-order';
 
 const currentPath = Astro.url.pathname;
 // 公開静的ページでは locals.member は undefined。/members/* の SSR ページではセットされる。
@@ -28,7 +29,8 @@ function isOpen(link: (typeof numbered)[number]['links'][number]) {
 const isoDay = (d: Date) => d.toISOString().slice(0, 10);
 const newest = async (name: 'news' | 'topics' | 'aiTips', base: string, kind: string) => {
   const items = (await getCollection(name, ({ data }) => !data.draft)).sort(
-    (a, b) => b.data.date.valueOf() - a.data.date.valueOf(),
+    // 同じ日付なら、特集の読む順（教えてAIさんで同じ日に何本も出したとき、総論を先にする）
+    (a, b) => b.data.date.valueOf() - a.data.date.valueOf() || sameDayRank(a) - sameDayRank(b),
   );
   const top = items[0];
   return top ? { kind, base, href: `${base}${top.id}/`, title: top.data.title, date: top.data.date } : null;

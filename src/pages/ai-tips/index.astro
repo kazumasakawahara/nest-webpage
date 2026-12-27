@@ -4,8 +4,8 @@ import BaseLayout from '../../layouts/BaseLayout.astro';
 import Hero from '../../components/Hero.astro';
 import AiTipsQuestionBox from '../../components/AiTipsQuestionBox.astro';
 import AiTipsNewBadge from '../../components/AiTipsNewBadge.astro';
-import { latestTips, shelfLabel } from '../../lib/ai-tips-new';
-import { aiTipsShelves } from '../../lib/ai-tips-order';
+import { LATEST_COUNT, latestTips, shelfLabel } from '../../lib/ai-tips-new';
+import { aiTipsShelves, sameDayRank } from '../../lib/ai-tips-order';
 
 const all = await getCollection('aiTips', ({ data }) => !data.draft);
 
@@ -32,7 +32,7 @@ const {
 const WAZA_HEAD = 6;
 
 // 新着（棚の並び順とは別に、公開日の新しい順。ページ上部に数本だけ）
-const latestItems = latestTips(all);
+const latestItems = latestTips(all, LATEST_COUNT, sameDayRank);
 
 const fmtDate = (d: Date) =>
   `${d.getFullYear()}.${String(d.getMonth() + 1).padStart(2, '0')}.${String(d.getDate()).padStart(2, '0')}`;

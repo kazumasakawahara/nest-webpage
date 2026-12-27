@@ -28,11 +28,23 @@ interface TipLike {
   data: { date: Date; draft?: boolean; kind?: string; series?: string[] };
 }
 
-/** 新しい順に count 本。下書きは除く。同じ日付ならファイル名の後ろ（連番の大きい方）を先に */
-export function latestTips<T extends TipLike>(items: T[], count: number = LATEST_COUNT): T[] {
+/**
+ * 新しい順に count 本。下書きは除く。同じ日付ならファイル名の後ろ（連番の大きい方）を先に。
+ * sameDayRank を渡すと、同じ日付の記事はその値の小さい順を先にする（同じ日に出した特集を読む順に並べる）
+ */
+export function latestTips<T extends TipLike>(
+  items: T[],
+  count: number = LATEST_COUNT,
+  sameDayRank: (item: T) => number = () => 0,
+): T[] {
   return items
     .filter((item) => !item.data.draft)
-    .sort((a, b) => b.data.date.getTime() - a.data.date.getTime() || b.id.localeCompare(a.id))
+    .sort(
+      (a, b) =>
+        b.data.date.getTime() - a.data.date.getTime() ||
+        sameDayRank(a) - sameDayRank(b) ||
+        b.id.localeCompare(a.id),
+    )
     .slice(0, count);
 }
 

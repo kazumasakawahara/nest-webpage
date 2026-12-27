@@ -1,5 +1,6 @@
 import { describe, it, expect } from 'vitest';
 import { NEW_DAYS, newUntil, isNew, latestTips, shelfLabel } from '~/lib/ai-tips-new';
+import { sameDayRank } from '~/lib/ai-tips-order';
 
 // frontmatter の日付は z.coerce.date() で UTC の 0 時として読まれる
 const day = (s: string) => new Date(`${s}T00:00:00Z`);
@@ -32,6 +33,25 @@ describe('latestTips', () => {
   it('puts the later file name first on the same day (その5 before その4)', () => {
     const items = [tip('2026-09-11-onegai-4', '2026-09-11'), tip('2026-09-11-onegai-5', '2026-09-11')];
     expect(latestTips(items, 1)[0].id).toBe('2026-09-11-onegai-5');
+  });
+
+  it('lists a feature published on one day in its reading order, and leaves other articles as they were', () => {
+    const items = [
+      tip('2026-12-27-zentaizo-chatgpt', '2026-12-27'),
+      tip('2026-12-27-zentaizo-claude', '2026-12-27'),
+      tip('2026-12-27-zentaizo-gemini-antigravity', '2026-12-27'),
+      tip('2026-12-27-zentaizo-soron', '2026-12-27'),
+      tip('2026-09-11-onegai-4', '2026-09-11'),
+      tip('2026-09-11-onegai-5', '2026-09-11'),
+    ];
+    expect(latestTips(items, 6, sameDayRank).map((t) => t.id)).toEqual([
+      '2026-12-27-zentaizo-soron',
+      '2026-12-27-zentaizo-claude',
+      '2026-12-27-zentaizo-chatgpt',
+      '2026-12-27-zentaizo-gemini-antigravity',
+      '2026-09-11-onegai-5',
+      '2026-09-11-onegai-4',
+    ]);
   });
 });
 

@@ -38,13 +38,19 @@ const ZENTAIZO_ORDER = [
   '2026-12-27-zentaizo-gemini-antigravity',
 ];
 
-const rankIn = (order: string[]) => (e: TipLike) => {
+const rankIn = (order: string[]) => (e: { id: string }) => {
   const i = order.indexOf(e.id);
   return i === -1 ? Number.MAX_SAFE_INTEGER : i;
 };
 const anshinRank = rankIn(ANSHIN_ORDER);
 const googleRank = rankIn(GOOGLE_ORDER);
 const zentaizoRank = rankIn(ZENTAIZO_ORDER);
+
+/**
+ * 同じ日に何本も出した特集の、読む順。新しい順に並べる所（ページ上部の案内・一覧の新着・RSS）で、
+ * 日付が同じ記事どうしの順番を決めるのに使う。読む順の指定がない記事はどれも同じ値で、並びは変わらない
+ */
+export const sameDayRank = zentaizoRank;
 
 const byId = (a: TipLike, b: TipLike) => a.id.localeCompare(b.id);
 const byDateAsc = (a: TipLike, b: TipLike) => a.data.date.getTime() - b.data.date.getTime() || b.id.localeCompare(a.id);
