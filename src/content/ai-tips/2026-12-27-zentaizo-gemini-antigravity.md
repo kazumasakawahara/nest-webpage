@@ -4,6 +4,7 @@ date: 2026-12-27
 summary: Google のAIには、Gemini、Antigravity、Gemini CLI と似た名前がいくつもあって、どれが何をするものか分かりにくくなっています。そこで全体を「仕事を頼める事務所」にたとえ、会員証、窓口、作業場と道具、頭脳の4段に分けて整理しました。相談や資料作りは Gemini アプリ、開発や自動化は Antigravity、という見取り図です。製品の情報は、2026年12月27日に Google の公式ページで確認した内容です。
 draft: true
 kind: aibou
+series: [zentaizo]
 titleLines: ["Gemini と Antigravity の|全体像", "相談は Gemini、|任せる仕事は Antigravity"]
 ---
 
