@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 338" width="640" height="338" role="img" aria-label="上から順に3つの問い。個人情報や歯止めが関わるなら、Claude Code を手元のパソコンで動かす。そうでなく、開発や自動化なら、Claude Code でクラウドでもよい。どちらでもなければ Claude 本体、という判断の図">
+<defs><style>.t{font-family:'Zen Kurenaido', 'Hiragino Sans', 'Yu Gothic', 'Noto Sans JP', sans-serif;font-size:17px;font-weight:700;fill:#2b2b2b}.s{font-family:'Zen Kurenaido', 'Hiragino Sans', 'Yu Gothic', 'Noto Sans JP', sans-serif;font-size:13px;fill:#5a554c}.a{fill:none;stroke:#6b655a;stroke-width:2}</style>
+<marker id="ah" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M2 1 L8 5 L2 9" fill="none" stroke="#6b655a" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></marker></defs>
+<rect width="640" height="338" fill="#faf6ef"/>
+<rect x="30" y="24" width="290" height="62" rx="10" fill="#f1ece2" stroke="#8a8275" stroke-width="2"/><text class="t" x="175" y="50" text-anchor="middle">個人情報や歯止めが関わる</text><text class="s" x="175" y="72" text-anchor="middle">利用者さんの記録など</text>
+<text class="s" x="359" y="44" text-anchor="middle">はい</text>
+<path d="M322 55 L396 55" class="a" marker-end="url(#ah)"/>
+<rect x="400" y="24" width="210" height="62" rx="10" fill="#f8e4da" stroke="#a34f2f" stroke-width="2"/><text class="t" x="505" y="50" text-anchor="middle">Claude Code</text><text class="s" x="505" y="72" text-anchor="middle">手元のパソコンで動かす</text>
+<path d="M175 88 L175 134" class="a" marker-end="url(#ah)"/>
+<text class="s" x="187" y="116" text-anchor="start">いいえ</text>
+<rect x="30" y="138" width="290" height="62" rx="10" fill="#f1ece2" stroke="#8a8275" stroke-width="2"/><text class="t" x="175" y="164" text-anchor="middle">開発や自動化である</text><text class="s" x="175" y="186" text-anchor="middle">プログラム・定期実行など</text>
+<text class="s" x="359" y="158" text-anchor="middle">はい</text>
+<path d="M322 169 L396 169" class="a" marker-end="url(#ah)"/>
+<rect x="400" y="138" width="210" height="62" rx="10" fill="#f8e4da" stroke="#a34f2f" stroke-width="2"/><text class="t" x="505" y="164" text-anchor="middle">Claude Code</text><text class="s" x="505" y="186" text-anchor="middle">クラウドでもよい</text>
+<path d="M175 202 L175 248" class="a" marker-end="url(#ah)"/>
+<text class="s" x="187" y="230" text-anchor="start">いいえ</text>
+<rect x="30" y="252" width="290" height="62" rx="10" fill="#e3efdf" stroke="#2d5a27" stroke-width="2"/><text class="t" x="175" y="278" text-anchor="middle">Claude 本体</text><text class="s" x="175" y="300" text-anchor="middle">相談・資料づくり</text>
+</svg>

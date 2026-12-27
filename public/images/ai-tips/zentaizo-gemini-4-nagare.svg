@@ -1,0 +1,31 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 290" width="640" height="290" role="img" aria-label="依頼から回答までの流れ。考えると道具を使うを往復してから回答する。お願いは考える段階に、仕組みは道具を使う段階に効く図">
+  <defs>
+    <style>.lbl{font-family:system-ui,-apple-system,"Hiragino Sans","Yu Gothic",sans-serif;}</style>
+    <marker id="ah" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M2 1 L8 5 L2 9" fill="none" stroke="#6b665e" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></marker>
+  </defs>
+  <rect x="0" y="0" width="640" height="290" rx="14" fill="#faf6ef"/>
+  <rect x="16" y="80" width="128" height="68" rx="10" fill="#efe9dd" stroke="#cfc4ae" stroke-width="1.5"/>
+  <text class="lbl" x="80.0" y="108.0" text-anchor="middle" font-size="17" font-weight="700" fill="#4a4436">依頼</text>
+  <text class="lbl" x="80.0" y="132.0" text-anchor="middle" font-size="14" fill="#6b6352">目的と条件</text>
+  <rect x="176" y="80" width="128" height="68" rx="10" fill="#fbeae2" stroke="#e0a488" stroke-width="1.5"/>
+  <text class="lbl" x="240.0" y="108.0" text-anchor="middle" font-size="17" font-weight="700" fill="#7d3a20">考える</text>
+  <text class="lbl" x="240.0" y="132.0" text-anchor="middle" font-size="14" fill="#a34f2f">次の一手を決める</text>
+  <rect x="336" y="80" width="128" height="68" rx="10" fill="#fbeae2" stroke="#e0a488" stroke-width="1.5"/>
+  <text class="lbl" x="400.0" y="108.0" text-anchor="middle" font-size="17" font-weight="700" fill="#7d3a20">道具を使う</text>
+  <text class="lbl" x="400.0" y="132.0" text-anchor="middle" font-size="14" fill="#a34f2f">結果を見て戻る</text>
+  <rect x="496" y="80" width="128" height="68" rx="10" fill="#efe9dd" stroke="#cfc4ae" stroke-width="1.5"/>
+  <text class="lbl" x="560.0" y="108.0" text-anchor="middle" font-size="17" font-weight="700" fill="#4a4436">回答</text>
+  <text class="lbl" x="560.0" y="132.0" text-anchor="middle" font-size="14" fill="#6b6352">文章・ファイル</text>
+  <line x1="146" y1="114" x2="172" y2="114" stroke="#6b665e" stroke-width="1.8" marker-end="url(#ah)"/>
+  <line x1="306" y1="102" x2="332" y2="102" stroke="#6b665e" stroke-width="1.8" marker-end="url(#ah)"/>
+  <line x1="334" y1="126" x2="308" y2="126" stroke="#6b665e" stroke-width="1.8" marker-end="url(#ah)"/>
+  <path d="M240 78 L240 44 L560 44 L560 76" fill="none" stroke="#6b665e" stroke-width="1.8" marker-end="url(#ah)"/>
+  <rect x="176" y="200" width="128" height="68" rx="10" fill="#eaf2e5" stroke="#9cc390" stroke-width="1.5"/>
+  <text class="lbl" x="240.0" y="228.0" text-anchor="middle" font-size="17" font-weight="700" fill="#1f3a26">お願い</text>
+  <text class="lbl" x="240.0" y="252.0" text-anchor="middle" font-size="14" fill="#2f5d3a">決まりとスキル</text>
+  <rect x="336" y="200" width="128" height="68" rx="10" fill="#eaf2e5" stroke="#9cc390" stroke-width="1.5"/>
+  <text class="lbl" x="400.0" y="228.0" text-anchor="middle" font-size="17" font-weight="700" fill="#1f3a26">仕組み</text>
+  <text class="lbl" x="400.0" y="252.0" text-anchor="middle" font-size="14" fill="#2f5d3a">権限などの制限</text>
+  <line x1="240" y1="198" x2="240" y2="152" stroke="#6b665e" stroke-width="1.8" marker-end="url(#ah)"/>
+  <line x1="400" y1="198" x2="400" y2="152" stroke="#6b665e" stroke-width="1.8" marker-end="url(#ah)"/>
+</svg>

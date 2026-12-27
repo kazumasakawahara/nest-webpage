@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 286" width="640" height="286" role="img" aria-label="依頼、考える、道具を使う、回答の4つの箱が左から並ぶ。考えると道具を使うの間には行きと帰りの矢印があり、往復している。下から、お願い（決まりとスキル）が考えるに、仕組み（権限とフック）が道具を使うに、矢印でつながっている図">
+<defs><style>.t{font-family:'Zen Kurenaido', 'Hiragino Sans', 'Yu Gothic', 'Noto Sans JP', sans-serif;font-size:17px;font-weight:700;fill:#2b2b2b}.s{font-family:'Zen Kurenaido', 'Hiragino Sans', 'Yu Gothic', 'Noto Sans JP', sans-serif;font-size:13px;fill:#5a554c}.a{fill:none;stroke:#6b655a;stroke-width:2}</style>
+<marker id="ah" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M2 1 L8 5 L2 9" fill="none" stroke="#6b655a" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></marker></defs>
+<rect width="640" height="286" fill="#faf6ef"/>
+<rect x="20" y="80" width="126" height="62" rx="10" fill="#f1ece2" stroke="#8a8275" stroke-width="2"/><text class="t" x="83" y="106" text-anchor="middle">依頼</text><text class="s" x="83" y="128" text-anchor="middle">目的と条件</text>
+<rect x="178" y="80" width="126" height="62" rx="10" fill="#f8e4da" stroke="#a34f2f" stroke-width="2"/><text class="t" x="241" y="106" text-anchor="middle">考える</text><text class="s" x="241" y="128" text-anchor="middle">次の一手を決める</text>
+<rect x="336" y="80" width="126" height="62" rx="10" fill="#f8e4da" stroke="#a34f2f" stroke-width="2"/><text class="t" x="399" y="106" text-anchor="middle">道具を使う</text><text class="s" x="399" y="128" text-anchor="middle">結果を見て戻る</text>
+<rect x="494" y="80" width="126" height="62" rx="10" fill="#f1ece2" stroke="#8a8275" stroke-width="2"/><text class="t" x="557" y="106" text-anchor="middle">回答</text><text class="s" x="557" y="128" text-anchor="middle">文章・ファイル</text>
+<path d="M148 111 L174 111" class="a" marker-end="url(#ah)"/>
+<path d="M306 100 L332 100" class="a" marker-end="url(#ah)"/>
+<path d="M334 122 L308 122" class="a" marker-end="url(#ah)"/>
+<path d="M241 78 L241 44 L557 44 L557 76" class="a" marker-end="url(#ah)"/>
+<rect x="178" y="200" width="126" height="62" rx="10" fill="#e3efdf" stroke="#2d5a27" stroke-width="2"/><text class="t" x="241" y="226" text-anchor="middle">お願い</text><text class="s" x="241" y="248" text-anchor="middle">決まりとスキル</text>
+<rect x="336" y="200" width="126" height="62" rx="10" fill="#e3efdf" stroke="#2d5a27" stroke-width="2"/><text class="t" x="399" y="226" text-anchor="middle">仕組み</text><text class="s" x="399" y="248" text-anchor="middle">権限とフック</text>
+<path d="M241 198 L241 146" class="a" marker-end="url(#ah)"/>
+<path d="M399 198 L399 146" class="a" marker-end="url(#ah)"/>
+</svg>

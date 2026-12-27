@@ -42,6 +42,7 @@ const featureLabels: Record<string, string> = {
   ronbun: '🎓 特集・論文編',
   kiroku: '📦 特集・撮るだけじゃ、もったいない',
   onegai: '🗣 特集・こんな風にお願いするといいよ',
+  zentaizo: '🗺 特集・AIさんの全体像',
 };
 const features = (item.data.series ?? []).map((s) => featureLabels[s]).filter(Boolean);
 ---

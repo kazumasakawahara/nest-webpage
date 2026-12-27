@@ -1,0 +1,35 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 290" width="640" height="290" role="img" aria-label="依頼から回答までの流れの図。左から、依頼（目的と条件）、考える（次の一手を決める）、道具を使う（結果を見て戻る）、回答（文章・ファイル）の4つの箱が並ぶ。「考える」と「道具を使う」のあいだには行きと戻りの矢印があり、往復をくり返す。「考える」から「回答」へは上を通る矢印が伸びる。下には2つの箱があり、「お願い（決まりとスキル）」は「考える」へ、「仕組み（サンドボックスなど）」は「道具を使う」へ、上向きの矢印でつながっている。">
+  <defs>
+    <style>
+      .cap { font-family: 'Zen Kurenaido', 'Shippori Mincho B1', 'Hiragino Sans', 'Yu Gothic', sans-serif; }
+    </style>
+    <marker id="ah" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M2 1 L8 5 L2 9" fill="none" stroke="#6b6459" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
+    </marker>
+  </defs>
+  <rect width="640" height="290" rx="16" fill="#faf6ef"/>
+  <rect x="16" y="72" width="140" height="72" rx="10" fill="#ffffff" stroke="#b08f5f" stroke-width="2"/>
+  <text x="86.0" y="102.0" text-anchor="middle" class="cap" font-size="19" font-weight="700" fill="#33302b">依頼</text>
+  <text x="86.0" y="126.0" text-anchor="middle" class="cap" font-size="13.5" fill="#5c564c">目的と条件</text>
+  <rect x="172" y="72" width="140" height="72" rx="10" fill="#fbe7de" stroke="#a34f2f" stroke-width="2"/>
+  <text x="242.0" y="102.0" text-anchor="middle" class="cap" font-size="19" font-weight="700" fill="#8a4026">考える</text>
+  <text x="242.0" y="126.0" text-anchor="middle" class="cap" font-size="13.5" fill="#a34f2f">次の一手を決める</text>
+  <rect x="328" y="72" width="140" height="72" rx="10" fill="#fbe7de" stroke="#a34f2f" stroke-width="2"/>
+  <text x="398.0" y="102.0" text-anchor="middle" class="cap" font-size="19" font-weight="700" fill="#8a4026">道具を使う</text>
+  <text x="398.0" y="126.0" text-anchor="middle" class="cap" font-size="13.5" fill="#a34f2f">結果を見て戻る</text>
+  <rect x="484" y="72" width="140" height="72" rx="10" fill="#ffffff" stroke="#b08f5f" stroke-width="2"/>
+  <text x="554.0" y="102.0" text-anchor="middle" class="cap" font-size="19" font-weight="700" fill="#33302b">回答</text>
+  <text x="554.0" y="126.0" text-anchor="middle" class="cap" font-size="13.5" fill="#5c564c">文章・ファイル</text>
+  <path d="M159 108 L168 108" fill="none" stroke="#6b6459" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#ah)"/>
+  <path d="M315 96 L324 96" fill="none" stroke="#6b6459" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#ah)"/>
+  <path d="M325 122 L316 122" fill="none" stroke="#6b6459" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#ah)"/>
+  <path d="M242 68 L242 36 L554 36 L554 66" fill="none" stroke="#6b6459" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#ah)"/>
+  <rect x="172" y="196" width="140" height="72" rx="10" fill="#e6f0e2" stroke="#2d5a27" stroke-width="2"/>
+  <text x="242.0" y="226.0" text-anchor="middle" class="cap" font-size="19" font-weight="700" fill="#234a1f">お願い</text>
+  <text x="242.0" y="250.0" text-anchor="middle" class="cap" font-size="13.5" fill="#3d6b36">決まりとスキル</text>
+  <rect x="328" y="196" width="140" height="72" rx="10" fill="#e6f0e2" stroke="#2d5a27" stroke-width="2"/>
+  <text x="398.0" y="226.0" text-anchor="middle" class="cap" font-size="19" font-weight="700" fill="#234a1f">仕組み</text>
+  <text x="398.0" y="250.0" text-anchor="middle" class="cap" font-size="13.5" fill="#3d6b36">サンドボックスなど</text>
+  <path d="M242 192 L242 150" fill="none" stroke="#6b6459" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#ah)"/>
+  <path d="M398 192 L398 150" fill="none" stroke="#6b6459" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#ah)"/>
+</svg>
