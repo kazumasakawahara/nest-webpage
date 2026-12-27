@@ -1,4 +1,4 @@
-<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 640 548" width="640" height="548" role="img" aria-label="道具の置き場所と、使える作業場を表した図。上に道具の見本が3つ並ぶ。約束ごとを書いた紙、スキル（レシピカード）、外のサービスにつなぐ線。その下に置き場所の絵が3つある。左は、ノートパソコンをのせた机の、開いた引き出し。机の引き出し（手元のパソコン）で、自分のパソコンに置いた道具が入る。中央は、口の開いたリュックサック。案件ファイル（リポジトリ）で、仕事の資料と一緒に入れた道具が入る。引き出しからリュックサックへ矢印があり、「案件ファイルに移すと、持ち運べる」と書いてある。右は、扉の開いたロッカー。専用ロッカー（アカウント）で、自分のアカウントに登録した道具が入る。いちばん下に作業場の箱が2つある。「手元で動かす」と「クラウドで動かす」。机の引き出しからの矢印は「手元で動かす」にだけ届く。リュックサックからの矢印は両方に届く。ロッカーからの矢印は点線で両方に向かい、どちらに届くかは会社によって違う。">
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 640 548" width="640" height="548" role="img" aria-label="道具の置き場所と、使える作業場を表した図。上に道具の見本が3つ並ぶ。約束ごとを書いた紙、スキル（レシピカード）、外のサービスにつなぐ線。その下に置き場所の絵が3つある。左は、ノートパソコンをのせた机の、開いた引き出し。机の引き出し（手元のパソコン）で、自分のパソコンに置いた道具が入る。中央は、口の開いたリュックサック。案件ファイル（リポジトリ）で、仕事の資料と一緒に入れた道具が入る。引き出しからリュックサックへ矢印があり、「案件ファイルに移すと、持ち運べる」と書いてある。右は、扉の開いたロッカー。専用ロッカー（アカウント）で、自分のアカウントに登録した道具が入る。いちばん下に作業場の箱が2つある。「手元で動かす」と「クラウドで動かす」。机の引き出しからの矢印は「手元で動かす」にだけ向かう。リュックサックからの矢印は両方に向かう。ロッカーからの矢印は点線で両方に向かい、どちらで使えるかは会社によって違う。">
 <defs>
 <style>.t{font-family:'Zen Kurenaido','Hiragino Sans','Yu Gothic','Noto Sans JP',sans-serif;font-size:17px;font-weight:700;fill:#2b2b2b}.s{font-family:'Zen Kurenaido','Hiragino Sans','Yu Gothic','Noto Sans JP',sans-serif;font-size:13px;fill:#5a554c}.n{font-family:'Zen Kurenaido','Hiragino Sans','Yu Gothic','Noto Sans JP',sans-serif;font-size:13px;font-weight:700;fill:#2b2b2b}.a{fill:none;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}.k{font-family:'Zen Kurenaido','Hiragino Sans','Yu Gothic','Noto Sans JP',sans-serif;font-size:9px;font-weight:700;fill:#2d5a27}</style>
 <!-- 約束ごとを書いた紙（30×40） -->
@@ -139,6 +139,6 @@
 <text class="s" x="170" y="498" text-anchor="middle">引き出しの道具が使える</text>
 <rect x="330" y="450" width="280" height="62" rx="10" fill="#f8e4da" stroke="#a34f2f" stroke-width="2"/>
 <text class="t" x="470" y="477" text-anchor="middle">クラウドで動かす</text>
-<text class="s" x="470" y="498" text-anchor="middle">引き出しの道具は届かない</text>
-<text class="s" x="610" y="534" text-anchor="end">点線は「どちらに届くかは、会社によって違う」</text>
+<text class="s" x="470" y="498" text-anchor="middle">引き出しの道具は使えない</text>
+<text class="s" x="610" y="534" text-anchor="end">点線は「どちらで使えるかは、会社によって違う」</text>
 </svg>
