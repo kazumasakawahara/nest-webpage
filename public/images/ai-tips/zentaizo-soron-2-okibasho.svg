@@ -1,0 +1,123 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 640 430" width="640" height="430" role="img" aria-label="道具の置き場所を3つの絵で表した図。上に道具の見本が3つ並ぶ。約束ごとを書いた紙、スキル（レシピカード）、外のサービスにつなぐ線。左の絵は、ノートパソコンをのせた机。開いた引き出しに3つの道具が入っている。机の引き出し（手元のパソコン）で、手元の仕事でだけ使える。中央の絵は、扉の開いたロッカー。棚に3つの道具が入り、扉に会員証が下がっている。専用ロッカー（アカウント）で、届く先は会社によって違う。右の絵は、口の開いたリュックサック。3つの道具が入っている。案件ファイル（リポジトリ）で、仕事と一緒に持ち運べる。">
+<defs>
+<style>.t{font-family:'Zen Kurenaido','Hiragino Sans','Yu Gothic','Noto Sans JP',sans-serif;font-size:17px;font-weight:700;fill:#2b2b2b}.s{font-family:'Zen Kurenaido','Hiragino Sans','Yu Gothic','Noto Sans JP',sans-serif;font-size:13px;fill:#5a554c}.n{font-family:'Zen Kurenaido','Hiragino Sans','Yu Gothic','Noto Sans JP',sans-serif;font-size:13px;font-weight:700;fill:#2b2b2b}.k{font-family:'Zen Kurenaido','Hiragino Sans','Yu Gothic','Noto Sans JP',sans-serif;font-size:9px;font-weight:700;fill:#2d5a27}</style>
+<!-- 約束ごとを書いた紙（30×40） -->
+<g id="kami">
+  <path d="M0 0 H22 L30 8 V40 H0 Z" fill="#ffffff" stroke="#6b655a" stroke-width="1.6" stroke-linejoin="round"/>
+  <path d="M22 0 V8 H30" fill="none" stroke="#6b655a" stroke-width="1.6" stroke-linejoin="round"/>
+  <path d="M5 13 H25 M5 20 H25 M5 27 H25 M5 34 H18" stroke="#9a9388" stroke-width="1.6" stroke-linecap="round"/>
+</g>
+<!-- スキル：レシピカード（38×28） -->
+<g id="card">
+  <rect width="38" height="28" rx="3" fill="#fde9c8" stroke="#a3742f" stroke-width="1.6"/>
+  <path d="M0.8 3 a2.2 2.2 0 0 1 2.2 -2.2 H35 a2.2 2.2 0 0 1 2.2 2.2 V9 H0.8 Z" fill="#e8a94f"/>
+  <circle cx="7" cy="16" r="1.6" fill="#a3742f"/><path d="M12 16 H32" stroke="#a3742f" stroke-width="1.6" stroke-linecap="round"/>
+  <circle cx="7" cy="22" r="1.6" fill="#a3742f"/><path d="M12 22 H27" stroke="#a3742f" stroke-width="1.6" stroke-linecap="round"/>
+</g>
+<!-- 外のサービスにつなぐ線（幅30×高さ42。上がプラグ） -->
+<g id="sen">
+  <path d="M15 20 C15 30 3 28 5 36 C6 41 14 42 24 40" fill="none" stroke="#2d5a27" stroke-width="3.2" stroke-linecap="round"/>
+  <rect x="8" y="8" width="14" height="13" rx="3" fill="#3f7a37" stroke="#2d5a27" stroke-width="1.4"/>
+  <path d="M12 8 V1.5 M18 8 V1.5" stroke="#6b655a" stroke-width="2.4" stroke-linecap="round"/>
+</g>
+</defs>
+<rect width="640" height="430" fill="#faf6ef"/>
+
+<!-- 道具の見本 -->
+<rect x="20" y="14" width="600" height="60" rx="10" fill="#ffffff" stroke="#d9d2c4" stroke-width="1.5"/>
+<text class="n" x="38" y="49">道具</text>
+<use xlink:href="#kami" href="#kami" x="82" y="24"/><text class="s" x="120" y="49">約束ごとを書いた紙</text>
+<use xlink:href="#card" href="#card" x="262" y="30"/><text class="s" x="308" y="49">スキル（レシピカード）</text>
+<use xlink:href="#sen" href="#sen" x="468" y="23"/><text class="s" x="504" y="49">外につなぐ線</text>
+
+<!-- 左：机と引き出し -->
+<g>
+  <ellipse cx="115" cy="318" rx="92" ry="6" fill="#ece5d6"/>
+  <!-- ノートパソコン -->
+  <path d="M48 176 L54 140 H104 L110 176 Z" fill="#dfe6ea" stroke="#5f6b73" stroke-width="1.8" stroke-linejoin="round"/>
+  <path d="M59 146 H99 L103 170 H55 Z" fill="#ffffff" stroke="#5f6b73" stroke-width="1.2" stroke-linejoin="round"/>
+  <path d="M40 176 H118 L122 182 H36 Z" fill="#c8d1d6" stroke="#5f6b73" stroke-width="1.8" stroke-linejoin="round"/>
+  <!-- 天板 -->
+  <rect x="22" y="182" width="186" height="13" rx="3" fill="#d2b083" stroke="#7a5a34" stroke-width="2"/>
+  <!-- 脚 -->
+  <rect x="32" y="195" width="11" height="122" fill="#c9a77a" stroke="#7a5a34" stroke-width="2"/>
+  <!-- 袖（引き出しの箱） -->
+  <rect x="112" y="195" width="88" height="122" fill="#c9a77a" stroke="#7a5a34" stroke-width="2"/>
+  <rect x="120" y="274" width="72" height="35" rx="2" fill="#d2b083" stroke="#7a5a34" stroke-width="1.6"/>
+  <path d="M146 290 H166" stroke="#7a5a34" stroke-width="3" stroke-linecap="round"/>
+  <!-- 開いた引き出しの口 -->
+  <rect x="120" y="200" width="72" height="20" fill="#5e4526"/>
+  <!-- 引き出しの中（手前に出ている） -->
+  <path d="M122 216 H190 L212 250 H100 Z" fill="#efe3cb" stroke="#7a5a34" stroke-width="1.8" stroke-linejoin="round"/>
+  <!-- 中の道具 -->
+  <use xlink:href="#kami" href="#kami" x="110" y="208"/>
+  <use xlink:href="#card" href="#card" x="137" y="220"/>
+  <use xlink:href="#sen" href="#sen" x="174" y="207"/>
+  <!-- 引き出しの前板 -->
+  <rect x="98" y="248" width="116" height="34" rx="3" fill="#dcbc8f" stroke="#7a5a34" stroke-width="2"/>
+  <path d="M144 265 H168" stroke="#7a5a34" stroke-width="3.2" stroke-linecap="round"/>
+</g>
+
+<!-- 中央：ロッカー -->
+<g>
+  <ellipse cx="322" cy="318" rx="74" ry="6" fill="#ece5d6"/>
+  <!-- 本体 -->
+  <rect x="278" y="112" width="96" height="205" rx="4" fill="#dfe6ea" stroke="#5f6b73" stroke-width="2"/>
+  <rect x="286" y="120" width="80" height="189" fill="#f6f8f9" stroke="#5f6b73" stroke-width="1.4"/>
+  <path d="M286 186 H366 M286 250 H366" stroke="#5f6b73" stroke-width="2"/>
+  <!-- 棚の道具 -->
+  <use xlink:href="#kami" href="#kami" x="311" y="144"/>
+  <use xlink:href="#card" href="#card" x="307" y="220"/>
+  <use xlink:href="#sen" href="#sen" x="311" y="262"/>
+  <!-- 開いた扉 -->
+  <path d="M278 112 L246 126 V328 L278 317 Z" fill="#c8d1d6" stroke="#5f6b73" stroke-width="2" stroke-linejoin="round"/>
+  <path d="M254 142 L270 136 M254 150 L270 144 M254 158 L270 152" stroke="#5f6b73" stroke-width="1.6" stroke-linecap="round"/>
+  <!-- 会員証 -->
+  <path d="M262 176 V192" stroke="#6b655a" stroke-width="1.4"/>
+  <rect x="249" y="192" width="26" height="34" rx="3" fill="#e3efdf" stroke="#2d5a27" stroke-width="1.6"/>
+  <circle cx="262" cy="203" r="4" fill="#2d5a27"/>
+  <path d="M254 214 H270 M254 220 H266" stroke="#2d5a27" stroke-width="1.5" stroke-linecap="round"/>
+</g>
+
+<!-- 右：リュックサック -->
+<g>
+  <ellipse cx="520" cy="318" rx="80" ry="6" fill="#ece5d6"/>
+  <!-- 肩ひも -->
+  <path d="M466 190 C446 220 448 280 468 304" fill="none" stroke="#2d5a27" stroke-width="7" stroke-linecap="round"/>
+  <path d="M574 190 C594 220 592 280 572 304" fill="none" stroke="#2d5a27" stroke-width="7" stroke-linecap="round"/>
+  <!-- 持ち手 -->
+  <path d="M500 176 C500 160 486 168 486 180" fill="none" stroke="#2d5a27" stroke-width="5" stroke-linecap="round"/>
+  <!-- 開いた口（奥） -->
+  <path d="M468 196 C468 168 572 168 572 196 Z" fill="#3f5f3a" stroke="#2d5a27" stroke-width="2" stroke-linejoin="round"/>
+  <!-- 中の道具 -->
+  <use xlink:href="#kami" href="#kami" x="478" y="134"/>
+  <use xlink:href="#card" href="#card" x="502" y="150"/>
+  <use xlink:href="#sen" href="#sen" x="540" y="136"/>
+  <!-- 本体 -->
+  <path d="M464 198 C464 186 576 186 576 198 L582 296 C582 310 572 316 558 316 H482 C468 316 458 310 458 296 Z" fill="#8fb886" stroke="#2d5a27" stroke-width="2.2" stroke-linejoin="round"/>
+  <!-- 前ポケット -->
+  <path d="M478 250 H562 V292 C562 300 556 304 548 304 H492 C484 304 478 300 478 292 Z" fill="#a7c99f" stroke="#2d5a27" stroke-width="1.8" stroke-linejoin="round"/>
+  <path d="M478 262 H562" stroke="#2d5a27" stroke-width="1.6" stroke-dasharray="4 3"/>
+  <!-- 名札 -->
+  <rect x="484" y="210" width="72" height="24" rx="3" fill="#ffffff" stroke="#2d5a27" stroke-width="1.5"/>
+  <text class="k" x="520" y="227" text-anchor="middle">案件ファイル</text>
+  <!-- 動きの線 -->
+  <path d="M598 214 H616 M602 236 H622 M598 258 H616" stroke="#8a8275" stroke-width="2.2" stroke-linecap="round"/>
+</g>
+
+<!-- 名前と届く先 -->
+<text class="t" x="115" y="350" text-anchor="middle">机の引き出し</text>
+<text class="s" x="115" y="370" text-anchor="middle">手元のパソコン</text>
+<rect x="22" y="382" width="186" height="30" rx="15" fill="#f1ece2" stroke="#8a8275" stroke-width="1.5"/>
+<text class="n" x="115" y="402" text-anchor="middle">手元の仕事でだけ使える</text>
+
+<text class="t" x="322" y="350" text-anchor="middle">専用ロッカー</text>
+<text class="s" x="322" y="370" text-anchor="middle">アカウント</text>
+<rect x="226" y="382" width="192" height="30" rx="15" fill="#ffffff" stroke="#8a8275" stroke-width="1.5" stroke-dasharray="5 4"/>
+<text class="n" x="322" y="402" text-anchor="middle">届く先は会社によって違う</text>
+
+<text class="t" x="525" y="350" text-anchor="middle">案件ファイル</text>
+<text class="s" x="525" y="370" text-anchor="middle">リポジトリ</text>
+<rect x="432" y="382" width="186" height="30" rx="15" fill="#e3efdf" stroke="#2d5a27" stroke-width="1.5"/>
+<text class="n" x="525" y="402" text-anchor="middle">仕事と一緒に持ち運べる</text>
+</svg>
