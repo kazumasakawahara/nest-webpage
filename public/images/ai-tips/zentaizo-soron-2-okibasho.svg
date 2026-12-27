@@ -113,7 +113,7 @@
 
 <text class="t" x="322" y="350" text-anchor="middle">専用ロッカー</text>
 <text class="s" x="322" y="370" text-anchor="middle">アカウント</text>
-<rect x="226" y="382" width="192" height="30" rx="15" fill="#ffffff" stroke="#8a8275" stroke-width="1.5" stroke-dasharray="5 4"/>
+<rect x="218" y="382" width="208" height="30" rx="15" fill="#ffffff" stroke="#8a8275" stroke-width="1.5" stroke-dasharray="5 4"/>
 <text class="n" x="322" y="402" text-anchor="middle">使える場所は会社によって違う</text>
 
 <text class="t" x="525" y="350" text-anchor="middle">案件ファイル</text>
