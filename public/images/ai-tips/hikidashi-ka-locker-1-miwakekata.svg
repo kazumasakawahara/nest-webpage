@@ -1,0 +1,41 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 420" width="640" height="420" role="img" aria-label="設定の「プラグイン」の一覧を描いた図。道具が4つ並び、名前の下に小さな文字がある。上の2つは、filesystem（ローカル開発・ローカル MCP サーバー）と Control Chrome（デスクトップ拡張機能）で、机の引き出しにあたり、このパソコンの中だけで使える。下の2つは、Gmail（コネクタ・提供元：Google）と Google Calendar（コネクタ・提供元：Google）で、専用ロッカーにあたり、スマホでも使える。">
+<defs><style>.h{font-family:'Zen Kurenaido','Hiragino Sans','Yu Gothic','Noto Sans JP',sans-serif;font-size:17px;font-weight:700;fill:#5a554c}.t{font-family:'Zen Kurenaido','Hiragino Sans','Yu Gothic','Noto Sans JP',sans-serif;font-size:19px;font-weight:700;fill:#2b2b2b}.s{font-family:'Zen Kurenaido','Hiragino Sans','Yu Gothic','Noto Sans JP',sans-serif;font-size:15px;font-weight:700}.p{font-family:'Zen Kurenaido','Hiragino Sans','Yu Gothic','Noto Sans JP',sans-serif;font-size:20px;font-weight:700}.q{font-family:'Zen Kurenaido','Hiragino Sans','Yu Gothic','Noto Sans JP',sans-serif;font-size:15px;fill:#5a554c}</style></defs>
+<rect width="640" height="420" fill="#faf6ef"/>
+<!-- 設定の画面 -->
+<rect x="16" y="14" width="608" height="392" rx="14" fill="#ffffff" stroke="#d9d2c4" stroke-width="2"/>
+<circle cx="38" cy="38" r="5" fill="#d9d2c4"/><circle cx="56" cy="38" r="5" fill="#d9d2c4"/><circle cx="74" cy="38" r="5" fill="#d9d2c4"/>
+<text class="h" x="98" y="44">設定　›　プラグイン</text>
+<path d="M16 60 H624" stroke="#d9d2c4" stroke-width="2"/>
+
+<!-- このパソコンの中 -->
+<rect x="28" y="72" width="584" height="156" rx="10" fill="#f6efe2" stroke="#c9a77a" stroke-width="1.5"/>
+<rect x="44" y="90" width="44" height="44" rx="9" fill="#ffffff" stroke="#8a8275" stroke-width="1.8"/>
+<path d="M54 104 H78 M54 112 H78 M54 120 H70" stroke="#8a8275" stroke-width="2" stroke-linecap="round"/>
+<text class="t" x="102" y="109">filesystem</text>
+<text class="s" x="102" y="131" fill="#7a5a34">ローカル開発・ローカル MCP サーバー</text>
+<path d="M44 150 H372" stroke="#e2d6bf" stroke-width="1.5"/>
+<rect x="44" y="166" width="44" height="44" rx="9" fill="#ffffff" stroke="#8a8275" stroke-width="1.8"/>
+<circle cx="66" cy="188" r="11" fill="none" stroke="#8a8275" stroke-width="2"/><circle cx="66" cy="188" r="4" fill="#8a8275"/>
+<text class="t" x="102" y="185">Control Chrome</text>
+<text class="s" x="102" y="207" fill="#7a5a34">デスクトップ拡張機能</text>
+<path d="M392 90 V210" stroke="#7a5a34" stroke-width="2.4" stroke-linecap="round"/>
+<path d="M392 150 H404" stroke="#7a5a34" stroke-width="2.4" stroke-linecap="round"/>
+<text class="p" x="414" y="146" fill="#7a5a34">机の引き出し</text>
+<text class="q" x="414" y="170">このパソコンの中だけ</text>
+
+<!-- アカウントの側 -->
+<rect x="28" y="238" width="584" height="156" rx="10" fill="#e9f2e5" stroke="#8fb886" stroke-width="1.5"/>
+<rect x="44" y="256" width="44" height="44" rx="9" fill="#ffffff" stroke="#2d5a27" stroke-width="1.8"/>
+<path d="M53 268 H79 V288 H53 Z M53 268 L66 280 L79 268" fill="none" stroke="#2d5a27" stroke-width="2" stroke-linejoin="round"/>
+<text class="t" x="102" y="275">Gmail</text>
+<text class="s" x="102" y="297" fill="#2d5a27">コネクタ・提供元：Google</text>
+<path d="M44 316 H372" stroke="#cfe0c9" stroke-width="1.5"/>
+<rect x="44" y="332" width="44" height="44" rx="9" fill="#ffffff" stroke="#2d5a27" stroke-width="1.8"/>
+<path d="M54 344 H78 V366 H54 Z M54 351 H78 M60 340 V346 M72 340 V346" fill="none" stroke="#2d5a27" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+<text class="t" x="102" y="351">Google Calendar</text>
+<text class="s" x="102" y="373" fill="#2d5a27">コネクタ・提供元：Google</text>
+<path d="M392 256 V376" stroke="#2d5a27" stroke-width="2.4" stroke-linecap="round"/>
+<path d="M392 316 H404" stroke="#2d5a27" stroke-width="2.4" stroke-linecap="round"/>
+<text class="p" x="414" y="312" fill="#2d5a27">専用ロッカー</text>
+<text class="q" x="414" y="336">スマホでも使える</text>
+</svg>
