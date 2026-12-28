@@ -1,4 +1,4 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 366" width="640" height="366" role="img" aria-label="道具の置き場所は3つ。机の引き出し（手元のパソコン）からの矢印は「手元で動かす」だけに届く。専用ロッカー（アカウント）と案件ファイル（リポジトリ）からの矢印は「手元で動かす」と「クラウドで動かす」の両方に届く。案件ファイルの矢印は点線で、例外があることを表している図">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 366" width="640" height="366" role="img" aria-label="道具の置き場所は3つ。机の引き出し（手元のパソコン）からの矢印は「手元で動かす」だけに向かう。専用ロッカー（アカウント）と案件ファイル（リポジトリ）からの矢印は「手元で動かす」と「クラウドで動かす」の両方に向かう。案件ファイルの矢印は点線で、例外があることを表している図">
 <defs><style>.t{font-family:'Zen Kurenaido', 'Hiragino Sans', 'Yu Gothic', 'Noto Sans JP', sans-serif;font-size:17px;font-weight:700;fill:#2b2b2b}.s{font-family:'Zen Kurenaido', 'Hiragino Sans', 'Yu Gothic', 'Noto Sans JP', sans-serif;font-size:13px;fill:#5a554c}.a{fill:none;stroke:#6b655a;stroke-width:2}</style>
 <marker id="ah" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M2 1 L8 5 L2 9" fill="none" stroke="#6b655a" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></marker></defs>
 <rect width="640" height="366" fill="#faf6ef"/>
@@ -10,7 +10,7 @@
 <path d="M370 102 L370 246" class="a" marker-end="url(#ah)"/>
 <path d="M490 102 L490 192 L250 192 L250 246" class="a" stroke-dasharray="6 5" marker-end="url(#ah)"/>
 <path d="M580 102 L580 246" class="a" stroke-dasharray="6 5" marker-end="url(#ah)"/>
-<rect x="30" y="250" width="280" height="76" rx="10" fill="#f8e4da" stroke="#a34f2f" stroke-width="2"/><text class="t" x="170" y="283" text-anchor="middle">手元で動かす</text><text class="s" x="170" y="305" text-anchor="middle">すべての道具が届く</text>
-<rect x="330" y="250" width="280" height="76" rx="10" fill="#f8e4da" stroke="#a34f2f" stroke-width="2"/><text class="t" x="470" y="283" text-anchor="middle">クラウドで動かす</text><text class="s" x="470" y="305" text-anchor="middle">引き出しの道具は届かない</text>
-<text class="s" x="610" y="350" text-anchor="end">点線は「原則として届くが、例外がある」</text>
+<rect x="30" y="250" width="280" height="76" rx="10" fill="#f8e4da" stroke="#a34f2f" stroke-width="2"/><text class="t" x="170" y="283" text-anchor="middle">手元で動かす</text><text class="s" x="170" y="305" text-anchor="middle">すべての道具が使える</text>
+<rect x="330" y="250" width="280" height="76" rx="10" fill="#f8e4da" stroke="#a34f2f" stroke-width="2"/><text class="t" x="470" y="283" text-anchor="middle">クラウドで動かす</text><text class="s" x="470" y="305" text-anchor="middle">引き出しの道具は使えない</text>
+<text class="s" x="610" y="350" text-anchor="end">点線は「原則として使えるが、例外がある」</text>
 </svg>
