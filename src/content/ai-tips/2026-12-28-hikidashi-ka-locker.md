@@ -33,12 +33,12 @@ Claude（Fable 5.2、2026年12月28日）の答えは、机の引き出しでし
 
 ## 見分けるのは、名前の下の小さな文字
 
-<figure class="mockup mockup--wide">
-  <img src="/images/ai-tips/hikidashi-ka-locker-1-miwakekata.svg" alt="設定の「プラグイン」の一覧を描いた図。道具が4つ並び、名前の下に小さな文字がある。上の2つは、filesystem（ローカル開発・ローカル MCP サーバー）と Control Chrome（デスクトップ拡張機能）で、机の引き出しにあたり、このパソコンの中だけで使える。下の2つは、Gmail（コネクタ・提供元：Google）と Google Calendar（コネクタ・提供元：Google）で、専用ロッカーにあたり、スマホでも使える。" width="640" height="420" loading="lazy" decoding="async" />
-  <figcaption>▲ 名前の下の小さな文字が、置き場所を教えてくれる（私の画面をもとに描いた図）</figcaption>
+<figure class="mockup mockup--full mockup--shot">
+  <img src="/images/ai-tips/hikidashi-ka-locker-2-gamen.png" alt="Claude のデスクトップアプリの、設定の「プラグイン」の一覧。Control Chrome と Control your Mac の下には「デスクトップ拡張機能」、excalidraw、filesystem、firecrawl-mcp、github の下には「ローカル開発・ローカル MCP サーバー」、Exa と Gmail の下には「コネクタ・提供元」と書かれている。" width="960" height="1218" loading="lazy" decoding="async" />
+  <figcaption>▲ 私の画面。引き出しの道具もロッカーの道具も、同じ一覧に並んでいる（2026年12月28日）</figcaption>
 </figure>
 
-設定の「プラグイン」の一覧では、どの道具にも、名前の下に小さな文字が付いています。私の画面にあったのは、次の三種類でした。
+設定の「プラグイン」の一覧では、どの道具にも、名前の下に小さな文字が付いています。github のように同じ名前が並んでいても、見るのは名前の下の文字です。私の画面で多かったのは、次の三種類でした。
 
 | 名前の下の文字 | 私の画面での例 | 置き場所 | 使える場所 |
 |---|---|---|---|
@@ -47,6 +47,11 @@ Claude（Fable 5.2、2026年12月28日）の答えは、机の引き出しでし
 | コネクタ・提供元：○○ | Gmail、Google Calendar | 専用ロッカー | ブラウザでも、スマホでも |
 
 「ローカル」は、手元という意味です。「ローカル」か「デスクトップ」と書いてあれば、パソコンの中。「コネクタ」と書いてあれば、アカウントの側。覚えるのは、これだけで足ります。
+
+<figure class="mockup mockup--wide">
+  <img src="/images/ai-tips/hikidashi-ka-locker-1-miwakekata.svg" alt="設定の「プラグイン」の一覧を描いた図。道具が4つ並び、名前の下に小さな文字がある。上の2つは、filesystem（ローカル開発・ローカル MCP サーバー）と Control Chrome（デスクトップ拡張機能）で、机の引き出しにあたり、このパソコンの中だけで使える。下の2つは、Gmail（コネクタ・提供元：Google）と Google Calendar（コネクタ・提供元：Google）で、専用ロッカーにあたり、スマホでも使える。" width="640" height="420" loading="lazy" decoding="async" />
+  <figcaption>▲ 名前の下の小さな文字が、置き場所を教えてくれる（上の画面を、置き場所ごとに描き直した図）</figcaption>
+</figure>
 
 公式の説明にも、同じ区別があります。パソコンの上で動く道具は、デスクトップアプリなどパソコンの中でだけ使え、ブラウザとスマホでは使えません。コネクタは、追加の設定なしに、ブラウザでもスマホでも使えます（[When to use desktop and web connectors](https://support.claude.com/en/articles/11725091-when-to-use-desktop-and-web-connectors)、2026年12月28日確認）。画面の文字がどちらにあたるかは、私の画面の表示から読み取りました。
 
