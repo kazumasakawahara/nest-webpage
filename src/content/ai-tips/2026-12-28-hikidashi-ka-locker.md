@@ -33,6 +33,15 @@ Claude（Fable 5.2、2026年12月28日）の答えは、机の引き出しでし
 
 ## 見分けるのは、名前の下の小さな文字
 
+この一覧は、デスクトップアプリの「設定」の中にあります。設定を開くと、左に項目が並びます。その中の「プラグイン」を選ぶと、右に一覧が出ます。
+
+<figure class="mockup mockup--shot">
+  <img src="/images/ai-tips/hikidashi-ka-locker-3-settei.png" alt="Claude のデスクトップアプリの設定の画面の左側。アカウント、請求、使用量、外観、マイ Claude、機能、通知、プライバシー、ウェルビーイング、プラグイン、Code、デスクトップアプリの順に項目が並び、「プラグイン」が選ばれている。" width="432" height="1154" loading="lazy" decoding="async" />
+  <figcaption>▲ 設定の左に並ぶ項目から、「プラグイン」を選ぶ</figcaption>
+</figure>
+
+「プラグイン」を選ぶと、右にこう並びます。
+
 <figure class="mockup mockup--full mockup--shot">
   <img src="/images/ai-tips/hikidashi-ka-locker-2-gamen.png" alt="Claude のデスクトップアプリの、設定の「プラグイン」の一覧。Control Chrome と Control your Mac の下には「デスクトップ拡張機能」、excalidraw、filesystem、firecrawl-mcp、github の下には「ローカル開発・ローカル MCP サーバー」、Exa と Gmail の下には「コネクタ・提供元」と書かれている。" width="960" height="1218" loading="lazy" decoding="async" />
   <figcaption>▲ 私の画面。引き出しの道具もロッカーの道具も、同じ一覧に並んでいる（2026年12月28日）</figcaption>
