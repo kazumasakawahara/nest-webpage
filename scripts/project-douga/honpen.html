@@ -1,0 +1,446 @@
+<!doctype html>
+<html lang="ja">
+<meta charset="utf-8">
+<!-- 教えてAIさん「プロジェクト」の解説動画。window.setup(timeline) のあと window.render(秒) で、その時刻の絵にする（koma.mjs がコマを撮る）。
+     場面は <section data-scene="名前">。中の要素は data-at="区切り番号"（場面の中で0から数える。"2+1.5" は1.5秒あと、"2@0.5" は区切りの半分、"e" は場面の終わり）で出す。
+     data-fx は出方（fade / up / pop / left / right）、data-out は消える時刻、data-on="始,終" はその間だけ .on が付く。
+     画面写真は .win の中の .cam を data-cam='[["時刻",x0,y0,x1,y1],…]'（写真の中の範囲）で寄せる。 -->
+<style>
+  @font-face{font-family:'Maru';font-weight:500;src:url('FONTS/zen-maru-gothic-japanese-500-normal.woff2') format('woff2');}
+  @font-face{font-family:'Maru';font-weight:700;src:url('FONTS/zen-maru-gothic-japanese-700-normal.woff2') format('woff2');}
+  @font-face{font-family:'Maru';font-weight:900;src:url('FONTS/zen-maru-gothic-japanese-900-normal.woff2') format('woff2');}
+  @font-face{font-family:'Maru';font-weight:500;src:url('FONTS/zen-maru-gothic-latin-500-normal.woff2') format('woff2');unicode-range:U+0000-00FF;}
+  @font-face{font-family:'Maru';font-weight:700;src:url('FONTS/zen-maru-gothic-latin-700-normal.woff2') format('woff2');unicode-range:U+0000-00FF;}
+  @font-face{font-family:'Maru';font-weight:900;src:url('FONTS/zen-maru-gothic-latin-900-normal.woff2') format('woff2');unicode-range:U+0000-00FF;}
+  :root{--ink:#2a2620;--g9:#1a3d18;--g7:#2d5a27;--g5:#4a8c3f;--g1:#e8efe6;--t7:#8c4326;--t5:#a34f2f;--t1:#f9e8df;--ki:#e9b949;--shiro:#fffdf8;--bg:#faf6ef}
+  html,body{margin:0;width:1920px;height:1080px;overflow:hidden;background:var(--bg);font-family:'Maru',sans-serif;color:var(--ink);font-weight:700;word-break:auto-phrase}
+  *{box-sizing:border-box}
+  section{position:absolute;inset:0;background:var(--bg);display:none}
+  .a{position:absolute}
+  .card{position:absolute;background:var(--shiro);border:6px solid var(--g7);border-radius:28px;box-shadow:0 8px 0 rgba(45,90,39,.16)}
+  .card.t{border-color:var(--t5);box-shadow:0 8px 0 rgba(163,79,47,.16)}
+  .pill{display:inline-block;background:var(--g7);color:var(--shiro);border-radius:999px;padding:4px 26px;white-space:nowrap}
+  .pill.t{background:var(--t5)} .pill.k{background:var(--ki);color:var(--ink)}
+  .big{font-weight:900;color:var(--g9);letter-spacing:.02em;line-height:1.45}
+  em{font-style:normal;color:var(--t5)}
+  .en{font-family:'Maru',sans-serif;background:#2b2b2b;color:#f2f2f2;border-radius:10px;padding:2px 16px;font-weight:700;white-space:nowrap}
+  /* 画面写真の窓 */
+  .win{position:absolute;left:120px;top:112px;width:1680px;height:770px;border-radius:24px;border:6px solid var(--g7);background:#1b1b1b;overflow:hidden;box-shadow:0 10px 0 rgba(45,90,39,.18)}
+  .win.hosoi{width:800px}
+  .cam{position:absolute;left:0;top:0;transform-origin:0 0}
+  .cam img{display:block}
+  .ring{position:absolute;border:5px solid #ff7a45;border-radius:12px;box-shadow:0 0 0 5px rgba(255,122,69,.28),0 0 26px rgba(255,122,69,.7)}
+  .lab{position:absolute;background:var(--t5);color:#fff;border-radius:12px;padding:3px 14px;white-space:nowrap;font-weight:700;box-shadow:0 3px 0 rgba(0,0,0,.35)}
+  .nyuu{position:absolute;background:#2d2d2d;color:#f4f4f4;font-weight:500;white-space:nowrap;display:flex;align-items:center}
+  .kami{position:absolute;background:var(--shiro);border:6px solid var(--t5);border-radius:24px;box-shadow:0 10px 0 rgba(163,79,47,.18);padding:30px 40px;font-size:40px;line-height:1.7}
+  .kami h4{margin:0 0 12px;font-size:30px;color:var(--t5);letter-spacing:.08em}
+  .kami p{margin:0;white-space:pre-wrap}
+  /* 上の帯 */
+  #shou{position:absolute;left:40px;top:26px;background:var(--g7);color:var(--bg);font-size:30px;padding:6px 28px;border-radius:999px;letter-spacing:.04em;display:none}
+  #dan{position:absolute;right:40px;top:26px;display:none;gap:10px}
+  #dan span{font-size:26px;padding:6px 20px;border-radius:999px;border:3px solid var(--g7);color:var(--g7);background:var(--shiro)}
+  #dan span.sumi{background:var(--g1)}
+  #dan span.ima{background:var(--t5);border-color:var(--t5);color:#fff}
+  /* 字幕と語り手 */
+  #cap{position:absolute;left:250px;right:60px;bottom:34px;display:flex;justify-content:center}
+  #cap .box{background:rgba(255,253,248,.97);border:4px solid var(--g7);border-radius:22px;padding:12px 38px;font-size:42px;line-height:1.4;box-shadow:0 6px 0 rgba(45,90,39,.18);display:flex;align-items:center;gap:20px;max-width:1560px;text-align:center;text-wrap:balance;word-break:auto-phrase}
+  #cap .who{background:var(--t5);color:#fff;font-size:28px;padding:4px 20px;border-radius:999px;white-space:nowrap}
+  #host{position:absolute;left:52px;bottom:20px;width:150px;height:166px}
+  /* 札（題・章・おわり） */
+  #fuda{position:absolute;inset:0;background:var(--g9);color:var(--bg);display:none}
+  #fuda .in{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:30px;text-align:center}
+  #fuda .sub{font-size:44px;font-weight:500;color:#eea07c;letter-spacing:.12em}
+  #fuda .main{font-size:120px;font-weight:900;letter-spacing:.03em;line-height:1.3}
+  #fuda .ch{font-size:92px;font-weight:900}
+  #fuda .bar{width:200px;height:8px;border-radius:4px;background:var(--ki)}
+  #fuda .foot{font-size:32px;font-weight:500;opacity:.88;line-height:1.7}
+  #fuda .url{font-size:58px;font-weight:900;color:#f6c453;letter-spacing:.03em}
+  .tz{transition:none}
+  .tsu{position:absolute;width:840px;height:330px;padding:26px 36px}
+  .tsu h3{margin:0 0 10px;font-size:46px;font-weight:900;color:var(--g9);display:flex;align-items:center;gap:18px}
+  .tsu h3 b{display:inline-flex;width:62px;height:62px;border-radius:50%;background:var(--g7);color:#fff;align-items:center;justify-content:center;font-size:38px}
+  .tsu p{margin:6px 0 0;font-size:35px;line-height:1.5}
+</style>
+<body>
+
+<!-- ============ 冒頭 ============ -->
+<section data-scene="digest">
+  <div class="card" style="left:110px;top:250px;width:640px;height:330px;padding:28px 34px" data-at="0-0.6" data-fx="up">
+    <div style="font-size:28px;color:var(--g7);letter-spacing:.08em">プロジェクトの会話</div>
+    <div style="margin-top:18px;background:var(--g1);border-radius:18px;padding:22px 26px;font-size:40px;line-height:1.55;height:168px" data-type="0" data-te="0@0.9">来月のお便りの下書きを、
+お願いします。</div>
+    <div class="a pill t" style="right:30px;bottom:22px;font-size:28px" data-at="1" data-fx="pop">送る ↑</div>
+  </div>
+  <svg class="a" style="left:790px;top:300px" width="330" height="260" viewBox="0 0 330 260" data-at="1" data-fx="fade">
+    <path d="M20 130H250" stroke="#a34f2f" stroke-width="12" stroke-linecap="round" stroke-dasharray="4 26"/>
+    <path d="M240 96L300 130L240 164z" fill="#a34f2f"/>
+    <g transform="translate(150 60)"><circle r="46" fill="#fffdf8" stroke="#2d5a27" stroke-width="8"/><path id="hari" d="M0 0V-30" stroke="#2a2620" stroke-width="7" stroke-linecap="round"/><path d="M0 0L16 10" stroke="#2a2620" stroke-width="8" stroke-linecap="round"/><circle r="6" fill="#a34f2f"/></g>
+    <text x="150" y="232" text-anchor="middle" font-size="38" font-weight="700" fill="#8c4326">席を立つ</text>
+  </svg>
+  <div class="card" style="left:1170px;top:170px;width:560px;height:520px;padding:34px 40px" data-at="2" data-fx="pop">
+    <div style="font-size:44px;font-weight:900;color:var(--g9)">来月のお便り</div>
+    <div class="pill t" style="font-size:26px;margin-top:8px">下書き</div>
+    <div style="margin-top:26px;display:grid;gap:20px"><i style="height:18px;border-radius:9px;background:#d9d2c3"></i><i style="height:18px;border-radius:9px;background:#d9d2c3;width:88%"></i><i style="height:18px;border-radius:9px;background:#d9d2c3;width:94%"></i><i style="height:18px;border-radius:9px;background:#d9d2c3;width:60%"></i><i style="height:18px;border-radius:9px;background:#e8efe6;margin-top:14px"></i><i style="height:18px;border-radius:9px;background:#e8efe6;width:80%"></i><i style="height:18px;border-radius:9px;background:#e8efe6;width:90%"></i></div>
+  </div>
+  <div class="a pill k" style="left:1080px;top:150px;font-size:40px;padding:10px 34px;transform:rotate(-5deg)" data-at="3" data-fx="pop">約束は、置いたまま</div>
+  <div class="a pill k" style="left:1420px;top:640px;font-size:40px;padding:10px 34px;transform:rotate(4deg)" data-at="3@0.4" data-fx="pop">見本も、置いたまま</div>
+  <div class="a" style="inset:0;background:rgba(250,246,239,.93)" data-at="4-0.3" data-fx="fade"></div>
+  <div class="a big" style="left:0;right:0;top:330px;text-align:center;font-size:104px" data-at="4" data-fx="up">これが、Claude の<br><em>「プロジェクト」</em>です。</div>
+</section>
+
+<section data-scene="aisatsu">
+  <div class="a" style="left:150px;top:220px;width:420px;height:560px" id="hostBig"></div>
+  <div class="card" style="left:640px;top:150px;width:1140px;padding:26px 44px;font-size:54px;font-weight:900;color:var(--g9)" data-at="0" data-fx="pop">こんにちは。教えてAIさんです。</div>
+  <div class="a" style="left:640px;top:330px;display:flex;align-items:center;gap:22px;font-size:50px" data-at="1" data-fx="up">
+    <span class="pill" style="padding:12px 40px">作る</span><span style="color:var(--t5);font-size:60px">▶</span><span class="pill" style="padding:12px 40px">頼む</span><span style="color:var(--t5);font-size:60px">▶</span><span class="pill" style="padding:12px 40px">直してもらう</span>
+  </div>
+  <div class="a" style="left:640px;top:440px;font-size:36px;color:var(--g7)" data-at="1@0.5" data-fx="fade">実際の画面で、最初から最後まで通します</div>
+  <div class="card t" style="left:640px;top:530px;width:1140px;padding:24px 40px;font-size:42px;line-height:1.6" data-at="2" data-fx="up">題材：事業所が家族に配る<em>「毎月のお便り」</em><br><span data-at="2@0.6" data-fx="fade">プログラムの知識は使いません</span></div>
+  <div class="a" style="left:640px;top:740px;font-size:38px;line-height:1.6" data-at="3" data-fx="up">画面は英語のまま。でも、<em>押す場所は少し</em>です。</div>
+  <div class="a" style="left:640px;top:815px;font-size:27px;font-weight:500;color:#6d675f" data-at="3" data-fx="fade">2026年12月時点の公開ベータ版の内容です。画面の名前や並びは変わることがあります。</div>
+</section>
+
+<!-- ============ 1 プロジェクトとは ============ -->
+<section data-scene="shikumi">
+  <svg class="a" style="left:0;top:0" width="1920" height="1080" viewBox="0 0 1920 1080">
+    <g data-at="1" data-fx="fade"><path d="M330 430H560" stroke="#a34f2f" stroke-width="10" stroke-linecap="round"/><path d="M556 404L602 430L556 456z" fill="#a34f2f"/></g>
+    <g data-at="2" data-fx="fade" stroke="#2d5a27" stroke-width="9" fill="none" stroke-linecap="round"><path d="M1090 430H1180"/><path d="M1180 430V250H1290M1180 430H1290M1180 430V610H1290"/></g>
+    <g data-at="4" data-fx="fade" stroke="#b98a1e" stroke-width="8" fill="none" stroke-linecap="round" stroke-dasharray="2 20"><path d="M1420 800V700M1620 800V700M1520 800V700"/></g>
+  </svg>
+  <div class="a" style="left:110px;top:270px;width:220px;height:260px" id="masA"></div>
+  <div class="a" style="left:110px;top:545px;width:220px;text-align:center;font-size:40px">あなた</div>
+  <div class="card" style="left:610px;top:250px;width:480px;height:360px;padding:22px;text-align:center;border-color:var(--t5)" data-at="0" data-fx="pop">
+    <div style="font-size:42px;font-weight:900;color:var(--t7)">プロジェクトの会話</div>
+    <div class="a" style="left:165px;top:84px;width:150px;height:176px" id="hostUke"></div>
+    <div class="a" style="left:0;right:0;bottom:20px;font-size:27px;white-space:nowrap" data-at="1" data-fx="fade">その場で答えるか、作業に分けるか</div>
+  </div>
+  <div class="a pill t" style="left:770px;top:214px;font-size:34px" data-at="3" data-fx="pop">受付</div>
+  <div data-at="2" data-fx="up">
+    <div class="card" style="left:1300px;top:170px;width:500px;height:150px;padding:22px 30px;font-size:40px">スレッド<div style="font-size:28px;font-weight:500">お便りの下書き</div></div>
+    <div class="card" style="left:1300px;top:350px;width:500px;height:150px;padding:22px 30px;font-size:40px">スレッド<div style="font-size:28px;font-weight:500">会議の資料</div></div>
+    <div class="card" style="left:1300px;top:530px;width:500px;height:150px;padding:22px 30px;font-size:40px">スレッド<div style="font-size:28px;font-weight:500">調べもの</div></div>
+    <div class="a hostS" style="left:1680px;top:186px;width:96px;height:118px"></div><div class="a hostS" style="left:1680px;top:366px;width:96px;height:118px"></div><div class="a hostS" style="left:1680px;top:546px;width:96px;height:118px"></div>
+  </div>
+  <div class="a pill" style="left:1470px;top:126px;font-size:34px" data-at="3@0.45" data-fx="pop">担当</div>
+  <div class="card" style="left:1010px;top:800px;width:790px;height:92px;padding:0 30px;display:flex;align-items:center;gap:18px;font-size:34px;background:#fdf3d7;border-color:#b98a1e;box-shadow:0 8px 0 rgba(185,138,30,.18)" data-at="4" data-fx="up">プロジェクトに置いたもの<span class="pill k" style="font-size:30px">約束</span><span class="pill k" style="font-size:30px">資料</span></div>
+  <div class="a" style="left:500px;top:812px;width:480px;font-size:25px;font-weight:500;color:#6d675f;line-height:1.5" data-at="4@0.5" data-fx="fade">※ 自分のパソコンで動かすスレッドが読むのは、指示（約束）だけです</div>
+  <div class="a big" style="left:110px;top:660px;font-size:66px" data-at="5" data-fx="up">毎回の説明が、<em>いらない</em></div>
+</section>
+
+<!-- ============ 2 始める前に ============ -->
+<section data-scene="junbi">
+  <div class="a big" style="left:120px;top:96px;font-size:60px" data-at="0" data-fx="up">確かめることは、<em>2つ</em></div>
+  <div class="card" style="left:120px;top:210px;width:820px;height:430px;padding:28px 40px" data-at="1" data-fx="up">
+    <div style="font-size:48px;font-weight:900;color:var(--g9)">① プラン</div>
+    <div style="margin-top:20px;display:flex;flex-wrap:wrap;gap:14px;font-size:38px"><span class="pill">Pro</span><span class="pill">Max</span><span class="pill">Ultra</span><span class="pill">Team</span><span class="pill">Enterprise</span></div>
+    <div style="margin-top:20px;font-size:28px;font-weight:500;line-height:1.6" data-at="2" data-fx="fade"><b style="color:var(--t5)">Pro・Max・Ultra は、順番に公開中。</b><br>Team と Enterprise は、組織の管理者がオンにしてから。<br>Enterprise の Lite 席は対象外。</div>
+  </div>
+  <div class="card" style="left:980px;top:210px;width:820px;height:430px;padding:28px 40px" data-at="3" data-fx="up">
+    <div style="font-size:48px;font-weight:900;color:var(--g9)">② 画面の左に Projects</div>
+    <div class="a" style="left:40px;top:120px;width:460px;height:150px;border-radius:16px;overflow:hidden;background:#1b1b1b"><img src="IMG/project-manual-01-list.webp" style="position:absolute;left:-2px;top:-146px;width:2180px"></div>
+    <div class="a" style="left:40px;top:300px;font-size:32px;font-weight:500">見当たらないときは <span class="en">More</span> の中も</div>
+  </div>
+  <div class="card t" style="left:120px;top:680px;width:1680px;height:190px;padding:26px 44px;display:flex;align-items:center;gap:40px" data-at="4" data-fx="up">
+    <div class="en" style="font-size:54px;padding:8px 30px">GitHub</div>
+    <div><div class="big" style="font-size:60px;color:var(--t7)" data-at="5" data-fx="pop">なくて、大丈夫です</div><div style="font-size:32px;font-weight:500" data-at="5@0.3" data-fx="fade">お便りや会議の資料のような、文書の仕事なら</div></div>
+  </div>
+</section>
+
+<!-- ============ 3 通しでやってみる ============ -->
+<section data-scene="s1">
+  <div class="win" data-out="2-0.2"><div class="cam" data-cam='[["0",0,0,1600,741],["0@0.3",0,0,900,412],["1-0.2",760,0,1600,385]]'>
+    <img src="IMG/project-manual-01-list.webp" width="1600" height="741">
+    <div class="ring" style="left:288px;top:6px;width:50px;height:42px" data-at="0@0.38" data-fx="pop" data-out="1"></div>
+    <div class="lab" style="left:350px;top:8px;font-size:22px" data-at="0@0.38" data-fx="fade" data-out="1">ここで Code に切り替え</div>
+    <div class="ring" style="left:6px;top:143px;width:332px;height:42px" data-at="0@0.68" data-fx="pop" data-out="1"></div>
+    <div class="lab" style="left:350px;top:146px;font-size:22px" data-at="0@0.68" data-fx="fade" data-out="1">Projects を開く</div>
+    <div class="ring" style="left:1398px;top:38px;width:168px;height:44px" data-at="1+0.5" data-fx="pop"></div>
+    <div class="lab" style="left:1300px;top:104px;font-size:22px" data-at="1+0.5" data-fx="fade">New project を押す</div>
+  </div></div>
+  <div class="win" data-at="2-0.2" data-fx="fade"><div class="cam" data-cam='[["2-0.2",0,60,1100,560],["2@0.62",150,440,1100,857]]'>
+    <img src="IMG/project-manual-02-new.webp" width="1600" height="857">
+    <div class="nyuu" style="left:123px;top:170px;width:608px;height:42px;font-size:24px;padding-left:8px"><span data-type="2+0.9" data-te="2@0.42">毎月のお便り</span></div>
+    <div class="ring" style="left:60px;top:156px;width:694px;height:68px" data-at="2+0.3" data-fx="pop" data-out="2@0.62"></div>
+    <div class="lab" style="left:64px;top:92px;font-size:24px" data-at="2+0.3" data-fx="fade" data-out="2@0.62">Name：一覧に出る名前</div>
+    <div class="ring" style="left:580px;top:754px;width:174px;height:50px" data-at="2@0.7" data-fx="pop"></div>
+  </div></div>
+  <div class="a" style="inset:0;background:rgba(250,246,239,.985)" data-at="3-0.2" data-fx="fade"></div>
+  <div class="a big" style="left:0;right:0;top:330px;text-align:center;font-size:104px" data-at="3" data-fx="up">入力が必要なのは、<em>名前だけ</em></div>
+  <div class="a" style="left:0;right:0;top:520px;text-align:center;font-size:40px" data-at="3@0.5" data-fx="fade">目標や資料は、あとから足せます</div>
+</section>
+
+<section data-scene="s2">
+  <div class="win" data-out="1-0.2"><div class="cam" data-cam='[["0",0,0,1600,1056],["0@0.45",560,0,1380,376]]'>
+    <img src="IMG/project-manual-03-main.webp" width="1600" height="1056">
+    <div class="ring" style="left:1008px;top:5px;width:48px;height:44px" data-at="0@0.5" data-fx="pop"></div>
+    <div class="lab" style="left:830px;top:66px;font-size:22px" data-at="0@0.5" data-fx="fade">歯車：設定を開く</div>
+  </div></div>
+  <div class="win" data-at="1-0.2" data-fx="fade"><div class="cam" data-cam='[["1-0.2",0,0,1600,735],["1@0.35",200,200,1600,842],["2-0.3",0,150,1400,792]]'>
+    <img src="IMG/project-manual-08-general.webp" width="1600" height="1335">
+    <div class="ring" style="left:296px;top:296px;width:1284px;height:268px" data-at="1@0.4" data-fx="pop"></div>
+    <div class="lab" style="left:700px;top:246px;font-size:26px" data-at="1@0.4" data-fx="fade" data-out="2-0.4">ここに、毎回守ってほしいことを貼る</div>
+  </div></div>
+  <div class="kami" style="left:900px;top:260px;width:860px" data-at="2-0.3" data-fx="up">
+    <h4>約束（Project instructions）に貼る文面の例</h4>
+    <p data-at="2" data-fx="fade">・読むのは利用者さんの家族。</p>
+    <p data-at="2@0.45" data-fx="fade">・やさしい言葉で、一文を短く書く。</p>
+    <p data-at="3" data-fx="fade">・分量は A4 で1枚。</p>
+    <p data-at="3@0.45" data-fx="fade">・材料にないことは書き足さない。</p>
+  </div>
+</section>
+
+<section data-scene="namae">
+  <div class="a big" style="left:0;right:0;top:120px;text-align:center;font-size:84px" data-at="0-0.3" data-fx="up">名前は、<em>書かない</em></div>
+  <div class="card t" style="left:210px;top:300px;width:700px;height:420px;padding:36px 44px;text-align:center" data-at="0@0.35" data-fx="up">
+    <div style="font-size:150px;line-height:1;color:var(--t5);font-weight:900">✕</div>
+    <div style="font-size:44px;margin-top:22px;line-height:1.6">利用者さん・職員の名前<br>健康のこと</div>
+    <div style="font-size:30px;font-weight:500;margin-top:10px">約束にも、資料にも、依頼文にも</div>
+  </div>
+  <div class="card" style="left:1010px;top:300px;width:700px;height:420px;padding:36px 44px;text-align:center" data-at="1" data-fx="up">
+    <div style="font-size:150px;line-height:1;color:var(--g5);font-weight:900">○</div>
+    <div style="font-size:48px;margin-top:22px;line-height:1.6">「利用者さん」「職員」</div>
+    <div style="font-size:30px;font-weight:500;margin-top:10px">と書けば、下書きには足ります</div>
+  </div>
+  <div class="a" style="left:0;right:0;top:770px;text-align:center;font-size:44px" data-at="1@0.55" data-fx="up">名前は、印刷の前に<em>自分の手で</em>入れる</div>
+</section>
+
+<section data-scene="s3">
+  <div class="win"><div class="cam" data-cam='[["0",0,0,1600,1051],["0@0.4",300,0,1300,458]]'>
+    <img src="IMG/project-manual-05-context.webp" width="1600" height="1051">
+    <div class="ring" style="left:616px;top:33px;width:168px;height:58px" data-at="0@0.5" data-fx="pop"></div>
+    <div class="lab" style="left:444px;top:46px;font-size:22px" data-at="0@0.5" data-fx="fade">Context を開く</div>
+    <div class="ring" style="left:996px;top:106px;width:50px;height:50px" data-at="0@0.8" data-fx="pop"></div>
+    <div class="lab" style="left:1060px;top:112px;font-size:22px" data-at="0@0.8" data-fx="fade">＋ から足す</div>
+  </div></div>
+  <div class="a" style="inset:0;background:var(--bg)" data-at="1-0.3" data-fx="fade"></div>
+  <div data-at="1-0.2" data-fx="fade">
+    <div class="a big" style="left:120px;top:110px;font-size:60px">Context に置くもの</div>
+    <div class="card" style="left:120px;top:230px;width:800px;height:300px;padding:32px 40px" data-at="1" data-fx="up"><div style="font-size:52px;font-weight:900;color:var(--g9)">先月のお便り</div><div class="pill k" style="font-size:32px;margin-top:16px" data-at="1@0.55" data-fx="pop">調子と分量の見本になる</div><div style="font-size:28px;font-weight:500;margin-top:18px">名前の入ったものは、名前を消してから</div></div>
+    <div class="card" style="left:1000px;top:230px;width:800px;height:300px;padding:32px 40px" data-at="1@0.25" data-fx="up"><div style="font-size:52px;font-weight:900;color:var(--g9)">来月の行事予定表</div><div style="font-size:30px;font-weight:500;margin-top:22px;line-height:1.6">行事の日付は、ここから拾ってもらう</div></div>
+    <div class="card t" style="left:120px;top:590px;width:1680px;height:270px;padding:30px 44px" data-at="2" data-fx="up">
+      <svg class="a" style="left:40px;top:34px" width="900" height="200" viewBox="0 0 900 200"><rect x="6" y="20" width="250" height="150" rx="16" fill="#e8efe6" stroke="#2d5a27" stroke-width="6"/><text x="131" y="108" text-anchor="middle" font-size="36" font-weight="700" fill="#1a3d18">パソコン</text><path d="M280 95H560" stroke="#a34f2f" stroke-width="10" stroke-linecap="round"/><path d="M556 68L604 95L556 122z" fill="#a34f2f"/><text x="430" y="62" text-anchor="middle" font-size="34" font-weight="700" fill="#8c4326">写しを置く</text><rect x="630" y="20" width="250" height="150" rx="16" fill="#fdf3d7" stroke="#b98a1e" stroke-width="6"/><text x="755" y="108" text-anchor="middle" font-size="36" font-weight="700" fill="#2a2620">Context</text></svg>
+      <div class="a big" style="left:990px;top:54px;font-size:50px;color:var(--t7)" data-at="2@0.5" data-fx="up">パソコンで直したら、<br>置き直す</div>
+    </div>
+  </div>
+</section>
+
+<section data-scene="s4">
+  <div class="win"><div class="cam" data-cam='[["0",0,0,1600,1056],["0@0.4",220,640,1128,1056]]'>
+    <img src="IMG/project-manual-03-main.webp" width="1600" height="1056">
+    <div class="ring" style="left:420px;top:950px;width:612px;height:60px" data-at="0@0.5" data-fx="pop"></div>
+    <div class="lab" style="left:640px;top:890px;font-size:24px" data-at="0@0.5" data-fx="fade">ここに、ふつうの言葉で書く</div>
+  </div></div>
+  <div class="kami" style="left:330px;top:170px;width:1260px;min-height:470px" data-at="1-0.4" data-fx="up" data-out="3-0.2">
+    <h4>頼むときの文面の例</h4>
+    <p data-type="1" data-te="1@0.92">来月のお便りの下書きを作ってください。
+行事は Context の予定表のとおりです。</p>
+    <p data-type="2" data-te="2@0.92" style="margin-top:14px">今月のできごとは、次の3つです。
+・畑でさつまいもを掘った
+・避難訓練をした
+・新しい作業としてシール貼りを始めた</p>
+  </div>
+  <div class="a" style="inset:0;background:rgba(250,246,239,.98)" data-at="3-0.2" data-fx="fade"></div>
+  <div class="a" style="left:0;right:0;top:230px;text-align:center" data-at="3" data-fx="up">
+    <svg width="260" height="230" viewBox="0 0 260 230"><path d="M92 40q-16-18 0-36M130 40q-16-18 0-36M168 40q-16-18 0-36" fill="none" stroke="#b9b3ab" stroke-width="8" stroke-linecap="round"/><path d="M50 70h160v80a56 56 0 0 1-56 56h-48a56 56 0 0 1-56-56z" fill="#fffdf8" stroke="#2d5a27" stroke-width="10"/><path d="M210 92h14a26 26 0 0 1 0 52h-14" fill="none" stroke="#2d5a27" stroke-width="10"/><path d="M30 216h200" stroke="#2d5a27" stroke-width="10" stroke-linecap="round"/></svg>
+    <div class="big" style="font-size:90px;margin-top:24px">送ったら、<em>席を立って</em>構いません</div>
+  </div>
+</section>
+
+<section data-scene="s5">
+  <div class="win" data-out="1-0.2"><div class="cam" data-cam='[["0",0,0,1600,1056],["0@0.4",760,0,1600,385]]'>
+    <img src="IMG/project-manual-03-main.webp" width="1600" height="1056">
+    <div class="ring" style="left:1066px;top:4px;width:340px;height:48px" data-at="0@0.5" data-fx="pop"></div>
+    <div class="lab" style="left:1090px;top:112px;font-size:24px" data-at="0@0.5" data-fx="fade">Overview：スレッドの一覧</div>
+  </div></div>
+  <div data-at="1-0.2" data-fx="fade"><div class="a" style="inset:0;background:var(--bg)"></div>
+  <div class="win hosoi"><div class="cam" data-cam='[["1-0.2",20,330,820,1100],["2-0.2",20,560,820,1330]]'>
+    <img src="IMG/project-manual-04-overview.webp" width="1600" height="1477">
+    <div class="ring" style="left:70px;top:738px;width:130px;height:44px" data-at="2" data-fx="pop"></div>
+  </div></div>
+  <div class="card t" style="left:980px;top:140px;width:820px;height:330px;padding:28px 38px" data-at="1" data-fx="up" data-on="1,2">
+    <span class="en" style="font-size:44px">Waiting on you</span>
+    <div style="font-size:42px;margin-top:20px;line-height:1.5;color:var(--t7);font-weight:900">Claude が、何かを聞いて待っている</div>
+    <div style="font-size:34px;font-weight:500;margin-top:12px" data-at="1@0.65" data-fx="fade">▶ スレッドを開いて、その中で答える</div>
+  </div>
+  <div class="card" style="left:980px;top:520px;width:820px;height:330px;padding:28px 38px" data-at="2" data-fx="up">
+    <span class="en" style="font-size:44px">Idle</span>
+    <div style="font-size:42px;margin-top:20px;line-height:1.5;color:var(--g9);font-weight:900">作業は、終わっている</div>
+    <div style="font-size:34px;font-weight:500;margin-top:12px" data-at="2@0.6" data-fx="fade">▶ 開いて、下書きを読む</div>
+  </div></div>
+</section>
+
+<section data-scene="s6">
+  <div class="win hosoi" data-out="2-0.2"><div class="cam" data-cam='[["0",810,330,1570,1100],["0@0.4",810,760,1570,1477]]'>
+    <img src="IMG/project-manual-04-overview.webp" width="1600" height="1477">
+    <div class="ring" style="left:852px;top:1306px;width:672px;height:82px" data-at="0@0.55" data-fx="pop"></div>
+    <div class="lab" style="left:880px;top:1232px;font-size:28px" data-at="0@0.55" data-fx="fade">スレッドの入力欄</div>
+  </div></div>
+  <div class="win hosoi" data-at="2-0.2" data-fx="fade"><div class="cam" data-cam='[["2-0.2",310,430,1050,1056]]'>
+    <img src="IMG/project-manual-03-main.webp" width="1600" height="1056">
+    <div class="ring" style="left:378px;top:950px;width:654px;height:60px" data-at="2@0.5" data-fx="pop"></div>
+    <div class="lab" style="left:520px;top:880px;font-size:28px" data-at="2@0.5" data-fx="fade">プロジェクトの会話</div>
+  </div></div>
+  <div class="kami" style="left:980px;top:150px;width:820px" data-at="1-0.3" data-fx="up" data-out="2-0.2">
+    <h4>そのスレッドに書く</h4>
+    <p data-type="1" data-te="1@0.9">避難訓練の段落を、
+半分の長さにしてください。</p>
+  </div>
+  <div class="kami" style="left:980px;top:150px;width:820px" data-at="2" data-fx="up">
+    <h4>来月からも同じにしてほしいとき</h4>
+    <p data-type="3" data-te="3@0.9">お便りの最後には、毎回、
+行事の持ち物を書いてください。
+この点をプロジェクトの
+メモリに残してください。</p>
+  </div>
+  <div class="a pill k" style="left:1180px;top:590px;font-size:40px;padding:10px 36px" data-at="3@0.75" data-fx="pop">次の月からも、同じになる</div>
+</section>
+
+<section data-scene="raigetsu">
+  <div class="a big" style="left:0;right:0;top:130px;text-align:center;font-size:80px" data-at="0-0.3" data-fx="up">来月することは、<em>2つ</em>だけ</div>
+  <div class="a" style="left:160px;top:330px;display:grid;grid-template-columns:repeat(4,370px);gap:40px;text-align:center">
+    <div class="card" style="position:relative;height:330px;padding:34px 20px;background:var(--g1)" data-at="0-0.2" data-fx="up"><div style="font-size:50px;font-weight:900;color:var(--g9)">約束</div><div style="font-size:36px;margin-top:40px;font-weight:500">置いたまま</div></div>
+    <div class="card" style="position:relative;height:330px;padding:34px 20px;background:var(--g1)" data-at="0-0.1" data-fx="up"><div style="font-size:50px;font-weight:900;color:var(--g9)">見本</div><div style="font-size:36px;margin-top:40px;font-weight:500">置いたまま</div></div>
+    <div class="card t" style="position:relative;height:330px;padding:34px 20px" data-at="0@0.3" data-fx="pop"><div style="font-size:50px;font-weight:900;color:var(--t7)">予定表</div><div class="pill t" style="font-size:38px;margin-top:36px">入れ替える</div></div>
+    <div class="card t" style="position:relative;height:330px;padding:34px 20px" data-at="0@0.6" data-fx="pop"><div style="font-size:50px;font-weight:900;color:var(--t7)">依頼文</div><div class="pill t" style="font-size:38px;margin-top:36px">書き換える</div></div>
+  </div>
+</section>
+
+<!-- ============ 4 つまずきやすいところ ============ -->
+<section data-scene="tsumazuki">
+  <div class="a big" style="left:0;right:0;top:360px;text-align:center;font-size:96px" data-at="0-0.2" data-fx="up" data-out="1-0.5">先に知っておきたい、<em>4つ</em></div>
+  <div class="card tsu" style="left:110px;top:112px" data-at="1-0.2" data-fx="up" data-on="1,3">
+    <h3><b>1</b>返事をする場所</h3>
+    <p>許可の返事は、<em>そのスレッドの中で</em></p>
+    <p style="font-weight:500;font-size:30px" data-at="2" data-fx="fade">プロジェクトの会話で「進めて」と書いても、<br>スレッドは待ったまま</p>
+  </div>
+  <div class="card tsu" style="left:970px;top:112px" data-at="3-0.2" data-fx="up" data-on="3,5">
+    <h3><b>2</b>約束を直したとき</h3>
+    <p>新しい約束は、<em>次に始まるスレッドから</em></p>
+    <p style="font-weight:500;font-size:30px" data-at="4" data-fx="fade">動いているスレッドには、その中で直接伝える</p>
+  </div>
+  <div class="card tsu" style="left:110px;top:470px" data-at="5-0.2" data-fx="up" data-on="5,7">
+    <h3><b>3</b>使用量</h3>
+    <p>ふつうの使い方より、<em>早く上限に達する</em></p>
+    <p style="font-weight:500;font-size:30px" data-at="6" data-fx="fade">最初は、小さな仕事を1つだけ頼んで様子を見る</p>
+  </div>
+  <div class="card tsu" style="left:970px;top:470px" data-at="7-0.2" data-fx="up" data-on="7,e">
+    <h3><b>4</b>片づけ方</h3>
+    <p style="font-size:31px;font-weight:500">少し止める ▶ <b>一時停止</b>（Pause）<br>終わった仕事 ▶ <b>アーカイブ</b>（Archive）</p>
+    <p style="font-size:35px;color:var(--t5);font-weight:900" data-at="8" data-fx="pop">削除（Delete）は、元に戻せません</p>
+  </div>
+</section>
+
+<!-- ============ 5 今日ためすなら ============ -->
+<section data-scene="kyou">
+  <div class="a big" style="left:120px;top:110px;font-size:60px" data-at="0-0.3" data-fx="up">今日ためすなら</div>
+  <div class="card" style="left:120px;top:240px;width:500px;height:300px;padding:34px;text-align:center" data-at="0" data-fx="up"><div class="pill" style="font-size:30px">1</div><div style="font-size:48px;font-weight:900;color:var(--g9);margin-top:22px;line-height:1.45">名前だけ入れて<br>1つ作る</div></div>
+  <div class="a" style="left:640px;top:350px;font-size:70px;color:var(--t5)" data-at="1" data-fx="fade">▶</div>
+  <div class="card" style="left:710px;top:240px;width:500px;height:300px;padding:34px;text-align:center" data-at="1" data-fx="up"><div class="pill" style="font-size:30px">2</div><div style="font-size:48px;font-weight:900;color:var(--g9);margin-top:22px;line-height:1.45">小さな仕事を<br>1つ頼む</div></div>
+  <div class="a" style="left:1230px;top:350px;font-size:70px;color:var(--t5)" data-at="1@0.3" data-fx="fade">▶</div>
+  <div class="card" style="left:1300px;top:240px;width:500px;height:300px;padding:34px;text-align:center" data-at="1@0.3" data-fx="up"><div class="pill" style="font-size:30px">3</div><div style="font-size:48px;font-weight:900;color:var(--g9);margin-top:22px;line-height:1.45">返ってきた<br>報告を読む</div></div>
+  <div class="a" style="left:120px;top:590px;font-size:40px" data-at="1@0.6" data-fx="fade">約束や資料を足すのは、<em>そのあとで間に合います</em></div>
+  <div class="card t" style="left:120px;top:690px;width:1680px;padding:26px 44px;font-size:56px;font-weight:900;color:var(--t7);text-align:center" data-at="2" data-fx="pop">分からなくなったら、Claude にそのまま聞く</div>
+</section>
+
+<section data-scene="annai">
+  <div class="a" style="left:150px;top:250px;width:380px;height:500px" id="hostBig2"></div>
+  <div class="card" style="left:620px;top:190px;width:1180px;padding:40px 50px" data-at="0-0.2" data-fx="up">
+    <div class="pill t" style="font-size:32px">教えてAIさん</div>
+    <div style="font-size:66px;font-weight:900;color:var(--g9);line-height:1.4;margin-top:22px">AIの事務所の作り方</div>
+    <div style="font-size:42px;margin-top:6px">Claude Code「プロジェクト」画面つきマニュアル</div>
+    <div style="font-size:30px;font-weight:500;margin-top:26px;line-height:1.6" data-at="0@0.5" data-fx="fade">設定の画面や、困ったときの対処も、画面の写真つきで載せています</div>
+    <div style="font-size:50px;font-weight:900;color:var(--t5);margin-top:26px;letter-spacing:.02em" data-at="1" data-fx="up">www.nponest.com/ai-tips/</div>
+  </div>
+</section>
+
+<div id="shou"></div>
+<div id="dan"><span>1 作る</span><span>2 約束</span><span>3 資料</span><span>4 頼む</span><span>5 見る</span><span>6 直す</span></div>
+<div id="host"></div>
+<div id="cap"></div>
+<div id="fuda"><div class="in"></div></div>
+
+<script>
+const $ = (id) => document.getElementById(id);
+const cl = (x) => Math.max(0, Math.min(1, x));
+const ez = (x) => { x = cl(x); return x * x * (3 - 2 * x); };
+const back = (x) => { x = cl(x); const c = 1.70158; return 1 + (c + 1) * Math.pow(x - 1, 3) + c * Math.pow(x - 1, 2); };
+const lerp = (a, b, k) => a + (b - a) * k;
+const seg = (t, a, b) => cl((t - a) / (b - a));
+
+// AIさん人形（語り手）。記事の図（project-manual-repository.svg）と同じ形。口だけ動かす
+const aisan = () => `<svg viewBox="-44 -24 88 138" width="100%" height="100%"><g class="karada"><line x1="0" y1="-10" x2="0" y2="0" stroke="#2d5a27" stroke-width="4" stroke-linecap="round"/><circle cx="0" cy="-14" r="5" fill="#d97757"/><rect x="-34" y="0" width="68" height="58" rx="14" fill="#2d5a27"/><path d="M-20 24q6-7 12 0M8 24q6-7 12 0" fill="none" stroke="#faf6ef" stroke-width="3" stroke-linecap="round"/><ellipse class="kuchi" cx="0" cy="43" rx="9" ry="2" fill="#faf6ef"/><rect x="-26" y="62" width="52" height="46" rx="10" fill="#4a8c3f"/><rect x="-12" y="74" width="24" height="16" rx="4" fill="#e8efe6"/></g></svg>`;
+for (const id of ['host', 'hostBig', 'hostBig2', 'hostUke']) $(id).innerHTML = aisan();
+document.querySelectorAll('.hostS').forEach((e) => e.innerHTML = aisan());
+$('masA').innerHTML = `<svg viewBox="-95 -108 190 246" width="100%" height="100%">MASCOT</svg>`;
+
+const FUDA = {
+  title: `<div class="sub">教えてAIさん</div><div class="main">AIの事務所の作り方</div><div class="bar"></div><div class="sub" style="color:#faf6ef;letter-spacing:.06em">Claude Code「プロジェクト」を、はじめて使う方へ</div>`,
+  ch1: `<div class="sub">1</div><div class="ch">プロジェクトとは</div><div class="bar"></div>`,
+  ch2: `<div class="sub">2</div><div class="ch">始める前に</div><div class="bar"></div>`,
+  ch3: `<div class="sub">3</div><div class="ch">通しでやってみる</div><div class="bar"></div><div class="sub" style="color:#faf6ef;letter-spacing:.06em">毎月のお便りを例に</div>`,
+  ch4: `<div class="sub">4</div><div class="ch">つまずきやすいところ</div><div class="bar"></div>`,
+  ch5: `<div class="sub">5</div><div class="ch">今日ためすなら</div><div class="bar"></div>`,
+  end: `<div class="sub">教えてAIさん ／ NPO法人 nest</div><div class="ch">くわしい説明は、記事で</div><div class="url">www.nponest.com/ai-tips/</div><div class="bar"></div><div class="foot">2026年12月時点の公開ベータ版の内容です。画面の名前や並びは、今後変わることがあります。<br>お便りの例は、説明のために作ったものです。<br>出典：Claude Code 公式ドキュメント「Let Claude coordinate ongoing work with Projects」（2026年12月26日閲覧）</div>`,
+};
+const SHOU = { shikumi: '1　プロジェクトとは', junbi: '2　始める前に', s1: '3　通しでやってみる', s2: '3　通しでやってみる', namae: '3　通しでやってみる', s3: '3　通しでやってみる', s4: '3　通しでやってみる', s5: '3　通しでやってみる', s6: '3　通しでやってみる', raigetsu: '3　通しでやってみる', tsumazuki: '4　つまずきやすいところ', kyou: '5　今日ためすなら', annai: '5　今日ためすなら' };
+const DAN = { s1: 1, s2: 2, namae: 2, s3: 3, s4: 4, s5: 5, s6: 6, raigetsu: 7 };
+const OOKII = { digest: 1, aisatsu: 1, annai: 1 };   // 小さい語り手を出さない場面
+
+let TL, SEC = [], EL = [], CAM = [], TYPE = [], ON = [];
+window.setup = (tl) => {
+  TL = tl;
+  const by = {}; tl.chunks.forEach((c) => (by[c.scene] ??= []).push(c));
+  const sc = Object.fromEntries(tl.scenes.map((s) => [s.name, s]));
+  const tm = (name, spec) => { const m = /^(\d+|e)(?:([+@-])([\d.]+))?$/.exec(spec.trim()); if (!m) throw new Error('at? ' + spec);
+    if (m[1] === 'e') return sc[name].t1 + 9; const c = by[name][+m[1]]; if (!c) throw new Error(name + ' ' + spec);
+    return c.start + (m[2] === '+' ? +m[3] : m[2] === '-' ? -m[3] : m[2] === '@' ? m[3] * c.dur : 0); };
+  document.querySelectorAll('section').forEach((s) => {
+    const name = s.dataset.scene, i = tl.scenes.findIndex((x) => x.name === name), me = tl.scenes[i];
+    const b = me.cardAt != null ? me.cardAt + .4 : i ? me.t0 - .4 : 0;
+    SEC.push({ el: s, name, b, fade: me.cardAt == null && i > 0 });
+    s.querySelectorAll('[data-at],[data-out]').forEach((e) => EL.push({ e, a: e.dataset.at ? tm(name, e.dataset.at) : -1, o: e.dataset.out ? tm(name, e.dataset.out) : 1e9, fx: e.dataset.fx ?? 'fade', tf: e.style.transform }));
+    s.querySelectorAll('[data-on]').forEach((e) => { const [a, o] = e.dataset.on.split(','); ON.push({ e, a: tm(name, a), o: tm(name, o), sec: s }); });
+    s.querySelectorAll('[data-cam]').forEach((e) => CAM.push({ e, win: e.parentElement, kf: JSON.parse(e.dataset.cam).map(([at, x0, y0, x1, y1]) => ({ t: tm(name, at), x0, y0, x1, y1 })) }));
+    s.querySelectorAll('[data-type]').forEach((e) => TYPE.push({ e, full: e.textContent, a: tm(name, e.dataset.type), o: tm(name, e.dataset.te) }));
+  });
+  SEC.forEach((s, i) => s.end = SEC[i + 1] ? SEC[i + 1].b + .45 : 1e9);
+};
+window.render = (t) => {
+  let ima = null;
+  for (const s of SEC) { const on = t >= s.b && t < s.end; s.el.style.display = on ? 'block' : 'none'; if (on) { s.el.style.opacity = s.fade ? ez(seg(t, s.b, s.b + .4)) : 1; if (t >= s.b + .2) ima = s; } }
+  for (const x of EL) {
+    const k = x.a < 0 ? 1 : seg(t, x.a, x.a + .45), out = 1 - seg(t, x.o, x.o + .3); let tf = '';
+    if (x.fx === 'up') tf = `translateY(${(1 - ez(k)) * 40}px)`; else if (x.fx === 'pop') tf = `scale(${k <= 0 ? 0 : back(k)})`;
+    x.e.style.opacity = ez(k) * out; x.e.style.transform = (tf + ' ' + (x.tf || '')).trim() || 'none';
+    x.e.style.visibility = k <= 0 || out <= 0 ? 'hidden' : 'visible';
+  }
+  for (const x of ON) { const on = t >= x.a - .2 && t < x.o - .2, mae = t < x.a - .2; x.e.style.filter = on || mae ? 'none' : 'saturate(.5)'; x.e.style.background = on ? '' : mae ? '' : '#f4efe4'; if (!mae) x.e.style.opacity = on ? 1 : .62; }
+  for (const c of CAM) {
+    const W = c.win.clientWidth, H = c.win.clientHeight, st = (k) => { const s = Math.min(W / (k.x1 - k.x0), H / (k.y1 - k.y0)); return [(k.x0 + k.x1) / 2, (k.y0 + k.y1) / 2, s]; };
+    let cur = st(c.kf[0]);
+    for (let i = 1; i < c.kf.length; i++) { const k = ez(seg(t, c.kf[i].t, c.kf[i].t + 1.1)), n = st(c.kf[i]); cur = cur.map((v, j) => lerp(v, n[j], k)); }
+    c.e.style.transform = `translate(${W / 2 - cur[0] * cur[2]}px,${H / 2 - cur[1] * cur[2]}px) scale(${cur[2]})`;
+  }
+  for (const x of TYPE) x.e.textContent = x.full.slice(0, Math.round(x.full.length * seg(t, x.a, x.o)));
+  // 時計の針（冒頭）
+  const h = $('hari'); if (h && TL.chunks[1]) h.setAttribute('transform', `rotate(${seg(t, TL.chunks[1].start, TL.chunks[2].start) * 300})`);
+  // 札
+  const f = TL.cards.find((c) => t >= c.at && t < c.at + c.dur), fu = $('fuda');
+  if (f) { const k = f.kind === 'end' ? seg(t, f.at, f.at + .6) : Math.min(seg(t, f.at, f.at + .35), 1 - seg(t, f.at + f.dur - .35, f.at + f.dur)); fu.style.display = 'block'; fu.style.opacity = ez(k); fu.firstElementChild.innerHTML = FUDA[f.kind]; fu.firstElementChild.style.transform = `scale(${lerp(.97, 1, ez(seg(t, f.at, f.at + f.dur)))})`; } else fu.style.display = 'none';
+  // 字幕・語り手
+  const c = TL.chunks.find((c) => t >= c.start - .12 && t < c.start + c.dur + .3), cap = $('cap');
+  cap.innerHTML = c && !f ? `<div class="box">${c.who === '読み' ? '<span class="who">書く文面</span>' : ''}<span>${c.text}</span></div>` : '';
+  cap.style.opacity = c ? Math.min(seg(t, c.start - .12, c.start + .1), 1 - seg(t, c.start + c.dur + .1, c.start + c.dur + .3)) : 0;
+  cap.style.left = ima && OOKII[ima.name] ? '60px' : '250px';
+  const hanasu = TL.chunks.some((c) => t >= c.start && t < c.start + c.dur);
+  const ry = hanasu ? 2 + 5.5 * Math.abs(Math.sin(t * 11)) * (.55 + .45 * Math.sin(t * 3.1 + 1)) : 2;
+  document.querySelectorAll('.kuchi').forEach((e) => e.setAttribute('ry', ry.toFixed(2)));
+  document.querySelectorAll('.karada').forEach((e, i) => e.setAttribute('transform', `translate(0 ${(Math.sin(t * 2.2 + i) * 1.6).toFixed(2)})`));
+  $('host').style.display = ima && !OOKII[ima.name] && !f ? 'block' : 'none';
+  const sh = $('shou'); sh.style.display = ima && SHOU[ima.name] && !f ? 'block' : 'none'; if (ima) sh.textContent = SHOU[ima.name] ?? '';
+  const d = $('dan'), n = ima ? DAN[ima.name] : 0; d.style.display = n && !f ? 'flex' : 'none';
+  [...d.children].forEach((e, i) => { e.className = i + 1 === n ? 'ima' : i + 1 < n ? 'sumi' : ''; });
+};
+</script>
+</body>
+</html>
