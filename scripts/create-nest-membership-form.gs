@@ -569,7 +569,7 @@ function sendGuideMailForRow_(sheet, row, cols) {
     return;
   }
 
-  var mail = buildGuideMail_(value(cols.name), !!value(cols.fee));
+  var mail = buildGuideMail_(value(cols.name), !!value(cols.fee), email);
   try {
     MailApp.sendEmail(email, mail.subject, mail.body, {
       name: MAIL_SENDER_NAME,
@@ -584,8 +584,11 @@ function sendGuideMailForRow_(sheet, row, cols) {
 
 /**
  * 案内メールの件名と本文。feeReceived が true なら、会費を受け取った一文を足す。
+ * email は、ログインの画面に入れておくメールアドレス。
  */
-function buildGuideMail_(name, feeReceived) {
+function buildGuideMail_(name, feeReceived, email) {
+  // リンクにメールアドレスを付けておくと、ログインの画面がアドレスの入った状態で開く
+  var signInUrl = MEMBERS_SIGN_IN_URL + (email ? '?email=' + encodeURIComponent(email) : '');
   var body =
     name + ' 様\n\n' +
     'NPO法人 nest 事務局です。\n' +
@@ -594,10 +597,11 @@ function buildGuideMail_(name, feeReceived) {
     '登録の手続きが済みましたので、会員ページをご利用いただけます。\n\n' +
     '■ ログインの方法\n' +
     '1. 次のページを開きます。\n' +
-    '   ' + MEMBERS_SIGN_IN_URL + '\n' +
-    '2. このメールが届いたメールアドレスを入力して、\n' +
+    '   ' + signInUrl + '\n' +
+    '2. メールアドレスが入っていることを確かめて、\n' +
     '   「ログインリンクをメールで送る」を押します。\n' +
-    '3. 届いたメールの中のリンクを、15分以内に押します。\n' +
+    '   （空のときは、このメールが届いたメールアドレスを入力します）\n' +
+    '3. 届いたメールの中のリンクを、24時間以内に押します。\n' +
     '   パスワードは要りません。\n\n' +
     'メールが見当たらないときは、迷惑メールのフォルダもご確認ください。\n' +
     'ご不明な点は事務局まで：' + OFFICE_TEL_LINE + '\n\n' +
