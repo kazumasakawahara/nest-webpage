@@ -36,6 +36,11 @@
    > https://www.nponest.com/members/sign-in
    > 上記ページでご登録のメールアドレスを入力すると、ログインリンクをお送りします。
 
+   会員登録フォームから届いた方は、回答の表の「受付状況」を「完了」にすると、この案内（件名「【nest】会員ページのご案内」）が自動で出る。
+   送った結果は同じ行の「案内メール」の列に残る。仕組みは `scripts/create-nest-membership-form.gs` の `onNestMembershipStatusEdit`。
+   動かすには、回答の表の「拡張機能 → Apps Script」でスクリプトを貼り替え、`setupNestMembershipDoneMail` を一度だけ実行する
+   （貼り替えるとき、`OFFICE_EMAIL` は元のアドレスのままにする）。メールは実行した人の Google アカウントから出て、返信は `OFFICE_EMAIL` に届く。
+
 ## 2. 家族会員への昇格
 1. 会員一覧から該当者を選択して「編集」
 2. 会員区分を「家族会員」に変更
