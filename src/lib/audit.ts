@@ -9,7 +9,9 @@ export type AuditEvent =
   | 'member_created'
   | 'member_updated'
   | 'member_deleted'
-  | 'role_change';
+  | 'role_change'
+  | 'assembly_doc_created'
+  | 'assembly_doc_deleted';
 
 export interface AuditDetail {
   [k: string]: unknown;

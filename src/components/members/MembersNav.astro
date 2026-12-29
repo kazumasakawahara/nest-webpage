@@ -1,6 +1,9 @@
 ---
+import { isSeikaiin } from '../../lib/kubun';
+
 const member = Astro.locals.member;
 const path = Astro.url.pathname;
+const seikaiin = !!member && isSeikaiin(member.role);
 
 interface NavItem { href: string; label: string; show: boolean; }
 
@@ -9,6 +12,7 @@ const items: NavItem[] = [
   { href: '/members/family/', label: '家族の部屋', show: member?.role === 'family' },
   { href: '/members/newsletter/', label: '機関誌「巣箱」', show: true },
   { href: '/members/report/', label: '活動報告', show: true },
+  { href: '/members/assembly/', label: '総会の資料', show: seikaiin },
   { href: '/members/my-note/', label: '自分ノート', show: true },
   { href: '/members/admin/', label: '管理', show: !!member?.is_staff },
 ];

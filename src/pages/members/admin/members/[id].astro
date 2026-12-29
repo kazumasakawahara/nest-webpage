@@ -2,6 +2,7 @@
 import MembersLayout from '../../../../layouts/MembersLayout.astro';
 import { createServerClient } from '../../../../lib/supabase';
 import { recordAudit } from '../../../../lib/audit';
+import { isKubun, KUBUN_LABEL, KUBUN_VALUES } from '../../../../lib/kubun';
 
 export const prerender = false;
 
@@ -17,17 +18,19 @@ if (Astro.request.method === 'POST') {
   const isStaff = form.get('is_staff') === 'on';
   const note = String(form.get('note') ?? '').trim() || null;
 
-  const { error: updateError } = await supabase
-    .from('members')
-    .update({ display_name: displayName, role, is_staff: isStaff, note })
-    .eq('id', id);
+  const { error: updateError } = isKubun(role)
+    ? await supabase
+        .from('members')
+        .update({ display_name: displayName, role, is_staff: isStaff, note })
+        .eq('id', id)
+    : { error: { message: '会員区分が正しくありません。' } };
   if (updateError) {
     error = updateError.message;
   } else {
     await recordAudit({
       memberId: Astro.locals.member!.id,
       event: 'member_updated',
-      detail: { target_id: id },
+      detail: { target_id: id, role },
     });
     saved = true;
   }
@@ -57,8 +60,9 @@ if (!member) {
         <label>氏名<input type="text" name="display_name" value={member.display_name ?? ''} /></label>
         <label>会員区分
           <select name="role">
-            <option value="member" selected={member.role === 'member'}>全会員</option>
-            <option value="family" selected={member.role === 'family'}>家族会員</option>
+            {KUBUN_VALUES.map((k) => (
+              <option value={k} selected={member.role === k}>{KUBUN_LABEL[k]}</option>
+            ))}
           </select>
         </label>
         <label class="adminform__check">

@@ -16,6 +16,7 @@
 - Storage → New bucket
   - 名前: `newsletters`、Public: **OFF**
   - 名前: `family-minutes`、Public: **OFF**
+  - 名前: `assembly-docs`、Public: **OFF**（`0009` の SQL でも作られる）
 
 ## 4. マイグレーション実行
 ローカルから順番に SQL を流し込む。Supabase Studio の SQL Editor で：
@@ -27,6 +28,7 @@
 6. `0006_announcements.sql`
 7. `0007_audit_logs.sql`
 8. `0008_rls_policies.sql`
+9. `0009_member_kubun_and_assembly.sql`
 
 ## 5. 初回スタッフユーザー作成
 `0001_members.sql` 適用後、Supabase Studio で `members` テーブルに1件 INSERT：

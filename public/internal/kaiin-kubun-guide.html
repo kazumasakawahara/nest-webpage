@@ -1,0 +1,384 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="robots" content="noindex, nofollow" />
+  <title>手順書：会員の区分と総会の資料（事務局向け）— NPO法人 nest</title>
+  <style>
+    :root {
+      --color-ink: #2a2620;
+      --color-ink-mute: #6b6358;
+      --color-line: #c8beae;
+      --color-green-900: #1a3d18;
+      --color-green-700: #2d5a27;
+      --color-green-100: #e6efd8;
+      --color-terra-500: #a34f2f;
+      --color-terra-100: #f5d5c4;
+      --color-paper: #ffffff;
+      --color-cream: #faf6ef;
+      --color-sand: #f0ead8;
+      --font-serif: 'Shippori Mincho', 'Hiragino Mincho ProN', 'Yu Mincho', 'Noto Serif JP', serif;
+      --font-sans: 'Noto Sans JP', 'Hiragino Kaku Gothic ProN', 'Yu Gothic', Meiryo, sans-serif;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: var(--font-sans);
+      color: var(--color-ink);
+      background: var(--color-cream);
+      line-height: 1.8;
+      padding: 32px 24px 64px;
+      font-size: 15px;
+      line-break: strict;
+      overflow-wrap: break-word;
+    }
+    .doc {
+      max-width: 860px;
+      margin: 0 auto;
+      background: var(--color-paper);
+      padding: 48px 56px;
+      box-shadow: 0 4px 24px rgba(0, 0, 0, 0.08);
+      border-radius: 8px;
+    }
+    .doc-header {
+      border-bottom: 3px solid var(--color-green-900);
+      padding-bottom: 18px;
+      margin-bottom: 28px;
+    }
+    .doc-eyebrow {
+      font-size: 12px;
+      letter-spacing: 0.2em;
+      color: var(--color-terra-500);
+      margin-bottom: 8px;
+    }
+    .doc-title {
+      font-family: var(--font-serif);
+      font-size: 28px;
+      font-weight: 600;
+      color: var(--color-green-900);
+      line-height: 1.4;
+      margin-bottom: 8px;
+      text-wrap: balance;
+    }
+    .doc-meta { font-size: 12px; color: var(--color-ink-mute); }
+
+    .summary {
+      background: var(--color-green-100);
+      border-left: 4px solid var(--color-green-700);
+      padding: 16px 20px;
+      border-radius: 0 6px 6px 0;
+      margin-bottom: 24px;
+    }
+    .summary__title {
+      font-family: var(--font-serif);
+      font-weight: 600;
+      font-size: 17px;
+      color: var(--color-green-900);
+      margin-bottom: 6px;
+    }
+    .summary p:last-child { margin-bottom: 0; }
+
+    h2.sec {
+      font-family: var(--font-serif);
+      font-size: 20px;
+      font-weight: 600;
+      color: var(--color-green-900);
+      margin: 36px 0 12px;
+      padding-bottom: 6px;
+      border-bottom: 1px solid var(--color-line);
+    }
+
+    .flow {
+      list-style: none;
+      padding: 0;
+      margin: 12px 0 0;
+      display: grid;
+      gap: 6px;
+    }
+    .flow li {
+      display: grid;
+      grid-template-columns: 2em 1fr;
+      gap: 8px;
+      align-items: baseline;
+      margin: 0;
+    }
+    .flow__n {
+      font-family: var(--font-serif);
+      font-weight: 600;
+      color: var(--color-green-700);
+      text-align: right;
+    }
+
+    .step {
+      margin-top: 28px;
+      border-top: 1px solid var(--color-line);
+      padding-top: 20px;
+    }
+    .step__head { display: flex; align-items: center; gap: 10px; }
+    .step__num {
+      flex: none;
+      background: var(--color-green-700);
+      color: var(--color-paper);
+      font-family: var(--font-serif);
+      width: 34px; height: 34px;
+      border-radius: 50%;
+      text-align: center;
+      line-height: 34px;
+      font-size: 17px;
+    }
+    .step__title {
+      font-family: var(--font-serif);
+      font-size: 19px;
+      font-weight: 600;
+      color: var(--color-green-900);
+      line-height: 1.5;
+    }
+    .step__body { margin-top: 12px; }
+
+    .sub-title {
+      font-family: var(--font-serif);
+      font-size: 16px;
+      font-weight: 600;
+      color: var(--color-green-700);
+      margin: 18px 0 6px;
+    }
+
+    p { margin-bottom: 10px; }
+    ul, ol { padding-left: 24px; margin-bottom: 10px; }
+    li { margin: 4px 0; }
+
+    .url {
+      font-family: 'SF Mono', Menlo, Consolas, monospace;
+      font-size: 13px;
+      background: var(--color-cream);
+      border: 1px solid var(--color-line);
+      border-radius: 3px;
+      padding: 1px 6px;
+      color: var(--color-green-900);
+      word-break: break-all;
+    }
+
+    table.spec {
+      width: 100%;
+      border-collapse: collapse;
+      margin: 10px 0 14px;
+      font-size: 14px;
+    }
+    table.spec th, table.spec td {
+      border: 1px solid var(--color-line);
+      padding: 8px 10px;
+      text-align: left;
+      vertical-align: top;
+    }
+    table.spec th {
+      background: var(--color-cream);
+      color: var(--color-green-900);
+      font-weight: 600;
+      white-space: nowrap;
+    }
+
+    .branch {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 14px;
+      margin: 12px 0;
+    }
+    .branch__box {
+      border: 1px solid var(--color-line);
+      border-top: 4px solid var(--color-green-700);
+      border-radius: 6px;
+      padding: 14px 16px;
+    }
+    .branch__box--b { border-top-color: var(--color-terra-500); }
+    .branch__label {
+      font-family: var(--font-serif);
+      font-weight: 600;
+      font-size: 16px;
+      color: var(--color-green-900);
+      margin-bottom: 6px;
+    }
+    .branch__box ol, .branch__box ul { margin-bottom: 0; }
+
+    .callout {
+      border-left: 4px solid var(--color-terra-500);
+      background: #fbeee7;
+      padding: 12px 16px;
+      margin: 14px 0;
+      border-radius: 0 6px 6px 0;
+      font-size: 14px;
+    }
+    .callout p:last-child { margin-bottom: 0; }
+
+    .copybox {
+      border: 1px dashed var(--color-green-700);
+      background: var(--color-cream);
+      padding: 14px 18px;
+      border-radius: 6px;
+      margin: 10px 0;
+      font-size: 14px;
+      white-space: pre-wrap;
+      line-height: 1.75;
+    }
+    .copybox__label {
+      font-size: 12px;
+      color: var(--color-green-700);
+      font-weight: 600;
+      margin-bottom: 6px;
+      display: block;
+    }
+
+    dl.faq dt {
+      font-weight: 600;
+      color: var(--color-green-900);
+      margin-top: 14px;
+    }
+    dl.faq dd { margin: 2px 0 0 0; padding-left: 1em; border-left: 2px solid var(--color-green-100); }
+
+    .foot {
+      background: var(--color-sand);
+      border-radius: 8px;
+      padding: 16px 20px;
+      margin-top: 36px;
+      font-size: 14px;
+    }
+    .foot p:last-child { margin-bottom: 0; }
+
+    @media print {
+      body { padding: 0; background: #fff; font-size: 11.5px; }
+      .doc { max-width: none; margin: 0; padding: 0; box-shadow: none; border-radius: 0; }
+      .branch__box, .copybox, .callout, .foot, table.spec, dl.faq dd { break-inside: avoid; }
+      h2.sec, .step__head, dl.faq dt { break-after: avoid; }
+      .callout, .foot { font-size: inherit; }
+      h2.sec { margin-top: 22px; }
+      .step { margin-top: 18px; padding-top: 14px; }
+      .foot { margin-top: 12px; padding: 10px 16px; }
+      dl.faq dt { margin-top: 9px; }
+      table.spec { font-size: 11px; }
+      .copybox { font-size: 11px; }
+      @page { size: A4; margin: 15mm 16mm; }
+    }
+    @media (max-width: 720px) {
+      body { padding: 12px 8px 40px; }
+      .doc { padding: 24px 18px; }
+      .doc-title { font-size: 23px; }
+      .branch { grid-template-columns: 1fr; }
+      table.spec th { white-space: normal; }
+      table.spec th, table.spec td { padding: 7px 8px; }
+    }
+  </style>
+</head>
+<body>
+  <article class="doc">
+
+    <header class="doc-header">
+      <div class="doc-eyebrow">事務局向け 手順書</div>
+      <h1 class="doc-title">会員の区分を付ける・総会の資料を登録する</h1>
+      <div class="doc-meta">作成日：2026-12-30 ／ 対象：事務局で会員の名簿を担当する方</div>
+    </header>
+
+    <div class="summary">
+      <div class="summary__title">変わったこと：会員の区分が3つになりました</div>
+      <p>
+        会員ページの名簿の区分が、<strong>「家族（正会員）」「支援者（正会員）」「賛助会員」</strong>の3つになりました。
+        区分によって、その方の会員ページに出るものが変わります。
+        あわせて、総会の資料（ご案内・議案書・議事録）を、管理画面から登録できるようになりました。
+      </p>
+    </div>
+
+    <table class="spec">
+      <tr><th>区分</th><th>家族の部屋</th><th>総会の資料</th><th>機関誌「巣箱」・活動報告</th></tr>
+      <tr><td>家族（正会員）</td><td>出ます</td><td>出ます</td><td>出ます</td></tr>
+      <tr><td>支援者（正会員）</td><td>出ません</td><td>出ます</td><td>出ます</td></tr>
+      <tr><td>賛助会員</td><td>出ません</td><td>出ません</td><td>出ます</td></tr>
+    </table>
+
+    <h2 class="sec">お願いしたいこと</h2>
+    <ol>
+      <li>いまの会員の方に、区分を付け直す（最初の1回だけ）</li>
+      <li>会員登録フォームに、「お立場」の質問を足す（最初の1回だけ）</li>
+      <li>これから登録する方には、3つの区分から選ぶ</li>
+      <li>総会の資料を登録する（資料ができた時）</li>
+    </ol>
+
+    <!-- STEP 1 -->
+    <section class="step">
+      <div class="step__head"><span class="step__num">1</span><h2 class="step__title">いまの会員の方に、区分を付け直す</h2></div>
+      <div class="step__body">
+        <ol>
+          <li>会員ページにログインし、上のメニューの「管理」から「会員管理」を開きます。</li>
+          <li>区分の列に<strong>「区分なし（これから付ける）」</strong>と出ている方が、付け直す方です。一覧の上に人数も出ます。</li>
+          <li>その方の「編集」を開き、「会員区分」を3つのどれかに選び直して「保存」を押します。</li>
+          <li>一覧の上の人数の知らせが消えたら、終わりです。</li>
+        </ol>
+        <table class="spec">
+          <tr><th>名簿での区分</th><th>選ぶもの</th></tr>
+          <tr><td>正会員で、ご家族の方</td><td>家族（正会員）</td></tr>
+          <tr><td>正会員で、支援者の方</td><td>支援者（正会員）</td></tr>
+          <tr><td>賛助会員（個人・団体）の方</td><td>賛助会員</td></tr>
+        </table>
+        <p>これまで「家族会員」だった方は、何もしなくても「家族（正会員）」になっています。区分が付くまでの間、その方には「家族の部屋」と「総会の資料」が出ません。機関誌「巣箱」と活動報告は、これまでどおり読めます。</p>
+        <p>ご家族であり、支援のお仕事もされている方は、「家族（正会員）」を選んでください。</p>
+      </div>
+    </section>
+
+    <!-- STEP 2 -->
+    <section class="step">
+      <div class="step__head"><span class="step__num">2</span><h2 class="step__title">会員登録フォームに、「お立場」の質問を足す</h2></div>
+      <div class="step__body">
+        <p>正会員の方が、ご家族か支援者かを、フォームで答えていただけるようにします。フォームの URL も QR コードも変わりません。</p>
+        <ol>
+          <li>法人の Google アカウントで、スプレッドシート「入会申込_回答」を開きます。</li>
+          <li>メニューの「拡張機能」→「Apps Script」を開きます。</li>
+          <li>いまのスクリプトの上のほうにある <code>OFFICE_EMAIL</code> の行のアドレスを、メモしておきます。</li>
+          <li>中身を全部消し、メールに添付した「create-nest-membership-form.gs.txt」の中身を全部貼り付けます。</li>
+          <li><code>OFFICE_EMAIL</code> の行を、メモしたアドレスに戻して、保存します。</li>
+          <li>上の関数選択で<strong>「addNestMembershipTachibaQuestion」</strong>を選び、「実行」を押します。</li>
+          <li>フォームを開き、「会員区分」のすぐ下に「お立場（正会員の方）」の質問が入っていれば、終わりです。</li>
+        </ol>
+        <p>回答の表には、右端に「お立場（正会員の方）」の列が1つ増えます。ほかの列と、自動で出るメールは、これまでどおりです。もう一度実行しても、質問が2つになることはありません。</p>
+      </div>
+    </section>
+
+    <!-- STEP 3 -->
+    <section class="step">
+      <div class="step__head"><span class="step__num">3</span><h2 class="step__title">これから登録する方には、3つの区分から選ぶ</h2></div>
+      <div class="step__body">
+        <p>「会員 新規追加」の画面の「会員区分」が、3つから選ぶ形になりました。回答の表の「会員区分」と「お立場（正会員の方）」を見て選びます。</p>
+        <p>正会員なのに「お立場」が空の方は、ご本人に確かめてから選んでください。受付の流れは、手順書「会員登録フォーム 受付後の手続き」のとおりです。</p>
+      </div>
+    </section>
+
+    <!-- STEP 4 -->
+    <section class="step">
+      <div class="step__head"><span class="step__num">4</span><h2 class="step__title">総会の資料を登録する</h2></div>
+      <div class="step__body">
+        <ol>
+          <li>資料を PDF にします（1つ 20MB まで）。</li>
+          <li>「管理」から「総会の資料の管理」を開きます。</li>
+          <li>「資料の名前」（例：令和8年度 通常総会 議案書）、「総会の開催日」を入れ、PDF のファイルを選んで「登録する」を押します。</li>
+          <li>「登録しました。」と出れば、正会員の方の「総会の資料」のページに出ています。資料の名前を押すと、中身を確かめられます。</li>
+        </ol>
+        <table class="spec">
+          <tr><th>ボタン</th><th>どうなるか</th></tr>
+          <tr><td>出さない／出す</td><td>会員の画面から隠したり、もう一度出したりします。PDF は残ります。</td></tr>
+          <tr><td>削除</td><td>登録と PDF の両方を消します。元には戻せません。</td></tr>
+        </table>
+        <p>総会の資料を見られるのは、正会員（家族・支援者）の方だけです。賛助会員の方には出ません。個人のお名前や住所が入った名簿などは、載せないでください。</p>
+      </div>
+    </section>
+
+    <h2 class="sec">迷ったとき</h2>
+    <dl class="faq">
+      <dt>ご家族か支援者か、名簿からは分からない</dt>
+      <dd>ご本人に確かめるまで、「区分なし（これから付ける）」のままで構いません。その間も、機関誌「巣箱」と活動報告は読めます。</dd>
+
+      <dt>「管理」のメニューが出ない</dt>
+      <dd>スタッフ権限が付いていません。権限のある方に、会員一覧の「編集」から「スタッフ権限」を付けてもらってください。</dd>
+
+      <dt>PDF を登録しようとすると「保存できませんでした」と出る</dt>
+      <dd>ファイルが PDF か、20MB を超えていないかを確かめてください。それでも出るときは、出た文をそのまま河原に知らせてください。</dd>
+    </dl>
+
+  </article>
+</body>
+</html>

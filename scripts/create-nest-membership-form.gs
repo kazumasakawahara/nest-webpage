@@ -103,6 +103,14 @@ var FORM_CONFIRMATION =
   'ご不明な点は事務局まで：' + OFFICE_TEL_LINE;
 
 var MEMBER_TYPE_TITLE = '会員区分';
+// 正会員の方に、家族か支援者かをうかがう質問（会員ページの出し分けに使う）
+var TACHIBA_TITLE = 'お立場（正会員の方）';
+var TACHIBA_HELP =
+  '正会員の方だけお答えください。会員ページでお見せする内容を、お立場に合わせるためにうかがいます。';
+var TACHIBA_CHOICES = [
+  'ご家族（障がいのある方の親・きょうだいなど）',
+  '支援者（福祉・医療・教育などの仕事や活動で関わっている方）',
+];
 var MEMBER_TYPE_HELP =
   'すでに会員の方は、いまの区分を選んでください。入会金は新しく正会員になる方だけです。';
 
@@ -134,6 +142,12 @@ function createNestMembershipForm() {
       '賛助会員（個人）（年会費¥2,000）',
       '賛助会員（団体）（年会費¥2,000）',
     ]);
+
+  // 1-2. お立場（正会員の方だけ・任意・単一選択）
+  form.addMultipleChoiceItem()
+    .setTitle(TACHIBA_TITLE)
+    .setHelpText(TACHIBA_HELP)
+    .setChoiceValues(TACHIBA_CHOICES);
 
   // 2. お名前（団体の場合は団体名）（必須）
   form.addTextItem()
@@ -394,6 +408,47 @@ function updateNestMembershipFormText() {
   Logger.log(helped
     ? '「会員区分」の説明も書き換えました。'
     : '「会員区分」の質問が見つからず、その説明は書き換えていません。編集画面で手で入れてください。');
+}
+
+/**
+ * すでに公開しているフォームに、「お立場（正会員の方）」の質問を1つ足す（フォームは作り直さない。URL も QR も変わらない）。
+ *
+ * 会員ページの名簿を「家族（正会員）」「支援者（正会員）」「賛助会員」の3つに分けるための質問。
+ * 「会員区分」のすぐ下に入る。回答の表には、右端に「お立場（正会員の方）」の列が1つ増える。
+ * 何度実行しても、質問は1つしか入らない。
+ *
+ * 【使い方】このファイルの中身を全部貼り替えて保存し、関数選択を
+ * 「addNestMembershipTachibaQuestion」にして ▶実行（OFFICE_EMAIL は元のアドレスのままにする）。
+ */
+function addNestMembershipTachibaQuestion() {
+  var form = findNestMembershipForm_();
+  if (!form) {
+    throw new Error(
+      'フォームが見つかりません。フォームを作ったときと同じスクリプトのプロジェクトで実行してください。'
+    );
+  }
+
+  var items = form.getItems(FormApp.ItemType.MULTIPLE_CHOICE);
+  var typeIndex = -1;
+  for (var i = 0; i < items.length; i++) {
+    if (items[i].getTitle() === TACHIBA_TITLE) {
+      Logger.log('「' + TACHIBA_TITLE + '」の質問は、もう入っています。何も変えていません。');
+      return;
+    }
+    if (items[i].getTitle() === MEMBER_TYPE_TITLE) typeIndex = items[i].getIndex();
+  }
+
+  var item = form.addMultipleChoiceItem()
+    .setTitle(TACHIBA_TITLE)
+    .setHelpText(TACHIBA_HELP)
+    .setChoiceValues(TACHIBA_CHOICES);
+
+  if (typeIndex >= 0) {
+    form.moveItem(item.getIndex(), typeIndex + 1);
+    Logger.log('「会員区分」のすぐ下に、「' + TACHIBA_TITLE + '」の質問を足しました。');
+  } else {
+    Logger.log('「会員区分」の質問が見つからなかったので、いちばん下に足しました。編集画面で上へ動かしてください。');
+  }
 }
 
 /**

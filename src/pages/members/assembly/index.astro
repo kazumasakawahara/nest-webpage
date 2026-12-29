@@ -1,0 +1,68 @@
+---
+import MembersLayout from '../../../layouts/MembersLayout.astro';
+import { createServerClient } from '../../../lib/supabase';
+
+export const prerender = false;
+
+const supabase = createServerClient();
+const { data: docs } = await supabase
+  .from('assembly_docs')
+  .select('id, title, held_on')
+  .eq('visible', true)
+  .order('held_on', { ascending: false })
+  .order('created_at', { ascending: true });
+
+// 総会の開催日ごとにまとめる
+const groups: { heldOn: string; items: { id: string; title: string }[] }[] = [];
+for (const d of docs ?? []) {
+  const last = groups[groups.length - 1];
+  if (last && last.heldOn === d.held_on) last.items.push(d);
+  else groups.push({ heldOn: d.held_on, items: [d] });
+}
+const fmt = (iso: string) => {
+  const [y, m, d] = iso.split('-').map(Number);
+  return `${y}年${m}月${d}日`;
+};
+---
+
+<MembersLayout title="総会の資料">
+  <section class="section">
+    <div class="container container--narrow">
+      <h1 class="section__title">総会の資料</h1>
+      <p class="section__lead">
+        正会員の方に、総会のご案内、議案書、議事録を置いています。賛助会員の方のメニューには出ません。
+      </p>
+
+      {groups.length === 0 && (
+        <p class="junbi">総会の資料は、まだ登録されていません。</p>
+      )}
+
+      {groups.map((g) => (
+        <section class="kai">
+          <h2 class="kai__hi">{fmt(g.heldOn)} の総会</h2>
+          <ul class="kai__list">
+            {g.items.map((d) => (
+              <li class="kai__item">
+                <span class="kai__title">{d.title}</span>
+                <span class="kai__btns">
+                  <a href={`/members/assembly/${d.id}/download?inline=1`} class="btn btn--primary btn--sm" target="_blank" rel="noopener">開く</a>
+                  <a href={`/members/assembly/${d.id}/download`} class="btn btn--outline btn--sm">保存する</a>
+                </span>
+              </li>
+            ))}
+          </ul>
+        </section>
+      ))}
+    </div>
+  </section>
+</MembersLayout>
+
+<style>
+  .junbi { background: var(--color-cream); padding: var(--space-5); border-radius: var(--radius-lg); text-align: center; font-size: 1.1rem; }
+  .kai { margin-top: var(--space-6); }
+  .kai__hi { font-family: var(--font-heading); font-size: 22px; color: var(--color-green-900); margin: 0 0 var(--space-2); }
+  .kai__list { list-style: none; margin: 0; padding: 0; border-top: 1px solid var(--color-line); }
+  .kai__item { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--space-3); padding: var(--space-3) var(--space-1); border-bottom: 1px solid var(--color-line); }
+  .kai__title { font-weight: 600; line-height: 1.6; }
+  .kai__btns { display: flex; gap: var(--space-2); }
+</style>
