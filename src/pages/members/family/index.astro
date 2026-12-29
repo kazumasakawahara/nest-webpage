@@ -21,14 +21,46 @@ const { data: past } = await supabase
   .order('held_on', { ascending: false });
 ---
 
-<MembersLayout title="家族会">
+<MembersLayout title="家族の部屋">
   <section class="section">
     <div class="container container--narrow">
-      <h1 class="section__title">家族会</h1>
+      <h1 class="section__title">家族の部屋</h1>
+      <p class="section__lead">
+        ここは、ご家族の会員だけが入れる部屋です。支援のお仕事で会員になっている方や、賛助会員の方のメニューには出ません。
+      </p>
+
+      <h2 class="section__title section__title--sub">書いて残す</h2>
+
+      <article class="mcard">
+        <h3 class="mcard__title">自分ノート</h3>
+        <p>
+          親御さんの言葉で書き残しておくノートです。お子さんのことを書く「わが子を託すノート」と、親御さん自身のことを書く「もしもの時のノート」の2冊があります。
+          スマホに話すと文字になります。書いたものは、お使いのスマホの中だけに残ります。
+        </p>
+        <p class="mcard__btns">
+          <a href="/apps/takusu-note/" class="btn btn--primary">わが子を託すノートを開く</a>
+          <a href="/apps/moshimo-note/" class="btn btn--primary">もしもの時のノートを開く</a>
+        </p>
+        <p class="mcard__sub"><a href="/members/my-note/">2冊のノートの説明を読む</a></p>
+      </article>
+
+      <article class="mcard">
+        <h3 class="mcard__title">親の気づきノート</h3>
+        <p>
+          月に一度のふりかえりです。お子さんが自分で選んだこと、親が先に答えてしまったこと。9つの問いに、スマホで5分ほど答えます。
+          書いたことはお使いの端末の中にだけ残ります。
+        </p>
+        <p class="mcard__btns">
+          <a href="/apps/oya-kizuki/" class="btn btn--primary">アプリを開く</a>
+        </p>
+        <p class="mcard__sub"><a href="/apps/oya-kizuki/about/">詳しい紹介と使い方</a></p>
+      </article>
+
+      <h2 class="section__title section__title--sub">家族会</h2>
 
       {upcoming && (
         <article class="mcard">
-          <h2 class="mcard__title">次回のご案内</h2>
+          <h3 class="mcard__title">次回のご案内</h3>
           <p><strong>{upcoming.title}</strong></p>
           <p>
             日時：{new Date(upcoming.held_on).toLocaleDateString('ja-JP')}<br />
@@ -48,7 +80,7 @@ const { data: past } = await supabase
 
       {past && past.length > 0 && (
         <>
-          <h2 class="section__title section__title--sub">過去の議事録</h2>
+          <h3 class="minutes__midashi">過去の議事録</h3>
           <ul class="minutes">
             {past.map(m => (
               <li class="minutes__item">
@@ -62,6 +94,16 @@ const { data: past } = await supabase
           </ul>
         </>
       )}
+
+      <h2 class="section__title section__title--sub">親なき後のことを読む</h2>
+      <article class="mcard">
+        <p>
+          親が関われなくなった後の暮らし、お金、住まいのことを、nest のサイトで少しずつ書いています。会員でなくても読めるページです。
+        </p>
+        <p class="mcard__btns">
+          <a href="/post-parent/" class="btn btn--outline">親なき後のページを開く</a>
+        </p>
+      </article>
     </div>
   </section>
 </MembersLayout>
@@ -70,6 +112,10 @@ const { data: past } = await supabase
   .junbi { background: var(--color-cream); padding: var(--space-5); border-radius: var(--radius-lg); text-align: center; font-size: 1.1rem; }
   .mcard { background: var(--color-cream); padding: var(--space-5); border-radius: var(--radius-lg); box-shadow: var(--shadow-soft); margin-block: var(--space-4); }
   .mcard__title { font-family: var(--font-heading); margin-top: 0; }
+  .mcard__btns { display: flex; flex-wrap: wrap; gap: var(--space-3); }
+  .mcard__sub { margin-bottom: 0; font-size: 15px; }
+  .mcard__sub a { color: var(--color-green-700); text-decoration: underline; text-underline-offset: 3px; }
+  .minutes__midashi { font-family: var(--font-heading); margin: var(--space-5) 0 var(--space-2); }
   .minutes { list-style: none; padding: 0; }
   .minutes__item { display: grid; grid-template-columns: 8em 1fr auto; gap: var(--space-3); padding: var(--space-3); border-bottom: 1px solid var(--color-ink-mute); align-items: center; }
   .minutes__date { color: var(--color-ink-mute); font-variant-numeric: tabular-nums; }

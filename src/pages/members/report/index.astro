@@ -1,0 +1,102 @@
+---
+import MembersLayout from '../../../layouts/MembersLayout.astro';
+import { getCollection } from 'astro:content';
+import { REPORT_YEARS, pickYearNews, yen } from '../../../lib/member-report';
+
+export const prerender = false;
+
+const year = REPORT_YEARS[0];
+const news = pickYearNews(await getCollection('news'), new Date());
+const fmtDate = (d: Date) => `${d.getFullYear()}年${d.getMonth() + 1}月${d.getDate()}日`;
+---
+
+<MembersLayout title="活動報告とお礼" description="会費やご寄付で nest を支えてくださっている皆さまへの、お礼と活動の報告">
+  <section class="section">
+    <div class="container container--narrow">
+      <h1 class="section__title">活動報告とお礼</h1>
+
+      <article class="orei">
+        <p>
+          会費やご寄付で nest を支えてくださり、ありがとうございます。
+        </p>
+        <p>
+          nest は2026年に、創立から20年になりました。グループホームで暮らす人、木町家や nestDesign で働く人の毎日は、会員の皆さまが続けて気にかけてくださることで成り立っています。
+        </p>
+        <p>
+          いただいた会費と寄付の額、この1年の nest の様子を、このページでお伝えします。
+        </p>
+        <p class="orei__na">特定非営利活動法人 nest</p>
+      </article>
+
+      <h2 class="section__title section__title--sub">いただいた会費とご寄付</h2>
+      <p>{year.label}（{year.period}）にいただいた額です。</p>
+      <dl class="gaku">
+        <div class="gaku__item">
+          <dt>会費</dt>
+          <dd>{yen(year.fees)}</dd>
+        </div>
+        <div class="gaku__item">
+          <dt>ご寄付</dt>
+          <dd>{yen(year.donations)}</dd>
+        </div>
+      </dl>
+      <p class="chu">
+        会費とご寄付は、nest 全体の収入の一部として、その年度の活動の費用にあてました。
+        数字は「<a href={year.source.file} target="_blank" rel="noopener">{year.source.title}</a>」（監査報告付き）と同じものです。
+        ほかの書類は<a href="/disclosure/">情報公開のページ</a>にあります。
+      </p>
+
+      {news.length > 0 && (
+        <>
+          <h2 class="section__title section__title--sub">この1年の nest</h2>
+          <ul class="ichinen">
+            {news.map((item) => (
+              <li>
+                <a href={`/news/${item.id}/`} class="ichinen__link">
+                  <time datetime={item.data.date.toISOString()}>{fmtDate(item.data.date)}</time>
+                  <span class="ichinen__title">{item.data.title}</span>
+                </a>
+              </li>
+            ))}
+          </ul>
+          <p class="chu"><a href="/news/">nest News をもっと読む</a></p>
+        </>
+      )}
+
+      <h2 class="section__title section__title--sub">機関誌「巣箱」</h2>
+      <p>1年の出来事は、機関誌「巣箱」にもまとめています。</p>
+      <p><a href="/members/newsletter/" class="btn btn--outline">巣箱の一覧を開く</a></p>
+    </div>
+  </section>
+</MembersLayout>
+
+<style>
+  .orei {
+    background: var(--color-cream);
+    padding: var(--space-5);
+    border-radius: var(--radius-lg);
+    box-shadow: var(--shadow-soft);
+    line-height: 2;
+  }
+  .orei p { margin: 0 0 var(--space-3); }
+  .orei .orei__na { text-align: right; margin-bottom: 0; color: var(--color-ink-mute); }
+  .gaku { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--space-4); margin: var(--space-4) 0; }
+  .gaku__item {
+    background: var(--color-paper);
+    border: 1px solid var(--color-line);
+    border-radius: var(--radius-md);
+    padding: var(--space-4) var(--space-5);
+  }
+  .gaku dt { font-size: 15px; color: var(--color-ink-mute); }
+  .gaku dd { margin: var(--space-1) 0 0; font-family: var(--font-serif); font-size: 30px; font-weight: 600; color: var(--color-green-900); font-variant-numeric: tabular-nums; }
+  .chu { font-size: 15px; line-height: 1.9; color: var(--color-ink-mute); }
+  .chu a { color: var(--color-green-700); text-decoration: underline; text-underline-offset: 3px; }
+  .ichinen { list-style: none; margin: 0; padding: 0; border-top: 1px solid var(--color-line); }
+  .ichinen__link { display: grid; gap: 2px; padding: var(--space-3) var(--space-1); border-bottom: 1px solid var(--color-line); color: var(--color-ink); text-decoration: none; }
+  .ichinen__link time { font-size: 13px; color: var(--color-ink-mute); }
+  .ichinen__title { font-weight: 600; line-height: 1.6; }
+  .ichinen__link:hover .ichinen__title { color: var(--color-green-700); text-decoration: underline; text-underline-offset: 3px; }
+  @media (max-width: 520px) {
+    .gaku { grid-template-columns: 1fr; }
+  }
+</style>
