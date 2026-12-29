@@ -1,0 +1,157 @@
+---
+import MembersLayout from '../../../layouts/MembersLayout.astro';
+import { createServerClient } from '../../../lib/supabase';
+import { recordAudit } from '../../../lib/audit';
+import { checkAssemblyPdf } from '../../../lib/kubun';
+
+export const prerender = false;
+
+const supabase = createServerClient();
+const BUCKET = 'assembly-docs';
+let message: string | null = null;
+
+if (Astro.request.method === 'POST') {
+  const form = await Astro.request.formData();
+  const action = String(form.get('_action') ?? '');
+
+  if (action === 'create') {
+    const title = String(form.get('title') ?? '').trim();
+    const heldOn = String(form.get('held_on') ?? '');
+    const pdf = form.get('pdf');
+    const file = pdf instanceof File ? pdf : null;
+    const fileError = checkAssemblyPdf(file);
+
+    if (!title || !/^\d{4}-\d{2}-\d{2}$/.test(heldOn)) {
+      message = '資料の名前と、総会の開催日を入れてください。';
+    } else if (fileError || !file) {
+      message = fileError;
+    } else {
+      // バケット内の名前は、開催日と乱数だけにする（日本語のファイル名は使わない）
+      const path = `${heldOn}/${crypto.randomUUID()}.pdf`;
+      const { error: uploadError } = await supabase.storage
+        .from(BUCKET)
+        .upload(path, await file.arrayBuffer(), { contentType: 'application/pdf', upsert: false });
+      if (uploadError) {
+        message = `PDF を保存できませんでした：${uploadError.message}`;
+      } else {
+        const { data, error } = await supabase
+          .from('assembly_docs')
+          .insert({ title, held_on: heldOn, pdf_path: path })
+          .select('id')
+          .single();
+        if (error) {
+          await supabase.storage.from(BUCKET).remove([path]);
+          message = `登録できませんでした：${error.message}`;
+        } else {
+          await recordAudit({
+            memberId: Astro.locals.member!.id,
+            event: 'assembly_doc_created',
+            detail: { id: data!.id, title, held_on: heldOn },
+          });
+          message = '登録しました。正会員の方の「総会の資料」に出ています。';
+        }
+      }
+    }
+  } else if (action === 'toggle_visible') {
+    const id = String(form.get('id'));
+    const visible = form.get('visible') === 'true';
+    await supabase.from('assembly_docs').update({ visible: !visible }).eq('id', id);
+    message = visible ? '会員には出さないようにしました。' : '会員に出るようにしました。';
+  } else if (action === 'delete') {
+    const id = String(form.get('id'));
+    const { data: doc } = await supabase.from('assembly_docs').select('title, pdf_path').eq('id', id).maybeSingle();
+    if (doc) {
+      await supabase.from('assembly_docs').delete().eq('id', id);
+      await supabase.storage.from(BUCKET).remove([doc.pdf_path]);
+      await recordAudit({
+        memberId: Astro.locals.member!.id,
+        event: 'assembly_doc_deleted',
+        detail: { id, title: doc.title },
+      });
+      message = '削除しました。';
+    }
+  }
+}
+
+const { data: list } = await supabase
+  .from('assembly_docs')
+  .select('id, title, held_on, visible')
+  .order('held_on', { ascending: false })
+  .order('created_at', { ascending: true });
+---
+
+<MembersLayout title="総会の資料の管理">
+  <section class="section">
+    <div class="container">
+      <h1 class="section__title">総会の資料の管理</h1>
+      <p class="text-soft">
+        ここで登録した PDF は、正会員（家族・支援者）の方の「総会の資料」のページに出ます。賛助会員の方には出ません。
+        個人のお名前や住所が入った名簿などは、載せないでください。
+      </p>
+
+      {message && <p class="notice">{message}</p>}
+
+      <h2 class="section__title--sub">新しく登録する</h2>
+      <form method="POST" enctype="multipart/form-data" class="adminform">
+        <input type="hidden" name="_action" value="create" />
+        <label>資料の名前<input type="text" name="title" placeholder="令和8年度 通常総会 議案書" required /></label>
+        <label>総会の開催日<input type="date" name="held_on" required /></label>
+        <label>PDF のファイル（20MB まで）<input type="file" name="pdf" accept="application/pdf,.pdf" required /></label>
+        <button type="submit" class="btn btn--primary">登録する</button>
+      </form>
+
+      <h2 class="section__title--sub">登録した資料</h2>
+      {(!list || list.length === 0) ? (
+        <p class="text-soft">まだ登録されていません。</p>
+      ) : (
+        <table class="admin-table">
+          <thead><tr><th>総会の開催日</th><th>資料の名前</th><th>会員に出す</th><th>操作</th></tr></thead>
+          <tbody>
+            {list.map(d => (
+              <tr>
+                <td>{new Date(d.held_on).toLocaleDateString('ja-JP')}</td>
+                <td><a href={`/members/assembly/${d.id}/download?inline=1`} target="_blank" rel="noopener">{d.title}</a></td>
+                <td>{d.visible ? '○' : '✗'}</td>
+                <td class="admin-table__actions">
+                  <form method="POST" class="inline-form">
+                    <input type="hidden" name="_action" value="toggle_visible" />
+                    <input type="hidden" name="id" value={d.id} />
+                    <input type="hidden" name="visible" value={String(d.visible)} />
+                    <button type="submit" class="btn btn--outline btn--sm">{d.visible ? '出さない' : '出す'}</button>
+                  </form>
+                  <form method="POST" class="inline-form" onsubmit="return confirm('この資料を削除しますか？ PDF も消えます。');">
+                    <input type="hidden" name="_action" value="delete" />
+                    <input type="hidden" name="id" value={d.id} />
+                    <button type="submit" class="btn btn--outline btn--sm">削除</button>
+                  </form>
+                </td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      )}
+    </div>
+  </section>
+</MembersLayout>
+
+<style>
+  .adminform { display: grid; gap: var(--space-3); max-width: 32rem; margin-block: var(--space-3); }
+  .adminform label { display: grid; gap: var(--space-1); font-weight: 600; }
+  .adminform input {
+    font: inherit;
+    padding: var(--space-2);
+    border: 1px solid var(--color-ink-mute);
+    border-radius: var(--radius-md);
+    background: var(--color-cream);
+  }
+  .admin-table { width: 100%; border-collapse: collapse; margin-top: var(--space-3); }
+  .admin-table th, .admin-table td { padding: var(--space-2); border-bottom: 1px solid var(--color-ink-mute); text-align: left; }
+  .admin-table__actions { display: flex; gap: var(--space-2); flex-wrap: wrap; }
+  .inline-form { display: inline; }
+  .notice {
+    padding: var(--space-2) var(--space-3);
+    background: var(--color-sand);
+    border-radius: var(--radius-md);
+    margin-block: var(--space-3);
+  }
+</style>

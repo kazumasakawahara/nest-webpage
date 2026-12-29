@@ -7,6 +7,7 @@ import { isEventOver } from '../../lib/event-news';
 import TayoriCard from '../../components/members/TayoriCard.astro';
 import { isSeason, kisetsuOf } from '../../lib/kisetsu';
 import { isTayoriKey, tayoriOf } from '../../lib/tayori';
+import { isSeikaiin } from '../../lib/kubun';
 
 export const prerender = false;
 
@@ -46,6 +47,9 @@ if (member.role === 'family') {
 }
 
 const isFamily = member.role === 'family';
+const seikaiin = isSeikaiin(member.role);
+// 支援者向けの案内は、支援者と、区分がまだ付いていない会員に出す
+const showShien = member.role === 'supporter' || member.role === 'member';
 const displayName = member.display_name ?? '会員';
 
 // 季節の飾りとあいさつ。?kisetsu=haru|natsu|aki|fuyu を付けると、ほかの季節の見え方を確かめられる
@@ -138,7 +142,7 @@ const fmtJst = (iso: string) =>
           <a href="/members/report/" class="btn btn--primary">活動報告を開く</a>
         </li>
 
-        {!isFamily && (
+        {showShien && (
           <li class="fuda fuda--kizuki">
             <svg class="fuda__e" viewBox="0 0 48 48" aria-hidden="true">
               <circle cx="24" cy="21" r="12" fill="#fff6d6" stroke="#8c6a12" stroke-width="2" />
@@ -155,10 +159,24 @@ const fmtJst = (iso: string) =>
             </p>
           </li>
         )}
+        {seikaiin && (
+          <li class="fuda fuda--soukai">
+            <svg class="fuda__e" viewBox="0 0 48 48" aria-hidden="true">
+              <path d="M13 6h16l8 8v28H13z" fill="#fff" stroke="#4a5d7a" stroke-width="2" stroke-linejoin="round" />
+              <path d="M29 6v8h8" fill="none" stroke="#4a5d7a" stroke-width="2" stroke-linejoin="round" />
+              <path d="M18 23h13M18 29h13M18 35h8" stroke="#4a5d7a" stroke-width="2" stroke-linecap="round" />
+            </svg>
+            <h3 class="fuda__title">総会の資料</h3>
+            <p class="fuda__body">
+              正会員の方に、総会のご案内、議案書、議事録を置いています。
+            </p>
+            <a href="/members/assembly/" class="btn btn--primary">総会の資料を開く</a>
+          </li>
+        )}
       </ul>
 
       <p class="mhome__hitokoto">
-        {!isFamily && (
+        {member.role === 'member' && (
           <>ご家族の会員には、家族だけが入れる「家族の部屋」があります。ご家族なのにメニューに出ていない時は、<a href="/contact/">事務局へお知らせください</a>。<br /></>
         )}
         会員どうしの交流の場は、ご要望があれば開きます。<a href="/members/community/">会員コミュニティについて</a>
@@ -264,6 +282,7 @@ const fmtJst = (iso: string) =>
   .fuda--subako { --iro: var(--color-terra-500); }
   .fuda--kazoku { --iro: #b9785a; }
   .fuda--kizuki { --iro: #d9a92a; }
+  .fuda--soukai { --iro: #4a5d7a; }
   .fuda--hiroi { grid-column: 1 / -1; }
   .mhome__hitokoto { margin: var(--space-5) 0 0; font-size: 15px; line-height: 1.9; color: var(--color-ink-mute); }
   .mhome__hitokoto a { color: var(--color-green-700); text-decoration: underline; text-underline-offset: 3px; }
