@@ -7,14 +7,15 @@ import { site } from '../lib/site';
 // ニュースレター「巣箱」バックナンバー（新しい号から）。
 // 公開ページには最新号のみ掲載し、過去号は会員ページ（/members/newsletter/）限定。
 // PDF は public/pdfs/newsletter-archive/subako/ に、表紙画像は public/images/newsletter/ に配置。
-// 表紙画像の大きさは号ごとに coverW・coverH に書く（15号までは横長 1241x800、16号は縦長 1000x1413）。
+// 表紙画像の大きさは号ごとに coverW・coverH に書く（15号までは横長 1241x800、16号は縦長 688x966）。
 const newsletters = [
-  { vol: 'vol.16', date: '2026年12月発行・創立20周年記念号', file: '/pdfs/newsletter-archive/subako/subako16.pdf', cover: '/images/newsletter/subako-vol16-cover.jpg', coverW: 1000, coverH: 1413 },
+  { vol: 'vol.16', date: '2026年12月発行・創立20周年記念号', file: '/pdfs/newsletter-archive/subako/subako16.pdf', cover: '/images/newsletter/subako-vol16-cover.jpg', coverW: 688, coverH: 966 },
 ];
 const latest = newsletters[0];
 
 // 最新号（vol.16、創立20周年記念号）の目次。号を更新したら、この内容も差し替える。
-// 16号の PDF は表紙を除いた中身（目次の頁から）なので、表紙画像には目次の頁を使っている。
+// 16号の PDF は表紙を除いた中身（目次の頁から）。表紙画像は、目次の頁の左下にある表紙の縮小図を切り出したもので、
+// 絵の部分は元が小さい（約105x108px）ためぼかしてある。表紙のデータが手に入ったら差し替える。
 const latestIndex = [
   { cat: '巻頭メッセージ', name: '20年目のはじまり これまでへの感謝 そして これから', desc: '理事長から、創立20周年のごあいさつ。' },
   { cat: 'ご寄稿', name: 'いくつもの出会いに支えられて。', desc: '20年の節目に、大切なご縁のある方々から寄せられた言葉。' },
@@ -197,7 +198,7 @@ const latestIndex = [
         <article class="pdf-card nl-layout__cover reveal">
           <a class="pdf-card__cover js-pdf-view" href={latest.file} target="_blank" rel="noopener"
              data-title={`ニュースレター巣箱 ${latest.vol}`} aria-label={`巣箱 ${latest.vol}（PDF）を開いて読む`}>
-            <img src={latest.cover} alt={`巣箱 ${latest.vol} の目次のページ`} width={latest.coverW} height={latest.coverH} loading="lazy" />
+            <img src={latest.cover} alt={`巣箱 ${latest.vol} の表紙`} width={latest.coverW} height={latest.coverH} loading="lazy" />
             <span class="pdf-card__hint" aria-hidden="true">クリックで読む</span>
           </a>
           <div class="pdf-card__body">
