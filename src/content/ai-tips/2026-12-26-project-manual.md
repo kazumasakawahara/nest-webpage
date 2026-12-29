@@ -14,6 +14,16 @@ Claude の「プロジェクト」は、1つの会話で仕事を頼むと、Cla
   <p>2026年12月時点の公開ベータ版の内容です。画面は英語のままで、名前や並びは今後変わることがあります。Claude の例で説明します。画面は私の Mac で撮ったので「Mac」と書いていますが、公式の説明では「自分のコンピュータ」とされています。</p>
 </div>
 
+このページの要点を、7分ほどの動画にしました。分からないところは、動画を止めて、何度でも見返しながら進めてください。
+
+<figure class="mockup mockup--full">
+  <video controls preload="metadata" playsinline width="1920" height="1080" poster="/videos/ai-tips/project-kaisetsu-poster.jpg">
+    <source src="/videos/ai-tips/project-kaisetsu.mp4" type="video/mp4" />
+    <span data-pagefind-ignore>お使いのブラウザは動画の再生に対応していません。</span>
+  </video>
+  <figcaption>▲ 動画「AIの事務所の作り方」（約7分・字幕つき。語りの声は AI の音声です）</figcaption>
+</figure>
+
 ## 1つの会話から、仕事が分かれて進む
 
 プロジェクトは、1つの会話と、そこから生まれる複数のスレッドでできています。話しかける相手は会話の中の Claude で、実際の作業はスレッドが進めます。
