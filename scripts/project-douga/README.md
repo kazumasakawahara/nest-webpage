@@ -19,4 +19,7 @@ node koma.mjs /tmp/pv/hon/chunks.json /tmp/pv/h range 0-2500    # 全コマ。ra
 sh kumitate.sh /tmp/pv/h /tmp/pv/hon project-kaisetsu.mp4
 ```
 
+できた動画は `public/videos/ai-tips/project-kaisetsu.mp4`（ポスターは題の画面）に置き、記事の冒頭の `<video>` から読む。Cloudflare は1ファイル 25MB まで。
+リポジトリの Playwright とブラウザの版が合わないときは、`CHROME=/opt/pw-browsers/chromium_headless_shell` を付けて koma.mjs を動かす。
+
 記事を直したら、台本と画面の文字も合わせて直す。画面写真を撮り直したら、`honpen.html` の枠（.ring）とラベル（.lab）の位置を写真に合わせる。

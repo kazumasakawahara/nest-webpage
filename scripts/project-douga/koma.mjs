@@ -26,7 +26,7 @@ const mascot = zu.split('<g transform="translate(70 448) scale(0.42)">')[1].spli
 const html = readFileSync(resolve(import.meta.dirname, 'honpen.html'), 'utf8').replaceAll('FONTS/', `file://${fonts}/`)
   .replaceAll('IMG/', `file://${resolve(import.meta.dirname, '../../public/images/ai-tips')}/`).replace('MASCOT', mascot);
 writeFileSync(out + '/_page.html', html);
-const browser = await chromium.launch();
+const browser = await chromium.launch(process.env.CHROME ? { executablePath: process.env.CHROME } : {});   // リポジトリの Playwright と合わないときは CHROME=/opt/pw-browsers/chromium
 const page = await browser.newPage({ viewport: { width: 1920, height: 1080 }, deviceScaleFactor: 1 });
 page.on('pageerror', (e) => console.log('ERR', e.message));
 await page.goto(`file://${resolve(out)}/_page.html`);

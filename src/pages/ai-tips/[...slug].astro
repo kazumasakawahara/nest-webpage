@@ -472,6 +472,15 @@ const features = (item.data.series ?? []).map((s) => featureLabels[s]).filter(Bo
     margin: 0 auto;
     border-radius: var(--radius-md);
   }
+  .tip-article__body :global(.mockup video) {
+    display: block;
+    width: 100%;
+    height: auto;
+    border-radius: var(--radius-md);
+    border: 1px solid var(--color-line);
+    box-shadow: var(--shadow-soft);
+    background: #000;
+  }
   .tip-article__body :global(.mockup--wide img) { max-width: 580px; }
   .tip-article__body :global(.mockup--full img) { max-width: 100%; }
   .tip-article__body :global(.mockup--shot img) {
