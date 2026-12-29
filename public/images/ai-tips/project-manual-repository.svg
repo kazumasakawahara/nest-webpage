@@ -1,6 +1,6 @@
-<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 640 540" width="640" height="540" role="img" aria-label="資料の置き場所を表した図。左に「あなたのパソコン」があり、資料のフォルダが入っている。右の大きな枠は「Anthropic のサーバーの中の作業場所」で、中に「Context の棚」と、机に向かうAIさん人形がいる。パソコンと作業場所のあいだには仕切りがあり、「パソコンの中は、作業場所からは見えません」と書いてある。パソコンのフォルダから Context の棚へ矢印がのび、「写しを置く（1つずつでも、フォルダごとでも）」とある。下には「GitHub のリポジトリ（インターネットの上にある書棚）」があり、「いつ、どこを変えたかが残る」というメモが付いている。リポジトリから作業場所へ上向きの矢印「作業を始めるときに、写して取り出す」、作業場所からリポジトリへ下向きの矢印「直した分を返す（プルリクエスト）」がある。左下の代表のマスコットが「確かめてから、取り込みます」と言っている。">
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" lang="ja" xml:lang="ja" viewBox="0 0 640 540" width="640" height="540" role="img" aria-label="資料の置き場所を表した図。左に「あなたのパソコン」があり、資料のフォルダが入っている。右の大きな枠は「Anthropic のサーバーの中の作業場所」で、中に「Context の棚」と、机に向かうAIさん人形がいる。パソコンと作業場所のあいだには仕切りがあり、「パソコンの中は、作業場所からは見えません」と書いてある。パソコンのフォルダから Context の棚へ矢印がのび、「写しを置く（1つずつでも、フォルダごとでも）」とある。下には「GitHub のリポジトリ（インターネットの上にある書棚）」があり、「いつ、どこを変えたかが残る」というメモが付いている。リポジトリから作業場所へ上向きの矢印「作業を始めるときに、写して取り出す」、作業場所からリポジトリへ下向きの矢印「直した分を返す（プルリクエスト）」がある。左下の代表のマスコットが「確かめてから、取り込みます」と言っている。">
   <defs>
-    <style>.cap { font-family: 'Zen Kurenaido', 'Shippori Mincho B1', serif; }</style>
+    <style>.cap { font-family: 'Zen Kurenaido', 'Hiragino Sans', 'Yu Gothic', 'Noto Sans JP', 'IPAPGothic', sans-serif; }</style>
     <g id="ai-san">
       <line x1="0" y1="-10" x2="0" y2="0" stroke="#2d5a27" stroke-width="4" stroke-linecap="round"/>
       <circle cx="0" cy="-14" r="5" fill="#d97757"/>
