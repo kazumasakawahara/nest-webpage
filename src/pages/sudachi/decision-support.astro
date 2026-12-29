@@ -2,6 +2,7 @@
 import { getCollection } from 'astro:content';
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import CtaBlock from '../../components/CtaBlock.astro';
+import { currentOverviewVideo as video, overviewVideos } from '../../lib/decision-support-videos';
 
 // 寄稿（新しい順）
 const posts = (await getCollection('decisionSupport', ({ data }) => !data.draft)).sort(
@@ -76,7 +77,7 @@ const fmtDate = (d: Date) => `${d.getFullYear()}年${d.getMonth() + 1}月${d.get
       </p>
       <p class="body-text" style="margin-bottom:0; font-family:var(--font-round); color:var(--color-green-700); font-weight:700;">
         <strong style="color:var(--color-terra-500); font-weight:700; font-size:1.3em;">↓</strong>
-        10分間弱のスライド動画を用意しています。ゆっくりして行ってください。<svg width="40" height="40" viewBox="0 0 64 64" fill="none" role="img" aria-label="湯気の立つコーヒーカップのイラスト" xmlns="http://www.w3.org/2000/svg" style="vertical-align:-0.5em; margin-left:0.2em;">
+        6分ほどの動画を用意しています。ゆっくりして行ってください。<svg width="40" height="40" viewBox="0 0 64 64" fill="none" role="img" aria-label="湯気の立つコーヒーカップのイラスト" xmlns="http://www.w3.org/2000/svg" style="vertical-align:-0.5em; margin-left:0.2em;">
           <path d="M26 12c-3 3 3 5 0 8" stroke="var(--color-green-500)" stroke-width="2" stroke-linecap="round" />
           <path d="M34 10c-3 3 3 5 0 8" stroke="var(--color-green-500)" stroke-width="2" stroke-linecap="round" />
           <path d="M16 26h28v8a14 14 0 0 1-28 0z" fill="var(--color-terra-100)" stroke="var(--color-terra-700)" stroke-width="2.5" stroke-linejoin="round" />
@@ -86,12 +87,12 @@ const fmtDate = (d: Date) => `${d.getFullYear()}年${d.getMonth() + 1}月${d.get
       </p>
 
       <figure class="ds-figure">
-        <a href="/images/post-parent/意思決定支援の核心.png" target="_blank" rel="noopener" aria-label="図解「意思決定支援の核心」を拡大して見る">
+        <a href="/images/decision-support/gaiyou-zukai.webp" target="_blank" rel="noopener" aria-label="図解「『決める』を、本人の手に」を拡大して見る">
           <img
-            src="/images/post-parent/意思決定支援の核心.webp"
-            alt="図解「意思決定支援の核心：本人が人生の主語であるために」。意思決定支援とは本人の代わりに正しい選択をすることではなく、本人が自ら決めるプロセスを支え、奪われてきた決める権利を本人の手に返す営み。『代行から支援への転換』『善意による権利侵害を防ぐ』『憲法第13条に基づく権利』という誤解と正体、そして『小さな選択を育てる足場かけ』『結論ではなく過程を支える』『非対等性の自覚と暗黙知の継承』という実践の3つのアプローチを示す。"
-            width="2752"
-            height="1536"
+            src="/images/decision-support/gaiyou-zukai-1440.webp"
+            alt="図解「『決める』を、本人の手に」。意思決定支援とは、良い答えを出してあげることではなく、自分のことを自分でコントロールする権利を、周りが支えること。まず知っておきたいこと：「決めてあげる」と「支える」は違う／はじめから、誰にでもある権利（憲法13条と障害者権利条約がよりどころ）／親切な先回りが、決める機会を減らす。周りにできること：小さな選択を重ねる／その人の伝え方で、ちゃんと伝わる／親が知っていることを、次の人へ。"
+            width="1440"
+            height="810"
             loading="lazy"
           />
           <span class="ds-figure__hint" aria-hidden="true">クリックで拡大</span>
@@ -99,12 +100,23 @@ const fmtDate = (d: Date) => `${d.getFullYear()}年${d.getMonth() + 1}月${d.get
       </figure>
 
       <figure class="ds-video">
-        <video controls preload="metadata" playsinline width="2752" height="1536">
-          <source src="/images/post-parent/意思決定支援の真実と権利.mp4" type="video/mp4" />
+        <video id="ds-gaiyou" controls preload="metadata" playsinline width="1920" height="1080" poster={video.poster}>
+          <source src={video.file} type="video/mp4" />
           <span data-pagefind-ignore>お使いのブラウザは動画の再生に対応していません。</span>
         </video>
-        <figcaption class="ds-video__cap">解説動画：意思決定支援の真実と権利</figcaption>
+        <figcaption class="ds-video__cap">動画「{video.title.replace(/「/g, '『').replace(/」/g, '』')}」（{video.length}・字幕つき。語りの声は AI の音声です）</figcaption>
+        <div class="ds-video__chapters" role="group" aria-label="見たいところから再生する">
+          {video.chapters.map((c) => <button type="button" data-t={c.t}>{c.label}</button>)}
+        </div>
       </figure>
+      <p class="ds-video__next">
+        見終わったら：
+        <a href="#column">寄稿を読む</a>
+        <a href="/apps/kizuki/">支援者の気づきノート</a>
+        <a href="/apps/oya-kizuki/">親の気づきノート</a>
+        <a href="#douga-download">研修会で使う（ダウンロード）</a>
+        <a href="/contact/">相談してみる</a>
+      </p>
     </div>
   </section>
 
@@ -260,6 +272,32 @@ const fmtDate = (d: Date) => `${d.getFullYear()}年${d.getMonth() + 1}月${d.get
       <span class="eyebrow">Documents</span>
       <h2 class="section__title">資料・文書</h2>
       <div class="ds-docs">
+        <div class="ds-app-card ds-dl" id="douga-download">
+          <div class="ds-app-card__id">
+            <span class="ds-app-card__eyebrow">ダウンロードできます</span>
+            <span class="ds-app-card__title">研修会などで使える動画</span>
+          </div>
+          <p class="ds-app-card__lead">
+            このページの概要の動画は、時々新しいものに入れ替えます。これまでの動画はここに残してありますので、
+            研修会や勉強会、ご家族の集まりなどで、どうぞお使いください。字幕つきで、語りの声は AI の音声です。
+          </p>
+          <ul class="ds-dl__list">
+            {overviewVideos.map((v) => (
+              <li class="ds-dl__item">
+                <img src={v.poster} alt="" width="1280" height="720" loading="lazy" />
+                <div class="ds-dl__body">
+                  <span class="ds-dl__title">{v.title}</span>
+                  <span class="ds-dl__meta">{v.length}・{v.date.replace(/^(\d+)-0?(\d+)-0?(\d+)$/, '$1年$2月$3日')}公開{v === video ? '・いま上の概要に出ている動画' : ''}</span>
+                  <span class="ds-dl__sum">{v.summary}</span>
+                  <a class="btn btn--primary ds-dl__btn" href={v.file} download={`${v.slug}.mp4`}>
+                    動画をダウンロード（MP4・約{v.sizeMB}MB）
+                    <span class="btn__icon" aria-hidden="true">↓</span>
+                  </a>
+                </div>
+              </li>
+            ))}
+          </ul>
+        </div>
         <!--
           資料を追加するときは、この中に dl-block（PDF）や guide-card（読みもの）と
           同様のカードを並べてください。
@@ -350,6 +388,18 @@ const fmtDate = (d: Date) => `${d.getFullYear()}年${d.getMonth() + 1}月${d.get
     </div>
   </section>
 </BaseLayout>
+
+<script>
+  // 章のボタンで、動画をその場面から再生する
+  const video = document.getElementById('ds-gaiyou');
+  document.querySelectorAll('.ds-video__chapters button').forEach((b) => {
+    b.addEventListener('click', () => {
+      if (!(video instanceof HTMLVideoElement)) return;
+      video.currentTime = Number(b.getAttribute('data-t'));
+      void video.play();
+    });
+  });
+</script>
 
 <style>
   .ds-hero {
@@ -590,6 +640,110 @@ const fmtDate = (d: Date) => `${d.getFullYear()}年${d.getMonth() + 1}月${d.get
     font-size: var(--fs-small);
     color: var(--color-ink-mute);
     text-align: center;
+  }
+
+  /* 章の頭出しと、見終わったあとの案内 */
+  .ds-video__chapters {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-2);
+    justify-content: center;
+    margin-top: var(--space-4);
+  }
+
+  .ds-video__chapters button {
+    font: inherit;
+    font-size: 14px;
+    font-weight: 700;
+    line-height: 1.5;
+    color: var(--color-green-900);
+    background: var(--color-green-100);
+    border: 1px solid var(--color-green-500);
+    border-radius: var(--radius-pill);
+    padding: 8px 16px;
+    cursor: pointer;
+    text-align: left;
+  }
+
+  .ds-video__chapters button:hover,
+  .ds-video__chapters button:focus-visible {
+    background: var(--color-green-700);
+    color: #fff;
+  }
+
+  .ds-video__next {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: center;
+    gap: var(--space-2) var(--space-4);
+    margin: var(--space-5) 0 0;
+    font-size: 15px;
+    color: var(--color-ink-mute);
+  }
+
+  .ds-video__next a {
+    color: var(--color-terra-500);
+    font-weight: 700;
+    text-underline-offset: 4px;
+  }
+
+  /* 研修会などで使える動画（ダウンロード） */
+  .ds-dl { scroll-margin-top: var(--space-8); }
+
+  .ds-dl__list {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-5);
+  }
+
+  .ds-dl__item {
+    display: grid;
+    grid-template-columns: minmax(0, 260px) minmax(0, 1fr);
+    gap: var(--space-5);
+    align-items: start;
+    padding-top: var(--space-5);
+    border-top: 1px solid var(--color-line);
+  }
+
+  .ds-dl__item img {
+    width: 100%;
+    height: auto;
+    border-radius: var(--radius-md);
+    border: 1px solid var(--color-line);
+  }
+
+  .ds-dl__body {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-2);
+    align-items: flex-start;
+  }
+
+  .ds-dl__title {
+    font-family: var(--font-heading);
+    font-size: 20px;
+    font-weight: 700;
+    color: var(--color-green-900);
+  }
+
+  .ds-dl__meta {
+    font-size: 13px;
+    color: var(--color-ink-mute);
+  }
+
+  .ds-dl__sum {
+    font-size: 15px;
+    line-height: 1.8;
+  }
+
+  .ds-dl__btn { margin-top: var(--space-2); }
+
+  @media (max-width: 640px) {
+    .ds-dl__item { grid-template-columns: 1fr; }
   }
 
   /* 寄稿カード */

@@ -18,6 +18,7 @@ series: [onegai]
     <li><a href="/ai-tips/2026-09-11-onegai-4-a4-oshirase/">その4　お知らせを、A4一枚の掲示物に ― 一回目ははみ出した</a></li>
     <li><a href="/ai-tips/2026-09-11-onegai-5-awasewaza/">その5　nest-newsのトピックコーナーの成年後見制度改正の解説ができるまで ― お願いの合わせ技</a></li>
     <li><a href="/ai-tips/2026-11-12-onegai-6-eli5/">その6　「何も知らない人に」と頼むと、挿絵入りの1枚が返ってくる ― ELI5</a></li>
+    <li><a href="/ai-tips/2026-12-24-onegai-7-shortcut-kanpe/">その7　「あのキー、何だっけ」に、カンペを出してもらう</a></li>
   </ol>
 </div>
 

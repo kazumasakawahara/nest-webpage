@@ -1,0 +1,293 @@
+---
+// 会員ホームに届く「nest からの季節の便り」。封筒を押すとカードが開く。
+// どのカードをいつ出すか・文面は src/lib/tayori.ts。ここには絵と見た目だけを置く。
+import type { TayoriToday } from '../../lib/tayori';
+
+interface Props {
+  tayori: TayoriToday;
+  name: string;
+}
+const { tayori, name } = Astro.props;
+const { card } = tayori;
+
+// 絵は版画（2色刷り）のつもりで描く。色は紙・主の色・差し色の3つまで。重なった所は掛け合わせで濃くなる。
+const INK = {
+  christmas: { kami: '#f6efe2', a: '#1f5a43', b: '#d8452f' },
+  nenga: { kami: '#fbf7ee', a: '#d6402b', b: '#2a2620' },
+  valentine: { kami: '#f8ece6', a: '#e8566f', b: '#5b3a2e' },
+}[card.key];
+
+// 柊の輪：葉18枚と、赤い実の房6つ
+const ha = Array.from({ length: 18 }, (_, i) => ({ r: i * 20, tilt: i % 2 ? 28 : -32, s: i % 3 === 0 ? 1.15 : 1 }));
+const mi = Array.from({ length: 6 }, (_, i) => i * 60 + 10);
+const hoshi = [[34, 40, 1], [262, 52, 0.7], [270, 250, 1], [30, 256, 0.7], [150, 18, 0.6]];
+// 羊の毛（紙の色で抜く）
+const ke = [[-34, 2, 22], [-12, -14, 24], [14, -14, 24], [36, 0, 22], [22, 18, 22], [-4, 22, 24], [-28, 20, 20], [2, 2, 26]];
+const ten = [[40, 52, 5], [258, 60, 7], [246, 238, 5], [52, 232, 8], [150, 30, 4], [276, 150, 4], [24, 140, 5]];
+---
+
+<section class={`tayori tayori--${card.key}`} data-tayori aria-label="nest からの季節の便り">
+  <div class="tayori__fuutou">
+    <svg class="tayori__fuutou-e" viewBox="0 0 64 48" aria-hidden="true">
+      <rect x="3" y="5" width="58" height="38" rx="4" fill="#fffdf8" stroke="currentColor" stroke-width="2.5" />
+      <path d="M4 8l28 20L60 8" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linejoin="round" />
+      <circle cx="32" cy="29" r="6" class="tayori__fuu" />
+    </svg>
+    <p class="tayori__todoku">{card.envelope}</p>
+    <button type="button" class="tayori__akeru" data-tayori-btn aria-expanded="true" aria-controls="tayori-card">
+      カードをしまう
+    </button>
+  </div>
+
+  <div class="tayori__card" id="tayori-card" data-tayori-card>
+    <div class="tayori__e" aria-hidden="true">
+      <svg viewBox="0 0 300 300" preserveAspectRatio="xMidYMid slice" focusable="false">
+        <defs>
+          {/* 刷りむら：ところどころインクが抜けて紙が見える */}
+          <filter id="tayori-mura" x="0" y="0" width="100%" height="100%">
+            <feTurbulence type="fractalNoise" baseFrequency="1.1" numOctaves="2" seed="7" result="n" />
+            <feColorMatrix in="n" type="matrix" values="0 0 0 0 1  0 0 0 0 1  0 0 0 0 1  5 0 0 0 -3.05" />
+          </filter>
+        </defs>
+        <rect width="300" height="300" fill={INK.kami} />
+
+        {card.key === 'christmas' && (
+          <g>
+            <g fill={INK.a} class="han">
+              {ha.map(({ r, tilt, s }) => (
+                <path d="M-20 0c6-13 12-9 20-15 8 6 14 2 20 15-6 13-12 9-20 15-8-6-14-2-20-15z" transform={`rotate(${r} 150 150) translate(150 52) rotate(${tilt}) scale(${s})`} />
+              ))}
+              {hoshi.map(([x, y, s]) => <path d="M0-11l3 8 8 3-8 3-3 8-3-8-8-3 8-3z" transform={`translate(${x} ${y}) scale(${s})`} />)}
+              {/* 小鳥の羽と尾 */}
+              <path d="M112 168l-34-12 8 24z" />
+              <path d="M124 150c16-12 38-8 44 10-16 8-34 4-44-10z" />
+            </g>
+            <g fill={INK.b} class="han han--zure">
+              {mi.map((r) => (
+                <g transform={`rotate(${r} 150 150) translate(150 54)`}>
+                  <circle cx="-7" cy="2" r="6" /><circle cx="7" cy="0" r="6" /><circle cx="0" cy="11" r="6" />
+                </g>
+              ))}
+              {/* 小鳥 */}
+              <ellipse cx="146" cy="162" rx="36" ry="28" />
+              <circle cx="176" cy="140" r="19" />
+              <path d="M193 136l18 5-18 7z" />
+              <path d="M140 189v14M154 189v14" stroke={INK.b} stroke-width="3" stroke-linecap="round" />
+              {/* リボン */}
+              <path d="M150 236c-18-16-36-12-34 2 2 12 20 10 34-2zM150 236c18-16 36-12 34 2-2 12-20 10-34-2zM144 238l-10 28 12-6zM156 238l10 28-12-6z" />
+            </g>
+            <circle cx="181" cy="137" r="3.4" fill={INK.kami} />
+          </g>
+        )}
+
+        {card.key === 'nenga' && (
+          <g>
+            <circle cx="150" cy="138" r="100" fill={INK.a} class="han" />
+            {tayori.eto === '未' ? (
+              <g transform="translate(146 150)">
+                <g fill={INK.b} class="han han--zure">
+                  <path d="M-22 30v34M-8 34v32M14 34v32M28 30v34" stroke={INK.b} stroke-width="6" stroke-linecap="round" />
+                  <ellipse cx="54" cy="-10" rx="17" ry="22" transform="rotate(-18 54 -10)" />
+                  <path d="M40-26c-12-6-20 0-22 8 10 2 18 0 22-8zM66-28c12-4 18 4 18 12-10 0-16-4-18-12z" />
+                </g>
+                <g fill={INK.kami}>{ke.map(([x, y, r]) => <circle cx={x} cy={y} r={r} />)}</g>
+                <g fill="none" stroke={INK.a} stroke-width="2.2" stroke-linecap="round" opacity=".55">
+                  <path d="M-30 0c6-8 14-8 18 0M-2-10c6-8 14-8 18 0M8 14c6-8 14-8 18 0M-22 20c5-6 11-6 15 0" />
+                </g>
+                <circle cx="58" cy="-14" r="2.6" fill={INK.kami} />
+              </g>
+            ) : (
+              <text x="150" y="182" text-anchor="middle" font-size="128" font-family="'Shippori Mincho B1', serif" font-weight="700" fill={INK.kami}>{tayori.eto}</text>
+            )}
+            <g stroke={INK.b} stroke-width="2.4" stroke-linecap="round" class="han">
+              <path d="M24 262h252" />
+              {[52, 84, 216, 248].map((x) => (
+                <g transform={`translate(${x} 262)`}>{[-50, -25, 0, 25, 50].map((r) => <path d="M0 0v-20" transform={`rotate(${r})`} />)}</g>
+              ))}
+            </g>
+            <text x="150" y="286" text-anchor="middle" font-size="13" letter-spacing="7" font-family="'Shippori Mincho B1', serif" fill={INK.b}>{tayori.nengaDate.replace('　元旦', '')}</text>
+          </g>
+        )}
+
+        {card.key === 'valentine' && (
+          <g>
+            <g fill={INK.a} class="han">
+              {ten.map(([x, y, r]) => <circle cx={x} cy={y} r={r} />)}
+              {/* 湯気がハートになる */}
+              <path d="M150 128C118 100 84 116 92 146c5 20 34 26 58 52 24-26 53-32 58-52 8-30-26-46-58-18z" transform="translate(0 -62) scale(1 .92)" fill="none" stroke={INK.a} stroke-width="9" stroke-linecap="round" stroke-dasharray="26 13" />
+              {/* カップにとまる小鳥 */}
+              <path d="M78 150l-26-9 6 18z" />
+              <ellipse cx="100" cy="152" rx="26" ry="20" />
+              <circle cx="122" cy="136" r="14" />
+              <path d="M134 133l14 4-14 5z" />
+            </g>
+            <g fill={INK.b} class="han han--zure">
+              <path d="M84 170h132v40c0 34-30 56-66 56s-66-22-66-56z" />
+              <path d="M214 184h14c26 0 26 42 0 42h-18" fill="none" stroke={INK.b} stroke-width="11" stroke-linecap="round" />
+              <path d="M56 276h188" stroke={INK.b} stroke-width="8" stroke-linecap="round" />
+            </g>
+            <path d="M150 196c-9-8-19-2-16 7 2 6 9 9 16 16 7-7 14-10 16-16 3-9-7-15-16-7z" fill={INK.kami} />
+            <circle cx="126" cy="134" r="2.8" fill={INK.kami} />
+          </g>
+        )}
+
+        <rect width="300" height="300" fill={INK.kami} filter="url(#tayori-mura)" opacity=".55" />
+      </svg>
+    </div>
+
+    <div class="tayori__bun">
+      <p class="tayori__atena">{name} 様</p>
+      <p class="tayori__en" lang="en">{card.en}</p>
+      <h2 class="tayori__title">{card.title}</h2>
+      {card.lines.map((line) => <p class="tayori__line">{line}</p>)}
+      <p class="tayori__sashidashi">
+        {card.key === 'nenga' && <span>{tayori.nengaDate}</span>}
+        <span>{card.from_name}</span>
+      </p>
+    </div>
+  </div>
+</section>
+
+<script>
+  // 封筒を押すとカードが開く。スクリプトが動かない時は、開いたまま見える
+  const root = document.querySelector<HTMLElement>('[data-tayori]');
+  const btn = root?.querySelector<HTMLButtonElement>('[data-tayori-btn]');
+  if (root && btn) {
+    const set = (open: boolean) => {
+      root.classList.toggle('is-closed', !open);
+      btn.setAttribute('aria-expanded', String(open));
+      btn.textContent = open ? 'カードをしまう' : 'カードを開く';
+    };
+    set(false);
+    root.classList.add('is-ready');
+    btn.addEventListener('click', () => set(root.classList.contains('is-closed')));
+  }
+</script>
+
+<style>
+  .tayori {
+    --iro: var(--color-green-700);
+    --kami: #fffdf8;
+    margin-top: var(--space-5);
+    color: var(--iro);
+  }
+  .tayori--christmas { --iro: #1f5a43; --aka: #c23a26; }
+  .tayori--nenga { --iro: #2a2620; --aka: #c8372d; }
+  .tayori--valentine { --iro: #5b3a2e; --aka: #d43f5c; }
+
+  .tayori__fuutou {
+    display: flex;
+    align-items: center;
+    gap: var(--space-4);
+    padding: var(--space-3) var(--space-5);
+    background: var(--kami);
+    border: 2px dashed color-mix(in srgb, var(--aka) 55%, transparent);
+    border-radius: var(--radius-md);
+  }
+  .tayori__fuutou-e { width: 52px; height: auto; flex: none; }
+  .tayori__fuu { fill: var(--aka); }
+  .tayori__todoku {
+    margin: 0;
+    flex: 1;
+    font-family: var(--font-serif);
+    font-size: 19px;
+    font-weight: 600;
+    line-height: 1.5;
+  }
+  .tayori__akeru {
+    flex: none;
+    padding: 11px 24px;
+    border: 0;
+    border-radius: var(--radius-pill);
+    background: var(--aka);
+    color: #fff;
+    font: inherit;
+    font-size: 15px;
+    font-weight: 700;
+    cursor: pointer;
+  }
+  .tayori__akeru:hover { filter: brightness(0.92); }
+  .tayori__akeru:focus-visible { outline: 3px solid var(--iro); outline-offset: 3px; }
+
+  .tayori__card {
+    display: grid;
+    grid-template-columns: minmax(0, 340px) minmax(0, 1fr);
+    align-items: center;
+    margin-top: var(--space-3);
+    background: var(--kami);
+    border: 1px solid var(--color-line);
+    border-radius: var(--radius-md);
+    box-shadow: var(--shadow-card);
+    overflow: hidden;
+    transform-origin: top center;
+  }
+  .tayori.is-closed .tayori__card { display: none; }
+  .tayori.is-ready .tayori__card { animation: tayori-hiraku 520ms var(--ease-out); }
+  @keyframes tayori-hiraku {
+    from { opacity: 0; transform: perspective(900px) rotateX(-55deg) scaleY(0.7); }
+    to { opacity: 1; transform: none; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .tayori.is-ready .tayori__card { animation: none; }
+  }
+
+  .tayori__e {
+    position: relative;
+    margin: var(--space-4);
+    aspect-ratio: 1;
+    border-radius: 3px;
+    overflow: hidden;
+  }
+  .han { mix-blend-mode: multiply; }
+  /* 2色目の版がわずかにずれる */
+  .han--zure { transform: translate(1.6px, 1.2px); }
+  .tayori__e svg { position: absolute; inset: 0; width: 100%; height: 100%; max-width: none; }
+
+  .tayori__bun {
+    padding: var(--space-6) var(--space-7) var(--space-6) var(--space-4);
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    color: var(--color-ink);
+  }
+  .tayori__atena { margin: 0 0 var(--space-5); font-size: 15px; color: var(--color-ink-mute); }
+  .tayori__title {
+    margin: 0 0 var(--space-4);
+    font-family: var(--font-serif);
+    font-size: 27px;
+    font-weight: 600;
+    line-height: 1.5;
+    letter-spacing: 0.06em;
+    color: var(--iro);
+    padding-bottom: var(--space-4);
+    border-bottom: 1px solid color-mix(in srgb, var(--iro) 30%, transparent);
+  }
+  .tayori__en {
+    margin: 0 0 var(--space-1);
+    font-family: var(--font-display);
+    font-size: 17px;
+    letter-spacing: 0.22em;
+    color: var(--aka);
+  }
+  .tayori__line { margin: 0 0 var(--space-3); line-height: 1.9; }
+  .tayori__sashidashi {
+    margin: var(--space-3) 0 0;
+    display: flex;
+    justify-content: flex-end;
+    gap: var(--space-4);
+    font-family: var(--font-serif);
+    font-weight: 600;
+    color: var(--iro);
+  }
+
+  @media (max-width: 640px) {
+    .tayori__fuutou { flex-wrap: wrap; gap: var(--space-3); padding: var(--space-4); }
+    .tayori__fuutou-e { width: 44px; }
+    .tayori__todoku { font-size: 17px; flex-basis: calc(100% - 60px); }
+    .tayori__akeru { width: 100%; padding: 13px; }
+    .tayori__card { grid-template-columns: 1fr; }
+    .tayori__e { margin: var(--space-3) var(--space-3) 0; }
+    .tayori__bun { padding: var(--space-5); }
+    .tayori__title { font-size: 23px; }
+  }
+</style>

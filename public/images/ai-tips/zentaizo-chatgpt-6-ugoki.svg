@@ -1,0 +1,26 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 384" width="640" height="384" role="img" aria-label="最近の動きと今後の予定を、上から日付の順に並べた図。2026年8月9日は専用ブラウザ Atlas の停止予定日、9月11日は自作の GPT の廃止を予告、12月14日は Chat と Work の統合が始まった日。ここまでの3つは過ぎた日付。いちばん下の2027年1月15日は、Intel 製 CPU の Mac への対応終了で、これから来る予定として色を変えてある。">
+  <defs>
+    <style>
+      .cap { font-family: 'Zen Kurenaido', 'Shippori Mincho B1', 'Hiragino Sans', 'Yu Gothic', sans-serif; }
+    </style>
+    <marker id="ah" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M2 1 L8 5 L2 9" fill="none" stroke="#6b6459" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
+    </marker>
+  </defs>
+  <rect width="640" height="384" rx="16" fill="#faf6ef"/>
+  <rect x="110" y="24" width="420" height="66" rx="10" fill="#ffffff" stroke="#b08f5f" stroke-width="2"/>
+  <text x="320.0" y="51.0" text-anchor="middle" class="cap" font-size="19" font-weight="700" fill="#33302b">2026年8月9日</text>
+  <text x="320.0" y="75.0" text-anchor="middle" class="cap" font-size="14" fill="#5c564c">専用ブラウザ Atlas の停止予定日</text>
+  <path d="M320 94 L320 108" fill="none" stroke="#6b6459" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#ah)"/>
+  <rect x="110" y="114" width="420" height="66" rx="10" fill="#ffffff" stroke="#b08f5f" stroke-width="2"/>
+  <text x="320.0" y="141.0" text-anchor="middle" class="cap" font-size="19" font-weight="700" fill="#33302b">9月11日</text>
+  <text x="320.0" y="165.0" text-anchor="middle" class="cap" font-size="14" fill="#5c564c">自作の GPT の廃止を予告</text>
+  <path d="M320 184 L320 198" fill="none" stroke="#6b6459" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#ah)"/>
+  <rect x="110" y="204" width="420" height="66" rx="10" fill="#ffffff" stroke="#b08f5f" stroke-width="2"/>
+  <text x="320.0" y="231.0" text-anchor="middle" class="cap" font-size="19" font-weight="700" fill="#33302b">12月14日</text>
+  <text x="320.0" y="255.0" text-anchor="middle" class="cap" font-size="14" fill="#5c564c">Chat と Work の統合が始まる</text>
+  <path d="M320 274 L320 288" fill="none" stroke="#6b6459" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#ah)"/>
+  <rect x="110" y="294" width="420" height="66" rx="10" fill="#fbe7de" stroke="#a34f2f" stroke-width="2"/>
+  <text x="320.0" y="321.0" text-anchor="middle" class="cap" font-size="19" font-weight="700" fill="#8a4026">2027年1月15日</text>
+  <text x="320.0" y="345.0" text-anchor="middle" class="cap" font-size="14" fill="#a34f2f">Intel Mac への対応終了（これから）</text>
+</svg>

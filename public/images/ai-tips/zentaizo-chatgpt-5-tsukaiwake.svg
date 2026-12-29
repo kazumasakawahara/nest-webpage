@@ -1,0 +1,34 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 348" width="640" height="348" role="img" aria-label="使い分けを決める3段の図。最初の問い「手元のファイルや歯止めが関わる（外に出したくない資料など）」が「はい」なら、Codex を手元のパソコンで実行する。「いいえ」なら次の問い「開発や自動化である（コード・定期実行など）」へ進み、「はい」なら Codex で、クラウドでもよい。どちらも「いいえ」なら ChatGPT（相談・資料作り）を使う。">
+  <defs>
+    <style>
+      .cap { font-family: 'Zen Kurenaido', 'Shippori Mincho B1', 'Hiragino Sans', 'Yu Gothic', sans-serif; }
+    </style>
+    <marker id="ah" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M2 1 L8 5 L2 9" fill="none" stroke="#6b6459" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
+    </marker>
+  </defs>
+  <rect width="640" height="348" rx="16" fill="#faf6ef"/>
+  <rect x="24" y="24" width="304" height="76" rx="10" fill="#ffffff" stroke="#b08f5f" stroke-width="2"/>
+  <text x="176.0" y="56.0" text-anchor="middle" class="cap" font-size="18" font-weight="700" fill="#33302b">手元のファイルや歯止めが関わる</text>
+  <text x="176.0" y="80.0" text-anchor="middle" class="cap" font-size="14" fill="#5c564c">外に出したくない資料など</text>
+  <text x="356" y="52" text-anchor="middle" class="cap" font-size="14" fill="#5c564c">はい</text>
+  <path d="M332 62 L380 62" fill="none" stroke="#6b6459" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#ah)"/>
+  <rect x="386" y="24" width="230" height="76" rx="10" fill="#fbe7de" stroke="#a34f2f" stroke-width="2"/>
+  <text x="501.0" y="56.0" text-anchor="middle" class="cap" font-size="19" font-weight="700" fill="#8a4026">Codex</text>
+  <text x="501.0" y="80.0" text-anchor="middle" class="cap" font-size="14" fill="#a34f2f">手元のパソコンで実行</text>
+  <path d="M176 104 L176 130" fill="none" stroke="#6b6459" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#ah)"/>
+  <text x="190" y="122" text-anchor="start" class="cap" font-size="14" fill="#5c564c">いいえ</text>
+  <rect x="24" y="136" width="304" height="76" rx="10" fill="#ffffff" stroke="#b08f5f" stroke-width="2"/>
+  <text x="176.0" y="168.0" text-anchor="middle" class="cap" font-size="18" font-weight="700" fill="#33302b">開発や自動化である</text>
+  <text x="176.0" y="192.0" text-anchor="middle" class="cap" font-size="14" fill="#5c564c">コード・定期実行など</text>
+  <text x="356" y="164" text-anchor="middle" class="cap" font-size="14" fill="#5c564c">はい</text>
+  <path d="M332 174 L380 174" fill="none" stroke="#6b6459" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#ah)"/>
+  <rect x="386" y="136" width="230" height="76" rx="10" fill="#fbe7de" stroke="#a34f2f" stroke-width="2"/>
+  <text x="501.0" y="168.0" text-anchor="middle" class="cap" font-size="19" font-weight="700" fill="#8a4026">Codex</text>
+  <text x="501.0" y="192.0" text-anchor="middle" class="cap" font-size="14" fill="#a34f2f">クラウドでも可</text>
+  <path d="M176 216 L176 242" fill="none" stroke="#6b6459" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#ah)"/>
+  <text x="190" y="234" text-anchor="start" class="cap" font-size="14" fill="#5c564c">いいえ</text>
+  <rect x="24" y="248" width="304" height="76" rx="10" fill="#e6f0e2" stroke="#2d5a27" stroke-width="2"/>
+  <text x="176.0" y="280.0" text-anchor="middle" class="cap" font-size="19" font-weight="700" fill="#234a1f">ChatGPT</text>
+  <text x="176.0" y="304.0" text-anchor="middle" class="cap" font-size="14" fill="#3d6b36">相談・資料作り</text>
+</svg>

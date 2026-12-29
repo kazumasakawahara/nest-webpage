@@ -1,0 +1,453 @@
+<!doctype html>
+<html lang="ja">
+<meta charset="utf-8">
+<!-- 意思決定支援の概要動画。window.setup(timeline) のあと window.render(秒) で、その時刻の絵にする（koma.mjs がコマを撮る）。
+     場面は SC に、場面ごとの特別な動きは CUSTOM に書く。data-at="区切り番号@割合" や "番号+秒" で、語りに合わせて出す。 -->
+<style>
+  @font-face{font-family:'Maru';font-weight:500;src:url('FONTS/zen-maru-gothic-japanese-500-normal.woff2') format('woff2');}
+  @font-face{font-family:'Maru';font-weight:700;src:url('FONTS/zen-maru-gothic-japanese-700-normal.woff2') format('woff2');}
+  @font-face{font-family:'Maru';font-weight:900;src:url('FONTS/zen-maru-gothic-japanese-900-normal.woff2') format('woff2');}
+  html,body{margin:0;width:1920px;height:1080px;overflow:hidden;background:#faf6ef;font-family:'Maru',sans-serif;color:#2a2620}
+  svg{position:absolute;left:0;top:0}
+  svg text{font-family:'Maru',sans-serif}
+  #shou{position:absolute;left:40px;top:28px;background:#2d5a27;color:#faf6ef;font-size:28px;font-weight:700;padding:6px 24px;border-radius:999px;letter-spacing:.04em}
+  #cap{position:absolute;left:0;right:0;bottom:40px;display:flex;justify-content:center}
+  #cap .box{background:rgba(255,253,248,.95);border:3px solid #2d5a27;border-radius:22px;padding:14px 40px;font-size:44px;font-weight:700;line-height:1.4;box-shadow:0 6px 0 rgba(45,90,39,.18);display:flex;align-items:center;gap:20px;max-width:1640px;text-align:center;text-wrap:balance;word-break:auto-phrase}
+  #cap .who{background:#a34f2f;color:#fff;font-size:30px;padding:4px 20px;border-radius:999px;white-space:nowrap}
+  #toi{position:absolute;left:1030px;width:860px;top:330px;text-align:left;font-size:88px;font-weight:900;line-height:1.5;color:#1a3d18;letter-spacing:.02em}
+  #toi span{display:inline-block}
+  #toi em{font-style:normal;color:#a34f2f}
+  #card{position:absolute;inset:0;background:#1a3d18;color:#faf6ef;display:none}
+  #card .in{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:34px;text-align:center}
+  #card .sub{font-size:44px;font-weight:500;color:#eea07c;letter-spacing:.12em}
+  #card .main{font-size:118px;font-weight:900;letter-spacing:.03em;line-height:1.35}
+  #card .ch{font-size:92px}
+  #card .foot{font-size:34px;font-weight:500;opacity:.85;margin-top:30px}
+  #card .bar{width:200px;height:8px;border-radius:4px;background:#e9b949}
+  #card .annai{font-size:50px;font-weight:700;line-height:1.7}
+  #card .annai b{color:#f6c453}
+</style>
+<svg id="stage" width="1920" height="1080" viewBox="0 0 1920 1080" xmlns="http://www.w3.org/2000/svg">
+  <defs>
+    <linearGradient id="hikari" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#fff3c4" stop-opacity=".75"/><stop offset="1" stop-color="#fff3c4" stop-opacity="0"/>
+    </linearGradient>
+    <filter id="boke" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="60"/></filter>
+    <filter id="kage" x="-10%" y="-10%" width="120%" height="130%"><feDropShadow dx="0" dy="8" stdDeviation="0" flood-color="#2d5a27" flood-opacity=".16"/></filter>
+    <mask id="ana">
+      <rect width="1920" height="1080" fill="#fff"/>
+      <g filter="url(#boke)"><ellipse cx="860" cy="640" rx="210" ry="330" fill="#000"/><ellipse cx="520" cy="505" rx="170" ry="90" fill="#000"/></g>
+    </mask>
+  </defs>
+  <g id="scenes"></g>
+</svg>
+<div id="shou"></div>
+<div id="toi"></div>
+<div id="cap"></div>
+<div id="card"><div class="in"></div></div>
+<script>
+const $ = (id) => document.getElementById(id);
+const cl = (x) => Math.max(0, Math.min(1, x));
+const ez = (x) => { x = cl(x); return x * x * (3 - 2 * x); };
+const back = (x) => { x = cl(x); const c = 1.70158; return 1 + (c + 1) * Math.pow(x - 1, 3) + c * Math.pow(x - 1, 2); };
+const lerp = (a, b, k) => a + (b - a) * k;
+const seg = (t, a, b) => cl((t - a) / (b - a));
+const mix = (c1, c2, k) => { const p = (c) => [1, 3, 5].map((i) => parseInt(c.slice(i, i + 2), 16)); const a = p(c1), b = p(c2); return 'rgb(' + a.map((v, i) => Math.round(lerp(v, b[i], k))).join(',') + ')'; };
+const INK = '#2a2620', G9 = '#1a3d18', G7 = '#2d5a27', G5 = '#4a8c3f', G1 = '#e8efe6', T7 = '#8c4326', T5 = '#a34f2f', T1 = '#f9e8df', KI = '#e9b949', KON = '#2f3e63', HADA = '#f1cfae', SHIRO = '#fffdf8';
+
+/* ---------- 絵の部品 ---------- */
+const T = (x, y, s, o = {}) => `<text x="${x}" y="${y}" text-anchor="${o.a ?? 'middle'}" font-size="${o.size ?? 44}" font-weight="${o.w ?? 700}" fill="${o.fill ?? INK}"${o.ls ? ` letter-spacing="${o.ls}"` : ''}>${s}</text>`;
+const TL = (x, y, lines, o = {}) => lines.map((s, i) => T(x, y + i * (o.lh ?? (o.size ?? 44) * 1.45), s, o)).join('');
+const at = (spec, fx, inner, o = {}) => `<g data-at="${spec}" data-fx="${fx}"${o.o ? ` data-o="${o.o}"` : ''}${o.out ? ` data-out="${o.out}"` : ''}>${inner}</g>`;
+const card = (x, y, w, h, o = {}) => `<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="${o.r ?? 28}" fill="${o.fill ?? SHIRO}" stroke="${o.stroke ?? G7}" stroke-width="${o.sw ?? 6}" filter="url(#kage)"/>`;
+const pill = (cx, cy, s, o = {}) => { const size = o.size ?? 40, w = o.w ?? (s.replace(/<[^>]+>/g, '').length * size + 70), h = size * 1.9; return `<rect x="${cx - w / 2}" y="${cy - h / 2}" width="${w}" height="${h}" rx="${h / 2}" fill="${o.fill ?? G7}"${o.stroke ? ` stroke="${o.stroke}" stroke-width="5"` : ''}/>` + T(cx, cy + size * .36, s, { size, fill: o.color ?? SHIRO, w: 700 }); };
+const shatsu = (x, y, c, d, s = 1) => `<g transform="translate(${x} ${y}) scale(${s})"><rect x="-66" y="-38" width="132" height="76" rx="12" fill="${c}" stroke="${d}" stroke-width="5"/><path d="M-24 -38l24 26 24-26" fill="none" stroke="${d}" stroke-width="5" stroke-linejoin="round"/></g>`;
+const KON_S = (x, y, s) => shatsu(x, y, KON, '#1c2742', s), KI_S = (x, y, s) => shatsu(x, y, KI, '#b98a1e', s);
+// ふきだし。edge は 'b'（下にしっぽ）か 't'（上にしっぽ）、bx はしっぽの付け根、tip は先
+const fuki = (x, y, w, h, lines, o = {}) => {
+  const size = o.size ?? 44, fill = o.fill ?? SHIRO, st = o.stroke ?? G7, ey = o.edge === 't' ? y : y + h, bx = o.bx ?? x + w / 2, tip = o.tip;
+  const tail = tip ? `<path d="M${bx - 26} ${ey}L${tip[0]} ${tip[1]}L${bx + 26} ${ey}" fill="${fill}" stroke="${st}" stroke-width="6" stroke-linejoin="round"/><path d="M${bx - 22} ${ey}H${bx + 22}" stroke="${fill}" stroke-width="9"/>` : '';
+  const lh = size * 1.45, y0 = y + h / 2 - (lines.length - 1) * lh / 2 + size * .36;
+  return `<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="${Math.min(40, h / 2)}" fill="${fill}" stroke="${st}" stroke-width="6"/>${tail}` + TL(x + w / 2, y0, lines, { size, lh, fill: o.color ?? INK });
+};
+const hoshi = (x, y, r = 34) => { let d = ''; for (let i = 0; i < 10; i++) { const a = -Math.PI / 2 + i * Math.PI / 5, q = i % 2 ? r * .48 : r; d += (i ? 'L' : 'M') + (x + Math.cos(a) * q).toFixed(1) + ' ' + (y + Math.sin(a) * q).toFixed(1); } return `<path d="${d}z" fill="#f6c453" stroke="#b98a1e" stroke-width="4" stroke-linejoin="round"/>`; };
+const yajirushi = (x1, y1, x2, y2, c = T5, w = 10) => { const a = Math.atan2(y2 - y1, x2 - x1), h = 26; return `<path d="M${x1} ${y1}L${x2} ${y2}" stroke="${c}" stroke-width="${w}" stroke-linecap="round"/><path d="M${x2 + Math.cos(a) * 14} ${y2 + Math.sin(a) * 14}L${x2 + Math.cos(a + 2.5) * h} ${y2 + Math.sin(a + 2.5) * h}L${x2 + Math.cos(a - 2.5) * h} ${y2 + Math.sin(a - 2.5) * h}z" fill="${c}" stroke="${c}" stroke-width="6" stroke-linejoin="round"/>`; };
+// 人。足もとが (x,y)。k: ken / sewa / haha / hito、face: n（ふつう）s（にっこり）w（心配）h（うれしい）
+function hito(o) {
+  const k = o.k ?? 'ken', s = o.s ?? 1, face = o.face ?? 'n', look = o.look ?? 0;
+  const fuku = o.shirt ?? { ken: KON, sewa: '#f6dfd3', haha: '#b7a2c8', hito: '#7a9ab5' }[k];
+  const sode = o.sode ?? fuku, zubon = { ken: '#5b6b7a', sewa: '#6d675f', haha: '#7a6a86', hito: o.zubon ?? '#5d5548' }[k], kutsu = k === 'sewa' ? T7 : INK;
+  const kami = o.kami ?? { ken: '#3b3530', sewa: '#6b4a3a', haha: '#b9b3ab', hito: '#4a4038' }[k];
+  const [lx, ly] = o.aL ?? [-96, -144], [rx, ry] = o.aR ?? [96, -144];
+  const hair = k === 'sewa' ? `<path d="M-92 -360q-10 -144 92 -144q102 0 92 144q-8 30 -30 34h-124q-22 -4 -30 -34z" fill="${kami}"/>`
+    : k === 'haha' ? `<circle cx="0" cy="-488" r="32" fill="${kami}" stroke="${INK}" stroke-width="4"/>` : '';
+  const hair2 = k === 'sewa' ? `<path d="M-80 -404q10 -78 80 -78q70 0 80 78q-40 -34 -80 -34q-40 0 -80 34z" fill="${kami}"/>`
+    : k === 'haha' ? `<path d="M-84 -402q0 -84 84 -84q84 0 84 84q-34 -40 -84 -40q-50 0 -84 40z" fill="${kami}"/>`
+    : `<path d="M-84 -408q-4 -92 84 -92q88 0 84 92q-30 -52 -84 -52q-54 0 -84 52z" fill="${kami}"/>`;
+  const me = face === 's' ? `<path d="M-40 -386q10 -12 20 0M20 -386q10 -12 20 0" fill="none" stroke="${INK}" stroke-width="6" stroke-linecap="round"/>`
+    : `<circle cx="-28" cy="-390" r="8" fill="${INK}"/><circle cx="28" cy="-390" r="8" fill="${INK}"/>`;
+  const mayu = face === 'w' ? `<path d="M-46 -416l26 -8M46 -416l-26 -8" stroke="${kami === '#b9b3ab' ? '#8b857d' : kami}" stroke-width="5" stroke-linecap="round"/>` : k === 'ken' || k === 'hito' ? `<path d="M-44 -412h28M16 -412h28" stroke="${kami}" stroke-width="5" stroke-linecap="round"/>` : '';
+  const kuchi = face === 's' || face === 'h' ? `<path d="M-18 -356Q0 -336 18 -356" fill="none" stroke="${INK}" stroke-width="5" stroke-linecap="round"/>`
+    : face === 'w' ? `<path d="M-14 -348Q0 -358 14 -348" fill="none" stroke="${INK}" stroke-width="5" stroke-linecap="round"/>` : `<path d="M-14 -352H14" stroke="${INK}" stroke-width="5" stroke-linecap="round"/>`;
+  const megane = k === 'haha' ? `<g fill="none" stroke="#6d675f" stroke-width="4"><circle cx="-28" cy="-390" r="20"/><circle cx="28" cy="-390" r="20"/><path d="M-8 -390h16"/></g>` : '';
+  const maekake = k === 'sewa' ? `<path d="M-58 -270h116v170a20 20 0 0 1-20 20h-76a20 20 0 0 1-20-20z" fill="${G5}" stroke="${INK}" stroke-width="5"/><path d="M-40 -270V-308M40 -270V-308" stroke="${G5}" stroke-width="12"/><rect x="-26" y="-200" width="52" height="40" rx="8" fill="${G1}" stroke="${G7}" stroke-width="4"/>` : '';
+  const eri = k === 'ken' && fuku !== '#f4f0e6' ? `<path d="M-30 -316l30 34 30-34" fill="none" stroke="${fuku === KI ? '#b98a1e' : '#8ea0c9'}" stroke-width="5" stroke-linejoin="round"/>` : '';
+  const ude = (sx, hx, hy) => `<path d="M${sx} -270Q${sx + Math.sign(sx) * 36 + (hx - sx) * .2} ${-210 + (hy + 144) * .3} ${hx} ${hy}" fill="none" stroke="${sode}" stroke-width="40" stroke-linecap="round"/><circle cx="${hx}" cy="${hy + 4}" r="23" fill="${HADA}" stroke="${INK}" stroke-width="4"/>`;
+  return `<g transform="translate(${o.x} ${o.y}) scale(${s})"${o.id ? ` id="${o.id}"` : ''}><ellipse cx="0" cy="4" rx="108" ry="13" fill="#000" opacity=".1"/><g data-iki="${o.x}">
+    <path d="M-44 -100V-14M44 -100V-14" stroke="${zubon}" stroke-width="50" stroke-linecap="round"/><path d="M-70 -14h58M18 -14h58" stroke="${kutsu}" stroke-width="26" stroke-linecap="round"/>
+    ${ude(74, rx, ry)}<rect x="-92" y="-320" width="184" height="240" rx="60" fill="${fuku}" stroke="${INK}" stroke-width="5"/>${eri}${maekake}${ude(-74, lx, ly)}
+    <rect x="-22" y="-340" width="44" height="40" fill="${HADA}"/>${hair}<circle cx="0" cy="-398" r="84" fill="${HADA}" stroke="${INK}" stroke-width="5"/>${hair2}
+    <g transform="translate(${look * 18} 0)">${me}${mayu}${megane}<circle cx="-48" cy="-366" r="13" fill="#eea07c" opacity=".55"/><circle cx="48" cy="-366" r="13" fill="#eea07c" opacity=".55"/>${kuchi}</g></g></g>`;
+}
+
+/* ---------- 部屋（冒頭と結び）。id に前置きを付けて2つ作る ---------- */
+const ROOM = `
+  <g id="cam">
+    <rect width="1920" height="1080" fill="#faf6ef"/><rect y="0" width="1920" height="130" fill="#f1eadb"/>
+    <rect y="830" width="1920" height="250" fill="#e7d3b3"/><rect y="822" width="1920" height="14" fill="#c9a877"/>
+    <g stroke="#d9c19b" stroke-width="3"><path d="M0 900H1920M0 980H1920M300 836V900M900 836V900M1500 836V900M600 900V980M1200 900V980M1800 900V980"/></g>
+    <g>
+      <rect x="1170" y="170" width="400" height="400" rx="10" fill="#dff0f7" stroke="#8c4326" stroke-width="12"/>
+      <circle id="taiyou" cx="1260" cy="420" r="46" fill="#f6c453"/>
+      <path d="M1176 500 q60 -40 120 0 t120 0 t120 0 l28 0 v64 h-388z" fill="#bcd9b4"/>
+      <path d="M1370 176V564M1176 370H1564" stroke="#8c4326" stroke-width="8"/><path d="M1150 150h440" stroke="#8c4326" stroke-width="12" stroke-linecap="round"/>
+      <path d="M1160 156 q40 200 -6 420 h66 q30 -210 0 -420z" fill="#e8efe6" stroke="#4a8c3f" stroke-width="5"/><path d="M1580 156 q-40 200 6 420 h-66 q-30 -210 0 -420z" fill="#e8efe6" stroke="#4a8c3f" stroke-width="5"/>
+      <path d="M1176 570 L880 1080 H1500 L1564 570z" fill="url(#hikari)"/>
+    </g>
+    <g transform="translate(860 250)">
+      <circle r="74" fill="#fffdf8" stroke="#2d5a27" stroke-width="10"/><g stroke="#2a2620" stroke-width="6" stroke-linecap="round"><path d="M0 -58V-48M58 0H48M0 58V48M-58 0H-48"/></g>
+      <path d="M0 0V-46" stroke="#2a2620" stroke-width="7" stroke-linecap="round"/><path d="M0 0L-17 30" stroke="#2a2620" stroke-width="10" stroke-linecap="round"/><circle r="7" fill="#a34f2f"/>
+    </g>
+    <g>
+      <ellipse cx="490" cy="864" rx="210" ry="16" fill="#000" opacity=".1"/>
+      <rect x="310" y="440" width="360" height="420" rx="14" fill="#c98a5a" stroke="#8c4326" stroke-width="8"/><rect x="296" y="424" width="388" height="30" rx="10" fill="#b5764a" stroke="#8c4326" stroke-width="8"/>
+      <g fill="#d79c6c" stroke="#8c4326" stroke-width="6"><rect x="334" y="610" width="312" height="100" rx="8"/><rect x="334" y="730" width="312" height="100" rx="8"/></g>
+      <g fill="#8c4326"><circle cx="490" cy="660" r="11"/><circle cx="490" cy="780" r="11"/></g>
+      <rect x="334" y="476" width="312" height="104" rx="8" fill="#7a3d22"/>
+      <g id="hiki-ki"><rect x="360" y="468" width="120" height="62" rx="10" fill="#e9b949" stroke="#b98a1e" stroke-width="5"/><path d="M400 468l20 22 20-22" fill="none" stroke="#b98a1e" stroke-width="5" stroke-linejoin="round"/></g>
+      <g><rect x="500" y="472" width="120" height="58" rx="10" fill="#9cc3d9" stroke="#5f8fa8" stroke-width="5"/><path d="M540 472l20 20 20-20" fill="none" stroke="#5f8fa8" stroke-width="5" stroke-linejoin="round"/></g>
+      <rect x="322" y="520" width="336" height="78" rx="8" fill="#d79c6c" stroke="#8c4326" stroke-width="6"/><circle cx="490" cy="560" r="11" fill="#8c4326"/>
+    </g>
+    <g transform="translate(1690 860)"><path d="M-40 -70h80l-12 70h-56z" fill="#a34f2f"/><g fill="#4a8c3f"><ellipse cx="-26" cy="-108" rx="18" ry="46" transform="rotate(-24 -26 -108)"/><ellipse cx="26" cy="-108" rx="18" ry="46" transform="rotate(24 26 -108)"/><ellipse cx="0" cy="-126" rx="18" ry="54"/></g></g>
+    <g id="ken">
+      <ellipse cx="0" cy="864" rx="110" ry="14" fill="#000" opacity=".12"/>
+      <path d="M-44 760V846M44 760V846" stroke="#5b6b7a" stroke-width="50" stroke-linecap="round"/><path d="M-70 846h58M18 846h58" stroke="#2a2620" stroke-width="26" stroke-linecap="round"/>
+      <path id="ken-udeR" d="" fill="none" stroke-width="40" stroke-linecap="round"/>
+      <rect id="ken-dou" x="-92" y="540" width="184" height="240" rx="60" stroke="#2a2620" stroke-width="5"/>
+      <path id="ken-eri" d="M-30 544l30 34 30-34" fill="none" stroke="#2a2620" stroke-width="5" stroke-linejoin="round" opacity="0"/>
+      <path id="ken-udeL" d="" fill="none" stroke-width="40" stroke-linecap="round"/>
+      <circle id="ken-teL" r="23" fill="#f1cfae" stroke="#2a2620" stroke-width="4"/><circle id="ken-teR" r="23" fill="#f1cfae" stroke="#2a2620" stroke-width="4"/>
+      <g id="ken-atama">
+        <rect x="-22" y="520" width="44" height="40" fill="#f1cfae"/><circle cx="0" cy="462" r="84" fill="#f1cfae" stroke="#2a2620" stroke-width="5"/>
+        <path d="M-84 452 q-4 -92 84 -92 q88 0 84 92 q-30 -52 -84 -52 q-54 0 -84 52z" fill="#3b3530"/>
+        <g id="ken-kao"><circle cx="-28" cy="470" r="8" fill="#2a2620"/><circle cx="28" cy="470" r="8" fill="#2a2620"/>
+          <path d="M-44 448h28M16 448h28" stroke="#3b3530" stroke-width="5" stroke-linecap="round" id="ken-mayu"/>
+          <circle cx="-48" cy="494" r="13" fill="#eea07c" opacity=".55"/><circle cx="48" cy="494" r="13" fill="#eea07c" opacity=".55"/>
+          <path id="ken-kuchi" d="" fill="none" stroke="#2a2620" stroke-width="5" stroke-linecap="round"/></g>
+      </g>
+      <g id="ken-ten" fill="#6d675f"><circle cx="70" cy="330" r="10"/><circle cx="104" cy="310" r="13"/><circle cx="146" cy="286" r="17"/></g>
+    </g>
+    <g id="sewa"><ellipse cx="0" cy="864" rx="104" ry="14" fill="#000" opacity=".12"/>
+      <g id="sewa-body">
+        <path d="M-40 760V846M40 760V846" stroke="#6d675f" stroke-width="46" stroke-linecap="round"/><path d="M-72 846h56M16 846h56" stroke="#8c4326" stroke-width="26" stroke-linecap="round"/>
+        <rect x="-86" y="548" width="172" height="232" rx="58" fill="#f6dfd3" stroke="#2a2620" stroke-width="5"/>
+        <path d="M-58 590h116v170a20 20 0 0 1-20 20h-76a20 20 0 0 1-20-20z" fill="#4a8c3f" stroke="#2a2620" stroke-width="5"/><path d="M-40 590V552M40 590V552" stroke="#4a8c3f" stroke-width="12"/>
+        <rect x="-26" y="660" width="52" height="40" rx="8" fill="#e8efe6" stroke="#2d5a27" stroke-width="4"/>
+        <path id="sewa-udeR" d="" fill="none" stroke="#f6dfd3" stroke-width="38" stroke-linecap="round"/><circle id="sewa-teR" r="22" fill="#f1cfae" stroke="#2a2620" stroke-width="4"/>
+        <g id="sewa-kon"><rect x="-66" y="-38" width="132" height="76" rx="12" fill="#2f3e63" stroke="#1c2742" stroke-width="5"/><path d="M-24 -38l24 26 24-26" fill="none" stroke="#8ea0c9" stroke-width="5" stroke-linejoin="round"/></g>
+        <path id="sewa-udeL" d="" fill="none" stroke="#f6dfd3" stroke-width="38" stroke-linecap="round"/><circle id="sewa-teL" r="22" fill="#f1cfae" stroke="#2a2620" stroke-width="4"/>
+        <g id="sewa-ki"><circle id="sewa-wa" r="104" fill="none" stroke="#f6c453" stroke-width="12" opacity="0"/><rect x="-66" y="-38" width="132" height="76" rx="12" fill="#e9b949" stroke="#b98a1e" stroke-width="5"/><path d="M-24 -38l24 26 24-26" fill="none" stroke="#b98a1e" stroke-width="5" stroke-linejoin="round"/></g>
+        <g id="sewa-atama">
+          <rect x="-20" y="528" width="40" height="36" fill="#f1cfae"/><path d="M-92 500 q-10 -144 92 -144 q102 0 92 144 q-8 30 -30 34 h-124 q-22 -4 -30 -34z" fill="#6b4a3a"/>
+          <circle cx="0" cy="470" r="80" fill="#f1cfae" stroke="#2a2620" stroke-width="5"/><path d="M-80 456 q10 -78 80 -78 q70 0 80 78 q-40 -34 -80 -34 q-40 0 -80 34z" fill="#6b4a3a"/>
+          <path d="M-40 474q10 -12 20 0M20 474q10 -12 20 0" fill="none" stroke="#2a2620" stroke-width="6" stroke-linecap="round"/>
+          <circle cx="-46" cy="500" r="13" fill="#eea07c" opacity=".7"/><circle cx="46" cy="500" r="13" fill="#eea07c" opacity=".7"/>
+          <path id="sewa-kuchi" d="" fill="#a34f2f" stroke="#2a2620" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>
+        </g>
+      </g>
+    </g>
+    <g id="fuki">
+      <path d="M-330 -90a40 40 0 0 1 40-40h580a40 40 0 0 1 40 40v100a40 40 0 0 1-40 40h-170l-10 60-60-60h-340a40 40 0 0 1-40-40z" fill="#fffdf8" stroke="#2d5a27" stroke-width="7" stroke-linejoin="round"/>
+      <text id="fuki-t" x="0" y="-18" text-anchor="middle" font-weight="700" font-size="50" fill="#2a2620"></text>
+    </g>
+    <rect id="kurasa" width="1920" height="1080" fill="#faf6ef" mask="url(#ana)" opacity="0"/>
+  </g>`;
+const room = (p) => ROOM.replace(/id="/g, `id="${p}-`);
+// R の値で部屋を描く
+function drawRoom(p, t, R) {
+  const g = (id) => $(p + '-' + id), set = (id, a, v) => g(id).setAttribute(a, v);
+  const zz = Math.max(1, R.z);
+  set('cam', 'transform', `translate(${960 - R.fx * zz} ${540 - R.fy * zz}) scale(${zz})`);
+  set('taiyou', 'cy', R.taiyou ?? 420);
+  set('hiki-ki', 'opacity', R.hikiKi ?? 1);
+  const iki = Math.sin(t * 1.9) * 3, { nobasu = 0, muku = 0, kiru = 0, uketoru = 0, ageru = 0, yubi = 0, egao = 0, shobo = 0 } = R;
+  set('ken', 'transform', `translate(860 ${iki * .4})`);
+  set('ken-atama', 'transform', `translate(${lerp(-10, 8, muku)} ${iki * .5}) rotate(${lerp(-5, 3, muku) + nobasu * -3 + (R.kashige ?? 0)} 0 540)`);
+  set('ken-kao', 'transform', `translate(${lerp(-20, 20, muku)} ${nobasu * 4})`);
+  const to = R.fukuTo ?? KON, eriTo = to === KI ? '#b98a1e' : '#8ea0c9';
+  set('ken-dou', 'fill', mix('#f4f0e6', to, kiru)); set('ken-eri', 'opacity', kiru); set('ken-eri', 'stroke', mix(INK, eriTo, kiru));
+  const sode = mix(HADA, to, kiru);
+  const lx = lerp(-96, -250, nobasu) - ageru * 30, ly = lerp(716, 560, nobasu) - ageru * 150;
+  set('ken-udeL', 'd', `M-74 590Q${lerp(-110, -150, nobasu)} ${lerp(650, 600, nobasu) - ageru * 40} ${lx} ${ly}`); set('ken-udeL', 'stroke', sode); set('ken-teL', 'cx', lx); set('ken-teL', 'cy', ly + 4);
+  const dasuR = Math.max(uketoru, yubi), rx = lerp(96, lerp(170, 196, yubi), dasuR) + ageru * 34, ry = lerp(716, lerp(640, 612, yubi), dasuR) - ageru * 130;
+  set('ken-udeR', 'd', `M74 590Q${lerp(112, 130, dasuR)} ${650 - ageru * 40} ${rx} ${ry}`); set('ken-udeR', 'stroke', sode); set('ken-teR', 'cx', rx); set('ken-teR', 'cy', ry + 4);
+  set('ken-kuchi', 'd', `M-16 ${506 - shobo * 2}Q0 ${506 + egao * 14 - shobo * 2 * (1 - egao)} 16 ${506 - shobo * 2}`);
+  set('ken-mayu', 'transform', `translate(0 ${-egao * 5 + shobo * (1 - egao) * 3})`);
+  set('ken-ten', 'opacity', R.mayoi ?? 0);
+  const { sx = 2300, aruki = 0, dasu = 0, flip = false, watashita = 0 } = R;
+  set('sewa', 'transform', `translate(${sx} 0) scale(${flip ? -1 : 1} 1)`);
+  set('sewa-body', 'transform', `translate(0 ${-aruki}) rotate(${-dasu * 4 * (flip ? 0 : 1)} 0 860)`);
+  const hx = lerp(-70, -180, dasu) * (1 - .6 * ez(watashita)), hy = lerp(690, 640, dasu) + 60 * ez(watashita);
+  set('sewa-udeL', 'd', `M-70 600Q${lerp(-104, -120, dasu)} 664 ${hx} ${hy}`); set('sewa-teL', 'cx', hx); set('sewa-teL', 'cy', hy);
+  const two = R.two ?? 0, tx = lerp(86, 60, two), ty = lerp(720, 660, two);
+  set('sewa-udeR', 'd', `M70 600Q${lerp(104, 120, two)} ${lerp(660, 650, two)} ${tx} ${ty}`); set('sewa-teR', 'cx', tx); set('sewa-teR', 'cy', ty);
+  if (two) { set('sewa-kon', 'transform', `translate(${tx - 30} ${ty - 34}) rotate(-6)`); set('sewa-kon', 'opacity', 1); set('sewa-ki', 'transform', `translate(${hx - 20} ${hy - 30}) rotate(${lerp(8, -4, dasu)})`); set('sewa-ki', 'opacity', 1 - watashita); set('sewa-wa', 'opacity', (R.hikaru ?? 0) * (.6 + .4 * Math.sin(t * 6))); }
+  else { set('sewa-kon', 'transform', `translate(${hx - 20} ${hy - 30}) rotate(${lerp(8, -4, dasu)})`); set('sewa-kon', 'opacity', 1 - watashita); set('sewa-ki', 'opacity', 0); }
+  set('sewa-kuchi', 'd', `M-18 506Q0 ${522 + (R.hanasu ?? 0) * 14} 18 506z`);
+  set('sewa-atama', 'transform', `rotate(${Math.sin(t * 2.3) * 1.5 - dasu * 3} 0 550)`);
+  const f = R.fuki ?? 0; set('fuki', 'transform', `translate(1070 334) scale(${Math.max(0, f) * .86})`); set('fuki', 'opacity', cl(f * 2)); g('fuki-t').textContent = R.fukiT ?? '';
+  set('kurasa', 'opacity', (R.kurai ?? 0) * .86);
+}
+
+/* ---------- 場面 ---------- */
+const SC = {};
+SC.asa = () => room('a');
+SC.tsugi = () => room('b');
+
+SC.kuraberu = () => {
+  const L = card(90, 100, 840, 740) + pill(510, 170, '決めてあげる', { fill: T5, size: 48 })
+    + hito({ k: 'ken', x: 340, y: 735, s: .82, shirt: '#f4f0e6', sode: HADA, look: 1 }) + hito({ k: 'sewa', x: 700, y: 735, s: .82, face: 's', look: -1, aL: [-190, -210] }) + KON_S(520, 535, .95)
+    + at('9@0.12', 'pop', pill(510, 790, '代わりに決めた', { fill: T1, color: T7, stroke: T5, size: 40 }), { o: '510,790' });
+  const R = card(990, 100, 840, 740, { stroke: G5 }) + pill(1410, 170, '決めるのを支える', { fill: G7, size: 48 })
+    + hito({ k: 'ken', x: 1230, y: 735, s: .82, shirt: '#f4f0e6', sode: HADA, look: 1 }) + hito({ k: 'sewa', x: 1620, y: 735, s: .82, face: 's', look: -1, aL: [-180, -250], aR: [-150, -90] })
+    + KON_S(1470, 520, .9) + KI_S(1490, 665, .9) + `<g fill="#6d675f"><circle cx="1290" cy="275" r="9"/><circle cx="1318" cy="257" r="12"/><circle cx="1354" cy="237" r="15"/></g>`
+    + at('9@0.6', 'pop', pill(1410, 790, '決めるのを支えた', { fill: G1, color: G9, stroke: G5, size: 40 }), { o: '1410,790' });
+  return L + at('9@0.45', 'up', R) + at('9@0.5', 'pop', `<circle cx="960" cy="480" r="62" fill="${SHIRO}" stroke="${INK}" stroke-width="6"/>` + T(960, 506, '≠', { size: 80, w: 900 }), { o: '960,480' });
+};
+
+SC.kotoba = () =>
+  `<rect x="540" y="96" width="840" height="160" rx="6" fill="#e9e6df" stroke="#6d675f" stroke-width="7"/>` + T(960, 212, '意思決定支援', { size: 100, w: 900, fill: '#4a4640', ls: '.06em' })
+  + at('11', 'fade', yajirushi(960, 276, 960, 318, G5, 12))
+  + at('11@0.05', 'up', card(240, 352, 1440, 250, { r: 44 }) + `<text x="960" y="452" text-anchor="middle" font-size="58" font-weight="700" fill="${INK}">自分のことを<tspan fill="${T5}" font-weight="900">自分でコントロールする権利</tspan>を、</text>` + T(960, 548, '周りが支えること', { size: 58 }))
+  + at('12', 'up', card(240, 660, 680, 150, { stroke: '#6d675f', fill: '#f3f0ea' }) + T(580, 752, '良い答えを出してあげる', { size: 48, fill: '#6d675f' }))
+  + at('12@0.5', 'strike', `<path d="M290 736H870" stroke="${T5}" stroke-width="10" stroke-linecap="round"/>`)
+  + at('13', 'up', card(1000, 660, 680, 150, { stroke: G5, fill: G1 }) + T(1340, 752, '本人が決めるのを支える', { size: 48, fill: G9, w: 900 }))
+  + at('13@0.3', 'pop', `<circle cx="1000" cy="660" r="46" fill="${G5}" stroke="${SHIRO}" stroke-width="6"/><path d="M980 660l14 16 28-32" fill="none" stroke="${SHIRO}" stroke-width="10" stroke-linecap="round" stroke-linejoin="round"/>`, { o: '1000,660' });
+
+SC.gohoubi = () =>
+  hito({ k: 'hito', x: 420, y: 830, face: 'w', look: 1 }) + fuki(150, 120, 700, 200, ['うまく決められない人も', 'いるでしょう'], { size: 48, bx: 400, tip: [420, 372], stroke: '#6d675f' })
+  + at('15', 'pop', `<path d="M1270 300l-60 -180h110l40 120z" fill="${T5}"/><path d="M1410 300l60 -180h-110l-40 120z" fill="#c96f4f"/><circle cx="1340" cy="440" r="170" fill="#f6c453" stroke="#b98a1e" stroke-width="10"/><circle cx="1340" cy="440" r="132" fill="none" stroke="#b98a1e" stroke-width="5" stroke-dasharray="4 14" stroke-linecap="round"/>`
+    + T(1340, 420, '上手にできた', { size: 42, fill: '#7a5a10' }) + T(1340, 486, 'ごほうび', { size: 56, w: 900, fill: '#7a5a10' }), { o: '1340,440' })
+  + at('15@0.55', 'strike', `<path d="M1160 250L1520 630" stroke="${T5}" stroke-width="22" stroke-linecap="round"/>`) + at('15@0.65', 'strike', `<path d="M1520 250L1160 630" stroke="${T5}" stroke-width="22" stroke-linecap="round"/>`)
+  + at('15@0.7', 'up', T(1340, 760, 'ごほうびでは、ありません', { size: 60, w: 900, fill: T5 }));
+
+SC.jobun = () => {
+  const kami = (x, c, head, body) => card(x, 130, 820, 660, { stroke: c }) + `<path d="M${x} 158a28 28 0 0 1 28-28h764a28 28 0 0 1 28 28v82h-820z" fill="${c}"/>` + T(x + 410, 208, head, { size: 46, fill: SHIRO }) + body;
+  return kami(100, G7, '日本国憲法　第13条', T(510, 380, 'すべて国民は、', { size: 62 }) + `<rect x="190" y="430" width="640" height="200" rx="16" fill="#fbe9a6"/>` + T(510, 510, '個人として', { size: 68, w: 900 }) + T(510, 600, '尊重される。', { size: 68, w: 900 }) + T(510, 730, '（前段）', { size: 30, w: 500, fill: '#6d675f' }))
+    + at('17', 'up', kami(1000, T5, '障害者権利条約　第3条（一般原則）', T(1410, 350, '固有の尊厳、', { size: 46 }) + `<rect x="1050" y="392" width="720" height="176" rx="16" fill="#fbe9a6"/>` + T(1410, 462, '個人の自律', { size: 60, w: 900 }) + T(1410, 536, '（自ら選択する自由を含む。）', { size: 44, w: 900 }) + T(1410, 640, '及び個人の自立の尊重', { size: 46 }) + T(1410, 730, '（a号）', { size: 30, w: 500, fill: '#6d675f' })));
+};
+
+SC.daredemo = () => {
+  const P = [{ k: 'ken', x: 330, s: .95, face: 's' }, { k: 'haha', x: 650, s: .85, face: 's' }, { k: 'hito', x: 960, s: .78, face: 'h', shirt: '#c96f6f', kami: '#5a4634' }, { k: 'sewa', x: 1270, s: .92, face: 's' }, { k: 'hito', x: 1590, s: 1.0, face: 'h', shirt: '#5f8fa8', kami: '#2f2a26' }];
+  return at('18@0.45', 'up', T(960, 190, 'はじめから、誰にでもある権利', { size: 86, w: 900, fill: G9 }))
+    + P.map((p, i) => hito({ ...p, y: 850 }) + at(`18@${(.08 + i * .1).toFixed(2)}`, 'pop', hoshi(p.x, 850 - 560 * p.s, 40), { o: `${p.x},${850 - 560 * p.s}` })).join('');
+};
+
+const DAN = [[520, 300, 90, ['お昼ご飯']], [820, 300, 200, ['今日の服']], [1120, 300, 330, ['休みの日の', '過ごし方']], [1420, 420, 480, ['どこで、', '誰と暮らすか']]];
+const DAN_AT = ['20', '20@0.5', '21@0.12', '21@0.5'];
+SC.kaidan = () =>
+  `<path d="M0 846H1920" stroke="#c9a877" stroke-width="12"/><rect y="852" width="1920" height="228" fill="#efe3cd"/>`
+  + at('19@0.5', 'up', TL(90, 190, ['決める力は、', '使った分だけ育つ'], { size: 64, w: 900, fill: G9, a: 'start' }))
+  + DAN.map(([x, w, h, l], i) => at(DAN_AT[i] + '-0.35', 'up', `<rect x="${x}" y="${840 - h}" width="${w}" height="${h}" fill="${i === 3 ? '#f6d9a0' : T1}" stroke="${T5}" stroke-width="6"/>` + TL(x + w / 2, 840 - h + 62, l, { size: i === 3 ? 44 : 40, fill: T7 }))).join('')
+  + hito({ k: 'ken', x: 0, y: 0, s: .6, face: 'h', id: 'kaidan-ken' });
+
+SC.sakimawari = () =>
+  hito({ k: 'ken', x: 960, y: 850, shirt: '#f4f0e6', sode: HADA })
+  + at('22@0.03', 'pop', `<circle cx="960" cy="230" r="78" fill="${SHIRO}" stroke="#6d675f" stroke-width="6"/><circle cx="930" cy="330" r="14" fill="#6d675f"/>` + T(960, 262, '？', { size: 96, w: 900, fill: T5 }), { o: '960,230', out: '22@0.74' })
+  + at('22@0.16', 'pop', fuki(110, 150, 560, 130, ['これ、着てね'], { size: 48, bx: 560, tip: [790, 330] }), { o: '390,215' })
+  + at('22@0.3', 'pop', fuki(1250, 150, 560, 130, ['お茶、いれといたよ'], { size: 48, bx: 1360, tip: [1130, 330] }), { o: '1530,215' })
+  + at('22@0.44', 'pop', fuki(90, 560, 560, 130, ['傘、持たせたからね'], { size: 48, bx: 590, tip: [800, 520], edge: 't' }), { o: '370,625' })
+  + at('22@0.58', 'pop', fuki(1270, 560, 560, 130, ['いつものにしたよ'], { size: 48, bx: 1330, tip: [1120, 520], edge: 't' }), { o: '1550,625' })
+  + at('22@0.8', 'up', pill(960, 210, '迷う場面が、なくなる', { fill: T5, size: 46 }));
+
+const WA = { cx: 960, cy: 450, r: 300 };
+SC.wa = () => {
+  const N = [[960, 150, ['迷う場面がない'], '23-0.6'], [1400, 450, ['選ぶ経験が', 'たまらない'], '23@0.45'], [960, 750, ['聞かれても', '答えられない'], '24@0.45'], [520, 450, ['「決められない人」', 'と見られる'], '25@0.25']];
+  const arc = (a1, a2) => { const p = (a) => [WA.cx + Math.cos(a * Math.PI / 180) * WA.r, WA.cy + Math.sin(a * Math.PI / 180) * WA.r], [x1, y1] = p(a1), [x2, y2] = p(a2), [x3, y3] = p(a2 + 6); return `<path d="M${x1} ${y1}A${WA.r} ${WA.r} 0 0 1 ${x2} ${y2}" fill="none" stroke="${T5}" stroke-width="12" stroke-linecap="round"/>` + yajirushi(x2, y2, x3, y3, T5, 0); };
+  return `<circle cx="${WA.cx}" cy="${WA.cy}" r="${WA.r}" fill="none" stroke="#eadfce" stroke-width="12"/>`
+    + at('23@0.4', 'fade', arc(-40, -18)) + at('24@0.4', 'fade', arc(18, 40)) + at('25@0.2', 'fade', arc(140, 160)) + at('25@0.7', 'fade', arc(198, 220))
+    + N.map(([x, y, l, a], i) => at(a, 'pop', card(x - 215, y - 68, 430, 136, { stroke: i === 3 ? T5 : G7, fill: i === 3 ? T1 : SHIRO }) + TL(x, y + (l.length > 1 ? -12 : 16), l, { size: 42, lh: 54 }), { o: `${x},${y}` })).join('')
+    + at('25@0.72', 'pop', pill(420, 250, 'また代わりに決める', { fill: T5, size: 36 }), { o: '420,250' })
+    + `<circle id="wa-tama" r="20" fill="#f6c453" stroke="#b98a1e" stroke-width="5" opacity="0"/>`
+    + at('27@0.05', 'fade', T(960, 410, '決められない人', { size: 44, fill: '#6d675f' })) + at('27@0.3', 'strike', `<path d="M800 396H1120" stroke="${T5}" stroke-width="8" stroke-linecap="round"/>`)
+    + at('27@0.45', 'up', TL(960, 482, ['決める機会の', 'なかった人'], { size: 50, w: 900, fill: G9, lh: 64 }));
+};
+
+SC.ashiba = () => {
+  const C = (i, x, a, icon, l) => at(a, 'up', card(x, 270, 540, 540) + `<circle cx="${x + 20}" cy="290" r="50" fill="${T5}" stroke="${SHIRO}" stroke-width="6"/>` + T(x + 20, 312, String(i), { size: 60, w: 900, fill: SHIRO }) + icon + TL(x + 270, 670, l, { size: 48, lh: 66, fill: G9, w: 900 }));
+  const heart = (x, y, s, c) => `<path transform="translate(${x} ${y}) scale(${s})" d="M0 30C-60 -10 -40 -60 0 -30C40 -60 60 -10 0 30z" fill="${c}" stroke="${INK}" stroke-width="${4 / s}" stroke-linejoin="round"/>`;
+  return at('28', 'up', T(960, 190, '輪から抜けるために、周りにできること', { size: 64, w: 900, fill: G9 }))
+    + C(1, 110, '29', heart(290, 440, 2.2, '#e98a7a') + heart(430, 520, 1.1, '#f6c453') + heart(380, 370, .8, '#9cc3d9'), ['何が好きかを', '見つける時間'])
+    + C(2, 690, '30', pill(830, 400, '言葉', { fill: G1, color: G9, stroke: G5, size: 42, w: 190 }) + pill(1090, 400, '表情', { fill: G1, color: G9, stroke: G5, size: 42, w: 190 }) + pill(960, 510, '指さし', { fill: G1, color: G9, stroke: G5, size: 42, w: 220 }), ['その人の伝え方で', '伝えられるように'])
+    + C(3, 1270, '31', KI_S(1540, 440, 1.9) + `<circle cx="1680" cy="520" r="48" fill="${G5}" stroke="${SHIRO}" stroke-width="6"/><path d="M1658 520l16 18 30-36" fill="none" stroke="${SHIRO}" stroke-width="11" stroke-linecap="round" stroke-linejoin="round"/>`, ['伝えたことが', 'ちゃんと形になる']);
+};
+
+SC.tsutawatta = () =>
+  hito({ k: 'ken', x: 380, y: 850, shirt: '#f4f0e6', sode: HADA, look: 1, face: 'h', aR: [200, -250] }) + `<circle cx="720" cy="560" r="150" fill="#fdf3d2" stroke="#f6c453" stroke-width="10"/>` + KI_S(720, 560, 1.7)
+  + fuki(180, 150, 300, 130, ['こっち'], { size: 56, bx: 340, tip: [370, 340] })
+  + at('32@0.5', 'fade', yajirushi(920, 560, 1040, 560, T5, 14))
+  + at('32@0.6', 'up', `<circle cx="1800" cy="420" r="64" fill="#f6c453"/><path d="M1100 856H1900" stroke="#bcd9b4" stroke-width="16" stroke-linecap="round"/>` + hito({ k: 'ken', x: 1440, y: 850, shirt: KI, face: 'h', aL: [-130, -230], aR: [120, -120] }))
+  + at('33@0.03', 'pop', fuki(1130, 120, 620, 130, ['ちゃんと伝わった'], { size: 54, bx: 1440, tip: [1440, 322], fill: G1 }), { o: '1440,185' })
+  + at('33@0.58', 'pop', fuki(900, 640, 400, 110, ['次は、こうしたい'], { size: 40, bx: 1240, tip: [1330, 610], edge: 't', stroke: T5 }), { o: '1100,695' });
+
+SC.seesaw = () =>
+  at('34', 'up', T(960, 170, '気をつけたいこと', { size: 68, w: 900, fill: G9 }))
+  + `<path d="M0 846H1920" stroke="#c9a877" stroke-width="12"/><path d="M960 690l-90 156h180z" fill="${T5}" stroke="${T7}" stroke-width="6" stroke-linejoin="round"/>`
+  + `<g id="seesaw-ita"><rect x="-640" y="-18" width="1280" height="36" rx="18" fill="#c98a5a" stroke="${T7}" stroke-width="6"/>`
+  + hito({ k: 'sewa', x: -520, y: -18, s: .66, face: 's', look: 1 }) + hito({ k: 'ken', x: 520, y: -18, s: .66, look: -1 })
+  + [['知っていること', '35@0.08'], ['経験', '35@0.3'], ['立場', '35@0.5']].map(([s, a], i) => at(a, 'pop', `<rect x="-390" y="${-106 - i * 92}" width="330" height="84" rx="14" fill="#6d675f" stroke="${INK}" stroke-width="5"/>` + T(-225, -48 - i * 92, s, { size: 40, fill: SHIRO }), { o: `-225,${-64 - i * 92}` })).join('') + `</g>`
+  + at('36@0.03', 'pop', fuki(150, 250, 640, 130, ['このほうが、あなたのため'], { size: 46, bx: 430, tip: [450, 440] }), { o: '470,315' })
+  + at('36@0.6', 'pop', fuki(1270, 230, 230, 100, ['……'], { size: 50, stroke: '#6d675f' }), { o: '1385,280' });
+
+SC.tonari = () =>
+  `<circle cx="610" cy="540" r="310" fill="#fbefc9" stroke="${KI}" stroke-width="10"/>` + hito({ k: 'ken', x: 610, y: 790, s: .85, shirt: KI, face: 'h' })
+  + at('37@0.08', 'pop', pill(610, 170, 'ケンさんの権利', { fill: '#b98a1e', size: 44 }), { o: '610,170' })
+  + at('37@0.5', 'up', `<circle cx="1310" cy="540" r="310" fill="#dcebf3" stroke="#5f8fa8" stroke-width="10"/>` + hito({ k: 'hito', x: 1310, y: 790, s: .85, shirt: '#c96f6f', kami: '#5a4634', face: 's' }) + pill(1310, 170, 'となりの人の権利', { fill: '#3f6f8a', size: 44 }))
+  + at('37@0.7', 'fade', `<path d="M960 250V830" stroke="#6d675f" stroke-width="6" stroke-dasharray="4 22" stroke-linecap="round"/>`)
+  + at('38@0.1', 'up', pill(960, 860, '本人に分かる形で、伝える', { fill: G7, size: 46 }));
+
+const TEGAKARI = [['眉が少し下がる → 不安', 1090, 120], ['同じ言葉をくり返す → うれしい', 1170, 262], ['初めての場所は、先に写真で', 1090, 404], ['聞くときは、二つまでにしぼる', 1170, 546]];
+const fuda = (s, x, y) => `<rect x="${x}" y="${y}" width="640" height="112" rx="20" fill="${SHIRO}" stroke="#b7a2c8" stroke-width="6" filter="url(#kage)"/><circle cx="${x + 54}" cy="${y + 56}" r="16" fill="#b7a2c8"/>` + T(x + 90, y + 70, s, { size: 36, a: 'start' });
+const oyako = (kf = 's') => hito({ k: 'ken', x: 480, y: 850, s: .95, face: kf, look: 1 }) + `<g id="X-haha">` + hito({ k: 'haha', x: 820, y: 850, s: .85, face: 's', look: -1 }) + `</g>`;
+SC.haha = () =>
+  oyako().replace('X-haha', 'haha-haha') + `<g fill="#b7a2c8"><circle cx="900" cy="360" r="10"/><circle cx="950" cy="320" r="14"/><circle cx="1010" cy="280" r="18"/></g>`
+  + TEGAKARI.map(([s, x, y], i) => at(['40@0.02', '40@0.52', '41@0.1', '41@0.45'][i], 'pop', fuda(s, x, y), { o: `${x + 320},${y + 56}` })).join('')
+  + at('41@0.5', 'pop', `<circle cx="1060" cy="770" r="84" fill="${T5}" stroke="${SHIRO}" stroke-width="8"/>` + T(1060, 792, '46年', { size: 56, w: 900, fill: SHIRO }), { o: '1060,770' })
+  + at('42@0.3', 'up', pill(1500, 770, 'どこにも書かれていない手がかり', { fill: '#7a6a86', size: 38 }));
+SC.kieru = () =>
+  oyako('n').replace('X-haha', 'kieru-haha') + TEGAKARI.map(([s, x, y], i) => `<g data-out="43@${(.5 + i * .12).toFixed(2)}">${fuda(s, x, y)}</g>`).join('')
+  + at('44', 'up', hito({ k: 'hito', x: 1320, y: 850, s: .95, shirt: '#5f8fa8', kami: '#2f2a26', look: -1 }))
+  + at('44@0.3', 'pop', `<circle cx="1320" cy="230" r="74" fill="${SHIRO}" stroke="#6d675f" stroke-width="6"/>` + T(1320, 262, '？', { size: 92, w: 900, fill: T5 }), { o: '1320,230', out: '45@0.2' })
+  + at('45@0.25', 'pop', KON_S(900, 600, 1.3) + yajirushi(1150, 600, 1010, 600, T5, 12), { o: '900,600' })
+  + at('45@0.45', 'up', pill(900, 250, 'また、代わりに決める', { fill: T5, size: 46 }));
+SC.note = () => {
+  const gyou = [['眉が下がる', '→ 不安'], ['同じ言葉', '→ うれしい'], ['初めての場所は', '写真で'], ['聞くときは', '二つまで']];
+  return hito({ k: 'haha', x: 330, y: 850, s: .88, face: 's', look: 1, aR: [150, -230] })
+    + at('46@0.08', 'fade', yajirushi(520, 520, 640, 520, '#7a6a86', 12))
+    + `<g><rect x="690" y="290" width="540" height="420" rx="18" fill="${SHIRO}" stroke="${G7}" stroke-width="8" filter="url(#kage)"/><path d="M960 290V710" stroke="${G7}" stroke-width="6"/><path d="M730 290v-24M790 290v-24M850 290v-24M1070 290v-24M1130 290v-24M1190 290v-24" stroke="#6d675f" stroke-width="8" stroke-linecap="round"/>`
+    + T(825, 350, 'ケンのこと', { size: 34, fill: T5 }) + `</g>`
+    + gyou.map((s, i) => at(`46@${(.2 + i * .14).toFixed(2)}`, 'fade', T(i < 2 ? 712 : 982, 420 + (i % 2) * 120, s[0], { size: 30, a: 'start' }) + T(i < 2 ? 712 : 982, 462 + (i % 2) * 120, s[1], { size: 30, a: 'start' }) + `<path d="M${i < 2 ? 712 : 982} ${484 + (i % 2) * 120}h216" stroke="#d9d3c7" stroke-width="4"/>`)).join('')
+    + at('46@0.72', 'fade', yajirushi(1280, 520, 1400, 520, G5, 12))
+    + at('46@0.75', 'up', hito({ k: 'hito', x: 1590, y: 850, s: .95, shirt: '#5f8fa8', kami: '#2f2a26', face: 's', look: -1, aL: [-150, -230] }))
+    + at('47@0.15', 'up', T(960, 170, '本人の「決める」を、先々まで守る', { size: 68, w: 900, fill: G9 }));
+};
+SC.jikou = () =>
+  hito({ k: 'haha', x: 400, y: 850, s: .9, face: 'w', look: 1 }) + fuki(120, 130, 600, 200, ['うちの子は、', 'もう40を過ぎたから'], { size: 48, bx: 400, tip: [400, 372], stroke: '#7a6a86' })
+  + at('49', 'up', T(1320, 360, '権利に', { size: 120, w: 900, fill: G9 }) + T(1320, 520, '時効はありません', { size: 120, w: 900, fill: G9 }))
+  + at('49@0.5', 'strike', `<path d="M850 560H1790" stroke="#f6c453" stroke-width="18" stroke-linecap="round"/>`)
+  + ['30代', '40代', '50代'].map((s, i) => at(`50@${(i * .16).toFixed(2)}`, 'pop', pill(1040 + i * 280, 690, s, { fill: T5, size: 52, w: 220 }), { o: `${1040 + i * 280},690` })).join('')
+  + at('50@0.55', 'up', KI_S(970, 822, .8) + T(1410, 838, '今日のシャツから、やり直せる', { size: 48, w: 900, fill: T7 }));
+
+const CH = { asa: '', tsugi: '', kuraberu: 1, kotoba: 1, gohoubi: 1, jobun: 1, daredemo: 1, kaidan: 2, sakimawari: 2, wa: 2, ashiba: 2, tsutawatta: 2, seesaw: 2, tonari: 2, haha: 3, kieru: 3, note: 3, jikou: 3 };
+const SHOU = ['', '第1章　「決めてあげる」と「決めるのを支える」', '第2章　決める力は、使った分だけ育つ', '第3章　親が知っていることを、次の人へ'];
+const CARD = {
+  title: `<div class="sub">意思決定支援のはなし</div><div class="main">「決める」を、本人の手に</div><div class="bar"></div><div class="foot">NPO法人 nest</div>`,
+  ch1: `<div class="sub">第1章</div><div class="main ch">「決めてあげる」と<br>「決めるのを支える」</div><div class="bar"></div>`,
+  ch2: `<div class="sub">第2章</div><div class="main ch">決める力は、<br>使った分だけ育つ</div><div class="bar"></div>`,
+  ch3: `<div class="sub">第3章</div><div class="main ch">親が知っていることを、<br>次の人へ</div><div class="bar"></div>`,
+  end: `<div class="main ch">「決める」を、本人の手に</div><div class="bar"></div><div class="annai">つづきは、このページの<b>読みもの</b>と<br><b>気づきを書きとめるノート</b>でどうぞ。</div><div class="foot">NPO法人 nest　／　語りの声は AI の音声です</div>`,
+};
+
+/* ---------- 組み立て ---------- */
+let TLN = null, ANIM = [], IKI = [];
+window.setup = (tl) => {
+  TLN = tl; const c = tl.chunks;
+  const when = (spec) => { const m = spec.match(/^(\d+)(?:@([\d.]+))?([+-][\d.]+)?$/); const x = c[+m[1]]; return x.start + (m[2] ? +m[2] * x.dur : 0) + (m[3] ? +m[3] : 0); };
+  $('scenes').innerHTML = tl.scenes.map((s) => `<g id="sc-${s.name}" style="display:none"><rect width="1920" height="1080" fill="#faf6ef"/><g id="in-${s.name}">${SC[s.name]()}</g></g>`).join('');
+  ANIM = [...document.querySelectorAll('[data-at],[data-out]')].map((el) => ({ el, t0: el.dataset.at ? when(el.dataset.at) : -1e9, fx: el.dataset.fx ?? 'fade', o: el.dataset.o?.split(',').map(Number), out: el.dataset.out ? when(el.dataset.out) : 1e9 }));
+  for (const a of ANIM) if (a.fx === 'strike') for (const p of a.el.querySelectorAll('path')) { p.setAttribute('pathLength', 1); p.setAttribute('stroke-dasharray', 1); }
+  IKI = [...document.querySelectorAll('[data-iki]')].map((el) => ({ el, ph: +el.dataset.iki * .013 }));
+};
+const CUSTOM = {};
+CUSTOM.asa = (t, S, E) => {
+  const tt = TLN.cards[0].at, in1 = ez(seg(t, S(1) - .3, S(1) + 3.2)), out5 = ez(seg(t, S(5) - .2, S(5) + 3.5));
+  const hairu = ez(seg(t, S(2) + .2, S(2) + 2.9)), deru = ez(seg(t, S(5) + .6, S(5) + 3.6));
+  const nobasu = ez(seg(t, S(1) + .8, S(1) + 2.6)) * (1 - ez(seg(t, S(3) - .1, S(3) + .7)));
+  drawRoom('a', t, {
+    z: lerp(1.0, 1.22, in1) - .22 * out5 * in1 + .04 * ez(seg(t, 0, S(1))), fx: lerp(960, 700, in1 * (1 - out5)), fy: lerp(540, 600, in1 * (1 - out5)), taiyou: lerp(440, 400, seg(t, 0, tt)),
+    nobasu, muku: ez(seg(t, S(2) + 1.6, S(2) + 2.6)) * (1 - ez(seg(t, S(5) + 1.2, S(5) + 2.4))), kiru: ez(seg(t, S(4) + .5, S(4) + 3.6)),
+    uketoru: ez(seg(t, S(3) + .9, S(3) + 1.7)) * (1 - seg(t, S(4) + .5, S(4) + 1.3)), ageru: Math.sin(seg(t, S(4) + .5, S(4) + 3.2) * Math.PI), egao: nobasu, shobo: ez(seg(t, S(3) + .3, S(3) + 1.2)),
+    sx: lerp(2120, 1150, hairu) + deru * 1000, aruki: (hairu < 1 || (deru > 0 && deru < 1)) ? Math.abs(Math.sin(t * 7)) * 14 : 0, flip: deru > .08,
+    dasu: ez(seg(t, S(3) - .2, S(3) + .6)) * (1 - deru), watashita: seg(t, S(4) + .4, S(4) + .9), hanasu: (t > S(3) && t < E(3)) ? (Math.sin(t * 22) * .5 + .5) : 0,
+    fuki: back(seg(t, S(3) - .15, S(3) + .3)) * (1 - ez(seg(t, E(3) + 1.0, E(3) + 1.5))), fukiT: '今日は寒いから、これね', kurai: ez(seg(t, S(6) - .2, S(6) + 1.6)),
+  });
+  const q = TLN.chunks[7], words = ['今日の', 'シャツは、', '<br>', '<em>誰が</em>', '決めましたか。'], steps = [0, .22, .22, .5, .68];
+  $('toi').innerHTML = words.map((w, i) => { if (w === '<br>') return w; const k = ez(seg(t, q.start + q.dur * steps[i] - .1, q.start + q.dur * steps[i] + .35)); return `<span style="opacity:${k};transform:translateY(${(1 - k) * 26}px)">${w}</span>`; }).join('');
+  $('toi').style.opacity = 1 - ez(seg(t, tt - .2, tt + .3));
+};
+CUSTOM.tsugi = (t, S, E) => {
+  const a = 51, hairu = ez(seg(t, S(a) + .2, S(a) + 2.9)), toru = seg(t, S(a + 3) + .3, S(a + 3) + .9), yubi = ez(seg(t, S(a + 2) + TLN.chunks[a + 2].dur * .55, S(a + 2) + TLN.chunks[a + 2].dur * .55 + .6)) * (1 - toru);
+  const zin = ez(seg(t, S(a + 3) + 1, S(a + 3) + 7));
+  drawRoom('b', t, {
+    z: 1.12 + zin * .1, fx: lerp(900, 880, zin), fy: lerp(590, 600, zin), taiyou: 400, hikiKi: 0, fukuTo: KI, two: 1,
+    muku: ez(seg(t, S(a) + 1.4, S(a) + 2.4)) * (1 - ez(seg(t, S(a + 3) + 3.6, S(a + 3) + 4.6)) * .6), kashige: Math.sin(seg(t, S(a + 2), S(a + 2) + TLN.chunks[a + 2].dur * .55) * Math.PI) * 7,
+    mayoi: ez(seg(t, S(a + 2) + .1, S(a + 2) + .5)) * (1 - ez(seg(t, S(a + 2) + TLN.chunks[a + 2].dur * .5, S(a + 2) + TLN.chunks[a + 2].dur * .6))),
+    yubi, hikaru: yubi, kiru: ez(seg(t, S(a + 3) + .5, S(a + 3) + 3.4)), ageru: Math.sin(seg(t, S(a + 3) + .5, S(a + 3) + 3.0) * Math.PI), egao: ez(seg(t, S(a + 2) + TLN.chunks[a + 2].dur * .55, S(a + 2) + TLN.chunks[a + 2].dur * .55 + .8)),
+    sx: lerp(2120, 1150, hairu), aruki: hairu < 1 ? Math.abs(Math.sin(t * 7)) * 14 : 0, dasu: ez(seg(t, S(a + 1) - .3, S(a + 1) + .5)), watashita: toru,
+    hanasu: (t > S(a + 1) && t < E(a + 1)) ? (Math.sin(t * 22) * .5 + .5) : 0, fuki: back(seg(t, S(a + 1) - .15, S(a + 1) + .3)) * (1 - ez(seg(t, E(a + 1) + .9, E(a + 1) + 1.4))), fukiT: 'どっちにする？',
+  });
+};
+CUSTOM.kaidan = (t, S) => {
+  const c = TLN.chunks, w = (spec) => { const m = spec.match(/^(\d+)(?:@([\d.]+))?/); return c[+m[1]].start + (m[2] ? +m[2] * c[+m[1]].dur : 0); };
+  const pts = [[330, 840], ...DAN.map(([x, wd, h]) => [x + wd / 2 + (wd > 300 ? 60 : 0), 840 - h])];
+  let x = pts[0][0], y = pts[0][1];
+  DAN_AT.forEach((a, i) => { const k = seg(t, w(a), w(a) + .7); if (k > 0) { const e = ez(k); x = lerp(pts[i][0], pts[i + 1][0], e); y = lerp(pts[i][1], pts[i + 1][1], e) - Math.sin(k * Math.PI) * 90; } });
+  $('kaidan-ken').setAttribute('transform', `translate(${x} ${y}) scale(.6)`);
+};
+CUSTOM.wa = (t, S, E) => {
+  const k = seg(t, S(26) - .2, S(27) + .6), a = (-90 + k * 720) * Math.PI / 180, el = $('wa-tama');
+  el.setAttribute('cx', WA.cx + Math.cos(a) * WA.r); el.setAttribute('cy', WA.cy + Math.sin(a) * WA.r); el.setAttribute('opacity', ez(seg(t, S(26) - .2, S(26) + .2)) * (1 - ez(seg(t, S(27) + .3, S(27) + .7))));
+};
+CUSTOM.seesaw = (t, S) => {
+  const c = TLN.chunks[35], th = -11 * (ez(seg(t, c.start + c.dur * .08, c.start + c.dur * .08 + .5)) + ez(seg(t, c.start + c.dur * .3, c.start + c.dur * .3 + .5)) + ez(seg(t, c.start + c.dur * .5, c.start + c.dur * .5 + .5))) / 3;
+  $('seesaw-ita').setAttribute('transform', `translate(960 690) rotate(${th + Math.sin(t * 1.4) * .5})`);
+};
+CUSTOM.kieru = (t, S) => { const c = TLN.chunks[43]; $('kieru-haha').setAttribute('opacity', 1 - .88 * ez(seg(t, c.start + c.dur * .42, c.start + c.dur * .95))); };
+
+window.render = (t) => {
+  const c = TLN.chunks, S = (i) => c[i].start, E = (i) => c[i].start + c[i].dur;
+  $('stage').style.opacity = ez(seg(t, 0, .9));
+  let cur = null;
+  for (const s of TLN.scenes) {
+    const op = seg(t, s.t0 - .45, s.t0 - .05) * (1 - seg(t, s.t1 - .45, s.t1 - .05)), g = $('sc-' + s.name);
+    g.style.display = op > 0 ? '' : 'none'; g.setAttribute('opacity', op);
+    if (op > 0) { CUSTOM[s.name]?.(t, S, E); if (s.name !== 'asa' && s.name !== 'tsugi') { const z = 1 + .025 * seg(t, s.t0, s.t1); $('in-' + s.name).setAttribute('transform', `translate(${960 * (1 - z)} ${540 * (1 - z)}) scale(${z})`); } if (t >= s.t0 - .25 && t < s.t1 - .25) cur = s; }
+  }
+  if (!cur || cur.name !== 'asa') $('toi').innerHTML = '';
+  for (const a of ANIM) {
+    const k = ez(seg(t, a.t0, a.t0 + .45)), o = 1 - ez(seg(t, a.out, a.out + .4));
+    if (a.fx === 'strike') { for (const p of a.el.querySelectorAll('path')) p.setAttribute('stroke-dashoffset', 1 - k); a.el.setAttribute('opacity', k > 0 ? o : 0); continue; }
+    a.el.setAttribute('opacity', (a.fx === 'pop' ? cl(k * 2.5) : k) * o);
+    if (a.fx === 'up') a.el.setAttribute('transform', `translate(0 ${(1 - k) * 34})`);
+    if (a.fx === 'pop') { const b = Math.max(.001, back(seg(t, a.t0, a.t0 + .45))); a.el.setAttribute('transform', `translate(${a.o[0]} ${a.o[1]}) scale(${b}) translate(${-a.o[0]} ${-a.o[1]})`); }
+  }
+  for (const i of IKI) i.el.setAttribute('transform', `translate(0 ${Math.sin(t * 1.9 + i.ph) * 2.5})`);
+  const n = cur ? CH[cur.name] : '';
+  $('shou').style.display = n ? '' : 'none'; if (n) { $('shou').textContent = SHOU[n]; $('shou').style.opacity = seg(t, cur.t0 - .2, cur.t0 + .2); }
+  // 字幕（大きな文字で見せる問いには出さない）
+  let x = null; for (const y of c) if (t >= y.start - .15 && t < y.start + y.dur + .35) x = y;
+  $('cap').innerHTML = x && x.who !== '問い' ? `<div class="box">${x.who ? `<span class="who">${x.who}さん</span>` : ''}<span>${x.text}</span></div>` : '';
+  // 札（題・章・結び）
+  let bg = 0, k = null, ko = 0;
+  for (const [i, d] of TLN.cards.entries()) {
+    const prev = TLN.cards[i - 1], next = TLN.cards[i + 1], joinP = prev && Math.abs(prev.at + prev.dur - d.at) < .01, joinN = next && Math.abs(d.at + d.dur - next.at) < .01;
+    const e = seg(t, d.at, d.at + .45) * (1 - seg(t, d.at + d.dur - .45, d.at + d.dur)), last = d.kind === 'end';
+    const b = (joinP ? (t >= d.at ? 1 : 0) : seg(t, d.at, d.at + .45)) * (joinN ? (t < d.at + d.dur ? 1 : 0) : last ? 1 : 1 - seg(t, d.at + d.dur - .45, d.at + d.dur));
+    bg = Math.max(bg, b); if (t >= d.at && t < d.at + d.dur) { k = d; ko = last ? seg(t, d.at + .2, d.at + .9) : e; }
+  }
+  $('card').style.display = bg > 0 ? 'block' : 'none'; $('card').style.opacity = ez(bg);
+  const inn = document.querySelector('#card .in'); if (k && inn.dataset.k !== k.kind) { inn.innerHTML = CARD[k.kind]; inn.dataset.k = k.kind; }
+  inn.style.opacity = ez(ko); inn.style.transform = `translateY(${(1 - ez(ko)) * 24}px)`;
+};
+</script>
+</html>

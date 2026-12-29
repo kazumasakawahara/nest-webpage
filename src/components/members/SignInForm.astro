@@ -1,45 +1,89 @@
 ---
+import { site } from '../../lib/site';
+
 interface Props {
   redirect?: string;
-  message?: 'sent' | 'invalid' | null;
+  message?: 'sent' | 'invalid' | 'expired' | 'used' | 'badlink' | null;
+  /** 欄にはじめから入れておくメールアドレス */
+  email?: string;
+  /** 「24時間」のような、メールのリンクが使える長さ */
+  linkHours?: string;
 }
-const { redirect = '', message = null } = Astro.props;
+const { redirect = '', message = null, email = '', linkHours = '24時間' } = Astro.props;
+const sent = message === 'sent';
 ---
 
-<form method="POST" action="/members/sign-in" class="signin">
-  <label for="email" class="signin__label">会員登録メールアドレス</label>
-  <input
-    id="email"
-    name="email"
-    type="email"
-    autocomplete="email"
-    required
-    class="signin__input"
-    placeholder="your-email@example.com"
-  />
-  <input type="hidden" name="redirect" value={redirect} />
-  <button type="submit" class="btn btn--primary signin__submit">
-    ログインリンクをメールで送る
-  </button>
-
-  {message === 'sent' && (
-    <p class="signin__notice signin__notice--ok">
-      メールを送信しました。受信箱を確認し、リンクをクリックしてログインしてください。<br />
-      （15分以内、迷惑メールフォルダに入る場合があります）
-    </p>
+<div class="signin">
+  {sent && (
+    <div class="signin__notice signin__notice--ok" role="status">
+      <p class="signin__notice-title">メールを送りました</p>
+      <p>
+        {email && <><strong class="signin__addr">{email}</strong> あてです。<br /></>}
+        届いたメールを開いて、中のリンクを押してください。会員ページが開きます。
+      </p>
+      <p class="signin__small">
+        リンクは{linkHours}のあいだ使えます。数分たっても届かないときは、迷惑メールのフォルダも見てください。
+      </p>
+    </div>
+  )}
+  {message === 'expired' && (
+    <div class="signin__notice signin__notice--warn" role="alert">
+      <p class="signin__notice-title">メールのリンクの期限が切れていました</p>
+      <p>会員登録は済んでいます。下にメールアドレスを入れて、もう一度メールをお送りください。新しいリンクは{linkHours}のあいだ使えます。</p>
+    </div>
+  )}
+  {message === 'used' && (
+    <div class="signin__notice signin__notice--warn" role="alert">
+      <p class="signin__notice-title">このリンクは、もう使われています</p>
+      <p>メールのリンクが使えるのは一度だけです。会員登録は済んでいますので、下にメールアドレスを入れて、新しいメールをお送りください。</p>
+    </div>
+  )}
+  {message === 'badlink' && (
+    <div class="signin__notice signin__notice--warn" role="alert">
+      <p class="signin__notice-title">リンクをうまく読み取れませんでした</p>
+      <p>メールのリンクが途中で切れていたのかもしれません。下にメールアドレスを入れて、もう一度メールをお送りください。</p>
+    </div>
   )}
   {message === 'invalid' && (
-    <p class="signin__notice signin__notice--err">
-      このメールアドレスは、まだオンラインの会員登録が済んでいないようです。<br />
-      すでに会員の方も、はじめに<a href="/join/">会員登録</a>をお願いしています。登録のあと、事務局で確かめてからログインできるようになります。<br />
-      ご不明な点は事務局（093-582-7018）までお問い合わせください。
-    </p>
+    <div class="signin__notice signin__notice--err" role="alert">
+      <p class="signin__notice-title">このメールアドレスでは、メールをお送りできませんでした</p>
+      <p>
+        まず、打ちまちがいがないか見てください。合っている場合は、オンラインの会員登録がまだ済んでいないようです。
+        すでに会員の方も、はじめに<a href="/join/">会員登録</a>をお願いしています。登録のあと、事務局で確かめてからログインできるようになります。
+      </p>
+      <p class="signin__small">分からないときは、事務局（<a href={`tel:${site.tel.replaceAll('-', '')}`}>{site.tel}</a>）へお電話ください。</p>
+    </div>
   )}
 
-  <p class="signin__join">
-    オンラインの会員登録がまだの方は、<a href="/join/">こちらから登録</a>してください。『巣箱』のご案内を受け取られた会員の方も、こちらです。
-  </p>
-</form>
+  <form method="POST" action="/members/sign-in" class="signin__form">
+    <label for="email" class="signin__label">
+      {sent ? '届かないときは、もう一度送れます' : '会員登録のときのメールアドレス'}
+    </label>
+    <input
+      id="email"
+      name="email"
+      type="email"
+      inputmode="email"
+      autocomplete="email"
+      autocapitalize="off"
+      spellcheck="false"
+      required
+      class="signin__input"
+      placeholder="例）hanako@example.com"
+      value={email}
+    />
+    <input type="hidden" name="redirect" value={redirect} />
+    <button type="submit" class:list={['btn', sent ? 'btn--outline' : 'btn--primary', 'signin__submit']}>
+      {sent ? 'もう一度メールを送る' : 'ログインのメールを送る'}
+    </button>
+  </form>
+
+  {!sent && (
+    <p class="signin__join">
+      オンラインの会員登録がまだの方は、<a href="/join/">こちらから登録</a>してください。『巣箱』のご案内を受け取られた会員の方も、こちらです。
+    </p>
+  )}
+</div>
 
 <style>
   .signin {
@@ -54,16 +98,33 @@ const { redirect = '', message = null } = Astro.props;
   }
   .signin__input {
     font: inherit;
+    font-size: 18px; /* 16px 未満だと iPhone が欄を拡大してしまう */
     padding: var(--space-3);
     border: 1px solid var(--color-ink-mute);
     border-radius: var(--radius-md);
     background: var(--color-cream);
   }
-  .signin__submit { justify-self: start; }
+  .signin__submit { justify-self: start; font-size: 17px; }
+  @media (max-width: 640px) {
+    .signin__submit { justify-self: stretch; justify-content: center; }
+  }
+  .signin__form {
+    display: grid;
+    gap: var(--space-3);
+  }
   .signin__notice {
-    padding: var(--space-3);
+    padding: var(--space-4);
     border-radius: var(--radius-md);
-    line-height: var(--lh-normal);
+    line-height: 1.85;
+  }
+  .signin__notice p { margin: 0; }
+  .signin__notice p + p { margin-top: var(--space-2); }
+  .signin__notice-title { font-weight: 700; font-size: 18px; }
+  .signin__small { font-size: 15px; }
+  .signin__addr { word-break: break-all; }
+  .signin__notice--warn {
+    background: #fdf3d7;
+    color: #5c4300;
   }
   .signin__notice--ok {
     background: var(--color-sand);

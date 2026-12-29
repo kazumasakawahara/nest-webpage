@@ -11,10 +11,13 @@ export interface SessionRecord {
 /**
  * 新しいセッションを発行する。
  */
-export async function createSession(memberId: string): Promise<SessionRecord> {
+export async function createSession(
+  memberId: string,
+  ttlSeconds: number = SESSION_TTL_SECONDS,
+): Promise<SessionRecord> {
   const supabase = createServerClient();
   const sessionId = generateToken();
-  const expiresAt = new Date(Date.now() + SESSION_TTL_SECONDS * 1000).toISOString();
+  const expiresAt = new Date(Date.now() + ttlSeconds * 1000).toISOString();
 
   const { data, error } = await supabase
     .from('sessions')

@@ -1,0 +1,77 @@
+---
+// 「週刊・制度の付箋」の号ごとのページ（/fusen/<発行日>/）。あとから同じ号を開けるように、号ごとにアドレスを持たせる。
+import { getCollection } from 'astro:content';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import FusenBoard from '../../components/FusenBoard.astro';
+import { FUSEN_TITLE, dayLabel, issueLabel } from '../../lib/fusen';
+
+export async function getStaticPaths() {
+  // __SHOW_DRAFTS__ は astro.config.mjs で決めている（PR の確認用ページでだけ true）
+  const showDrafts = __SHOW_DRAFTS__;
+  const issues = await getCollection('fusen', ({ data }) => !data.draft || showDrafts);
+  return issues.map((issue) => ({
+    params: { issue: issue.id },
+    props: { issue },
+  }));
+}
+
+declare const __SHOW_DRAFTS__: boolean;
+const { issue } = Astro.props;
+const range = issueLabel(issue.data.from, issue.data.to);
+---
+
+<BaseLayout
+  title={`${FUSEN_TITLE} ${range}`}
+  description={`${range}に出た資料から、グループホームと就労継続支援B型にかかわる制度の動きを付箋にしました。${issue.data.notes
+    .slice(0, 3)
+    .map((n) => n.title)
+    .join('／')}`}
+>
+  <section class="section">
+    <div class="container">
+      <a href="/fusen/" class="fusen-back"><span aria-hidden="true">←</span> {FUSEN_TITLE} 最新号へ</a>
+      <h1 class="fusen-issue__title">
+        <span class="fusen-issue__name">{FUSEN_TITLE}</span>
+        <span class="fusen-issue__range">{range}に出た資料から</span>
+        {issue.data.draft && <span class="badge badge--closed">下書き（公開前）</span>}
+      </h1>
+      <FusenBoard notes={issue.data.notes} />
+      <p class="fusen-checked">調べた日：{dayLabel(issue.data.checked)}</p>
+    </div>
+  </section>
+</BaseLayout>
+
+<style>
+  .fusen-back {
+    display: inline-block;
+    margin-bottom: var(--space-4);
+    font-size: 14px;
+  }
+
+  .fusen-issue__title {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: 6px 16px;
+    margin-bottom: var(--space-5);
+  }
+
+  .fusen-issue__name {
+    font-family: var(--font-hand);
+    font-size: 30px;
+    color: var(--color-green-900);
+  }
+
+  .fusen-issue__range {
+    font-family: var(--font-sans);
+    font-size: 15px;
+    font-weight: 500;
+    color: var(--color-ink-mute);
+  }
+
+  .fusen-checked {
+    margin-top: var(--space-6);
+    font-size: 13px;
+    color: var(--color-ink-soft);
+  }
+</style>

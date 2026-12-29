@@ -6,6 +6,9 @@ import VoiceSection from '../components/VoiceSection.astro';
 import ServiceCardGrid from '../components/ServiceCardGrid.astro';
 import NewsList from '../components/NewsList.astro';
 import CtaBlock from '../components/CtaBlock.astro';
+import FusenTeaser from '../components/FusenTeaser.astro';
+import { getCollection } from 'astro:content';
+import { sortIssues } from '../lib/fusen';
 import { site } from '../lib/site';
 
 const services = [
@@ -84,11 +87,37 @@ const entrances = [
     body: '制度の動きと、現場で使える読みものを置いています。',
     links: [
       { label: 'トピック（法律・制度）', href: '/topics/' },
+      { label: '週刊・制度の付箋', href: '/fusen/' },
       { label: '意思決定支援', href: '/sudachi/decision-support/' },
       { label: '教えてAIさん', href: '/ai-tips/' },
     ],
   },
 ];
+
+// 「週刊・制度の付箋」は、公開された号があるときだけ入口に並べる。__SHOW_DRAFTS__ は astro.config.mjs で決めている
+declare const __SHOW_DRAFTS__: boolean;
+const fusenIssues = sortIssues(await getCollection('fusen', ({ data }) => !data.draft || __SHOW_DRAFTS__));
+const hasFusen = fusenIssues.length > 0;
+// ヒーローを歩く絵が引いてくる、おもちゃの電車。1両＝1つの案内で、先頭が絵のすぐ後ろ。
+// 「今週の付箋」の車両は、公開された号があるときだけつなぎ、最新号の枚数を出す
+const walkerTrain: {
+  href: string;
+  label: string;
+  sub?: string;
+  tone: 'kiiro' | 'cha' | 'ao' | 'midori' | 'momo' | 'fuji';
+}[] = [
+  ...(hasFusen
+    ? [{ href: '/fusen/', label: '今週の付箋', sub: `${fusenIssues[0].data.notes.length}枚を見る`, tone: 'kiiro' as const }]
+    : []),
+  { href: '/kimachiya/', label: '木町家', sub: 'お店を見る', tone: 'cha' },
+  { href: '/nest-design/', label: 'nestDesign', sub: '制作を見る', tone: 'ao' },
+  { href: '/group-home/', label: 'グループホーム', sub: '暮らしを見る', tone: 'midori' },
+  { href: '/post-parent/', label: '親なき後', sub: '備えを読む', tone: 'momo' },
+  { href: '/sudachi/decision-support/', label: '意思決定支援', sub: '考え方を読む', tone: 'fuji' },
+];
+if (!hasFusen) {
+  for (const e of entrances) e.links = e.links.filter((l) => l.href !== '/fusen/');
+}
 
 const promises = [
   {
@@ -140,6 +169,8 @@ const milestones = [
     image="/images/nest-image1/mori_subako2.webp"
     imagePosition="74% center"
     placeholderLabel="MAIN VISUAL — 厨房 / グループホーム / アート"
+    walker="/images/daihyo-mascot-cutout.webp"
+    walkerTrain={walkerTrain}
   >
     <div class="hero-actions">
       <a href="/about/" class="btn btn--accent btn--lg">
@@ -153,6 +184,27 @@ const milestones = [
   <!-- ===== はじめての方へ（読む人ごとの入口） ===== -->
   <section class="section section--tight entrance-wrap" aria-labelledby="entrance-title">
     <div class="container">
+      {/* スマホとタブレットでは左パネルが畳まれて検索欄が見えないので、ここにも置く（PC では出さない） */}
+      <form class="top-search" action="/search/" method="get" role="search">
+        <label class="top-search__label" for="top-search-input">サイト内検索</label>
+        <div class="top-search__field">
+          <input
+            class="top-search__input"
+            id="top-search-input"
+            type="search"
+            name="q"
+            placeholder="知りたいことばを入れてください"
+            autocomplete="off"
+            enterkeyhint="search"
+          />
+          <button class="top-search__btn" type="submit" aria-label="検索する">
+            <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true">
+              <circle cx="10.5" cy="10.5" r="6.5" fill="none" stroke="currentColor" stroke-width="2.2" />
+              <path d="M15.5 15.5 L21 21" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" />
+            </svg>
+          </button>
+        </div>
+      </form>
       <div class="entrance-head reveal">
         <h2 class="entrance-head__title" id="entrance-title">はじめての方へ</h2>
         <p class="entrance-head__lead">知りたいことに近いところから、どうぞ。</p>
@@ -215,14 +267,21 @@ const milestones = [
         <h2 class="section__title section__title--center" id="rep-title">代表ごあいさつ</h2>
         <div class="rep__layout">
           <figure class="rep__portrait">
-            <img
-              src="/images/rep-hayashi.webp"
-              alt="特定非営利活動法人nest 代表 林 澄江"
+            <!-- 画面に入ったとき1回だけ動いて止まる（4.8秒・無音）。動きを減らす設定の人や再生できない環境では、静止画のまま -->
+            <video
+              data-play-once
+              src="/videos/rep-hayashi-once.mp4"
+              poster="/images/rep-hayashi.webp"
+              role="img"
+              aria-label="特定非営利活動法人nest 代表 林 澄江"
               width="1188"
               height="1324"
-              loading="lazy"
-              decoding="async"
-            />
+              muted
+              playsinline
+              disablepictureinpicture
+              preload="none"
+              tabindex="-1"
+            ></video>
           </figure>
           <div class="rep__main">
             <div class="rep__body">
@@ -350,6 +409,9 @@ const milestones = [
   <!-- ===== Voice ===== -->
   <VoiceSection />
 
+  <!-- ===== 週刊・制度の付箋（公開された号があるときだけ出る） ===== -->
+  <FusenTeaser />
+
   <!-- ===== News ===== -->
   <section class="section section--sand" aria-labelledby="news-title">
     <div class="container">
@@ -381,6 +443,26 @@ const milestones = [
   </section>
 </BaseLayout>
 
+<script>
+  // data-play-once の動画を、画面に入ったとき1回だけ再生する。
+  if (!matchMedia('(prefers-reduced-motion: reduce)').matches) {
+    const once = new IntersectionObserver(
+      (entries) => {
+        for (const entry of entries) {
+          if (!entry.isIntersecting) continue;
+          once.unobserve(entry.target);
+          const video = entry.target as HTMLVideoElement;
+          video.muted = true;
+          // 省電力モードなどで再生を断られたら、静止画のままにする
+          video.play().catch(() => {});
+        }
+      },
+      { threshold: 0.7 },
+    );
+    document.querySelectorAll<HTMLVideoElement>('video[data-play-once]').forEach((v) => once.observe(v));
+  }
+</script>
+
 <style>
   .hero-actions {
     display: flex;
@@ -390,6 +472,66 @@ const milestones = [
   }
 
   .entrance-wrap { padding-bottom: 0; }
+
+  /* トップの検索窓。左パネルが見えている幅（1025px 以上）では出さない */
+  .top-search { display: none; }
+
+  @media (max-width: 1024px) {
+    .top-search {
+      display: block;
+      margin-bottom: var(--space-6);
+    }
+  }
+
+  .top-search__label {
+    display: block;
+    margin-bottom: var(--space-2);
+    font-size: 15px;
+    font-weight: 700;
+    color: var(--color-green-900);
+  }
+
+  .top-search__field { position: relative; }
+
+  .top-search__input {
+    width: 100%;
+    height: 56px;
+    padding: 0 60px 0 20px;
+    border: 2px solid var(--color-green-700);
+    border-radius: var(--radius-pill);
+    background: var(--color-paper);
+    font-family: var(--font-sans);
+    font-size: 17px; /* 16px 未満だと iPhone で入力時に画面が拡大される */
+    color: var(--color-ink);
+    appearance: none;
+  }
+
+  .top-search__input::placeholder { color: var(--color-ink-soft); }
+  .top-search__input::-webkit-search-cancel-button { display: none; }
+
+  .top-search__input:focus {
+    outline: none;
+    border-color: var(--color-green-900);
+    box-shadow: 0 0 0 5px rgba(255, 210, 94, 0.6);
+  }
+
+  .top-search__btn {
+    position: absolute;
+    top: 4px;
+    right: 4px;
+    display: grid;
+    place-items: center;
+    width: 48px;
+    height: 48px;
+    border: 0;
+    border-radius: 50%;
+    background: var(--color-green-700);
+    color: #fff;
+    cursor: pointer;
+  }
+
+  .top-search__btn:hover,
+  .top-search__btn:focus-visible { background: var(--color-green-900); }
 
   .entrance-head {
     display: flex;
@@ -541,12 +683,14 @@ const milestones = [
     z-index: 0;
   }
 
-  .rep__portrait img {
+  .rep__portrait video {
     position: relative;
     z-index: 1;
     display: block;
     width: 100%;
     height: auto;
+    aspect-ratio: 1188 / 1324;
+    object-fit: cover;
     border-radius: var(--radius-lg);
     background-color: var(--color-paper);
     box-shadow: var(--shadow-card);

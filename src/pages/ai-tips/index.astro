@@ -4,8 +4,8 @@ import BaseLayout from '../../layouts/BaseLayout.astro';
 import Hero from '../../components/Hero.astro';
 import AiTipsQuestionBox from '../../components/AiTipsQuestionBox.astro';
 import AiTipsNewBadge from '../../components/AiTipsNewBadge.astro';
-import { latestTips, shelfLabel } from '../../lib/ai-tips-new';
-import { aiTipsShelves } from '../../lib/ai-tips-order';
+import { LATEST_COUNT, latestTips, shelfLabel } from '../../lib/ai-tips-new';
+import { aiTipsShelves, sameDayRank } from '../../lib/ai-tips-order';
 
 const all = await getCollection('aiTips', ({ data }) => !data.draft);
 
@@ -22,6 +22,7 @@ const {
   kirokuItems,
   kirokuExtras,
   onegaiItems,
+  zentaizoItems,
   aibouIntro,
   seriesItems,
   practiceItems,
@@ -31,7 +32,7 @@ const {
 const WAZA_HEAD = 6;
 
 // 新着（棚の並び順とは別に、公開日の新しい順。ページ上部に数本だけ）
-const latestItems = latestTips(all);
+const latestItems = latestTips(all, LATEST_COUNT, sameDayRank);
 
 const fmtDate = (d: Date) =>
   `${d.getFullYear()}.${String(d.getMonth() + 1).padStart(2, '0')}.${String(d.getDate()).padStart(2, '0')}`;
@@ -253,6 +254,30 @@ const fmtDate = (d: Date) =>
       <p class="series-lead">
         ひとつのテーマを、数回に分けて追いかける特集です。見出しを押すと目次がひらきます。
       </p>
+
+      {zentaizoItems.length > 0 && (
+        <details class="feature-box reveal" id="zentaizo">
+          <summary class="feature-box__summary">
+            <h3 class="feature-box__title">🗺 AIさんの全体像 ― 同じ事務所のたとえで、3つのAIを見る（全{zentaizoItems.length}回）</h3>
+            <span class="feature-box__toggle" aria-hidden="true">＋</span>
+          </summary>
+          <div class="feature-box__body">
+            <p class="feature-box__lead">
+              名前や画面がたくさんあって、どれが何なのか分かりにくい。そんなときのための地図です。Claude、ChatGPT と Codex、Gemini と Antigravity を、どれも<strong>「仕事を頼める事務所」</strong>にたとえて、会員証・窓口・作業場と道具・頭脳の4段で見ていきます。はじめの回が3つのAIに共通する地図で、あとの3回が会社ごとの案内です。地図の回のあとは、お使いのAIさんの回だけ読めば足ります。
+            </p>
+            <ol class="feature-box__list">
+              {zentaizoItems.map((item) => (
+                <li class="feature-box__item">
+                  <a href={`/ai-tips/${item.id}/`} class="feature-box__link">
+                    <span class="feature-box__name">{item.data.title}</span>
+                    <AiTipsNewBadge date={item.data.date} />
+                  </a>
+                </li>
+              ))}
+            </ol>
+          </div>
+        </details>
+      )}
 
       {onegaiItems.length > 0 && (
         <details class="feature-box reveal" id="onegai">

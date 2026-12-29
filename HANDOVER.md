@@ -86,6 +86,7 @@ git fetch origin && git log --oneline -1 origin/main    # 5288742 以降
 npm run build && npx vitest run                         # 150件
 # e2e：ポート 4321 は別の作業場所のサーバーのことがある。preview_start の astro-dev（autoPort）で
 # 自分のサーバーを立て、そのポートを渡す。Chromium は砂場の外で
+# 自分のサーバーは E2E_NOW=2026-10-01T00:00:00+09:00 を付けて起動する（イベント記事の札の試験が、ページを作る側の日時を開催前に固定するため）
 E2E_BASE_URL=http://localhost:<port> npx playwright test   # 10件（投稿0件の前提のテストを含む）
 ```
 

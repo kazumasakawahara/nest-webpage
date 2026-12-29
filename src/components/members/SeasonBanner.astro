@@ -1,0 +1,299 @@
+---
+// 会員ホームのいちばん上に置く、季節の絵とあいさつ。
+// 枝に下がった巣箱（機関誌「巣箱」にちなむ）は一年じゅう同じで、花・葉・実・雪と小鳥が季節で入れ替わる。
+// 季節と一言は src/lib/kisetsu.ts が決める。
+import type { Kisetsu } from '../../lib/kisetsu';
+
+interface Props {
+  kisetsu: Kisetsu;
+  name: string;
+}
+const { kisetsu, name } = Astro.props;
+const { season } = kisetsu;
+
+// 桜（春）
+const sakura = [
+  [250, 78, 1], [292, 96, 0.85], [356, 76, 1.05], [388, 44, 0.9], [352, 26, 1], [420, 82, 0.8],
+  [486, 56, 1], [214, 70, 0.8], [318, 62, 0.7], [462, 92, 0.75], [404, 108, 0.7],
+];
+const tsubomi = [[232, 92], [372, 58], [448, 44], [196, 82]];
+// 葉（夏）
+const aoba = [
+  [236, 70, -30, 1], [268, 96, 40, 0.9], [300, 74, -50, 1.1], [352, 70, -20, 1], [384, 46, -70, 1],
+  [356, 22, -110, 0.9], [416, 86, 50, 0.9], [472, 46, -40, 1.1], [500, 82, 30, 1], [204, 82, 20, 0.8],
+  [330, 104, 70, 0.8], [440, 100, 80, 0.8], [402, 22, -30, 0.8],
+];
+// 色づいた葉（秋）
+const momiji = [
+  [240, 72, -20, 1, 'a'], [300, 78, 30, 1.1, 'b'], [356, 72, -40, 1, 'c'], [386, 44, -80, 0.9, 'a'],
+  [354, 24, 10, 1, 'b'], [474, 50, -30, 1.1, 'a'], [498, 86, 40, 0.9, 'c'], [208, 80, 50, 0.8, 'c'],
+  [420, 90, 60, 0.9, 'b'],
+];
+// 南天の実（冬）
+const nanten = [
+  [0, 0], [9, 5], [-8, 6], [2, 12], [12, 15], [-6, 17], [4, 23], [-2, 30], [13, 26], [-11, 27],
+];
+// 舞うもの（花びら・落ち葉・雪）。夏は置かない
+const fall = season === 'natsu' ? [] : Array.from({ length: season === 'fuyu' ? 14 : 8 }, (_, i) => i);
+---
+
+<section class={`kisetsu kisetsu--${season}`} aria-labelledby="kisetsu-aisatsu">
+  <div class="kisetsu__e" aria-hidden="true">
+    <svg viewBox="0 0 520 250" preserveAspectRatio="xMaxYMin meet" focusable="false">
+      {season === 'natsu' && (
+        <g>
+          <circle cx="120" cy="52" r="30" fill="#fff3c4" />
+          <circle cx="120" cy="52" r="21" fill="#ffd25e" />
+          <path d="M40 232c6-22 28-30 44-22 6-20 34-26 48-10 16-10 38 0 38 18 14 0 22 8 22 14z" fill="#fff" opacity=".85" />
+        </g>
+      )}
+      {season === 'fuyu' && (
+        <g fill="#fff" opacity=".9" class="kisetsu__ji">
+          <path d="M0 250v-18c40-14 90-16 140-8 50 8 90 4 130-4 60-12 140-10 250 6v24z" />
+        </g>
+      )}
+
+      {/* 枝 */}
+      <g fill="none" stroke="#6b4a33" stroke-linecap="round">
+        <path d="M524 66C440 54 372 92 296 88c-42-2-74-20-116-10" stroke-width="9" />
+        <path d="M404 76c-6-24-22-42-52-50" stroke-width="5" />
+        <path d="M468 62c2-14 10-22 22-28" stroke-width="4" />
+        <path d="M430 74c6 14 8 24 6 36" stroke-width="3.5" />
+      </g>
+
+      {season === 'fuyu' && (
+        <g fill="#fff">
+          <path d="M184 73c30-9 60-3 84 4 30 8 60 4 92-4 50-13 100-20 160-14v-5c-62-8-112 0-162 12-30 7-58 10-88 2-26-7-56-12-88-2z" />
+          <path d="M354 22c18 4 32 14 42 28l4-3c-10-16-24-26-44-31z" />
+        </g>
+      )}
+
+      {/* 巣箱 */}
+      <g>
+        <path d="M314 90v40M350 88v42" stroke="#6b4a33" stroke-width="2" />
+        <rect x="304" y="148" width="56" height="62" rx="3" fill="#f3e3c3" stroke="#6b4a33" stroke-width="2.5" />
+        <path d="M304 168h56M304 190h56" stroke="#6b4a33" stroke-width="1" opacity=".25" />
+        <path d="M292 152l40-32 40 32z" fill="#a34f2f" stroke="#6b4a33" stroke-width="2.5" stroke-linejoin="round" />
+        <circle cx="332" cy="172" r="10" fill="#3b2a1e" />
+        <path d="M332 190v0" stroke="#6b4a33" stroke-width="5" stroke-linecap="round" />
+        <path d="M322 196h20" stroke="#6b4a33" stroke-width="3" stroke-linecap="round" />
+        {season === 'fuyu' && (
+          <path d="M290 150c2-8 8-6 12-12 6-8 14-10 18-16 6-8 18-8 24 0 4 6 12 8 18 16 4 6 10 4 12 12-6-6-14-2-20-8-8-8-12-12-22-20-10 8-14 12-22 20-6 6-14 2-20 8z" fill="#fff" />
+        )}
+      </g>
+
+      {season === 'haru' && (
+        <g>
+          {tsubomi.map(([x, y]) => <ellipse cx={x} cy={y} rx="4" ry="6" fill="#e58aa0" />)}
+          {sakura.map(([x, y, s]) => (
+            <g transform={`translate(${x} ${y}) scale(${s})`}>
+              {[0, 72, 144, 216, 288].map((r) => (
+                <path d="M0 0c-7-5-8-13 0-18 8 5 7 13 0 18z" fill="#f7c6d2" stroke="#e9a3b5" stroke-width=".8" transform={`rotate(${r})`} />
+              ))}
+              <circle r="2.6" fill="#d9788f" />
+            </g>
+          ))}
+        </g>
+      )}
+
+      {season === 'natsu' && (
+        <g>
+          {aoba.map(([x, y, r, s], i) => (
+            <path d="M0 0c8-12 26-12 34 0-8 12-26 12-34 0z" fill={i % 3 === 0 ? '#6fa85f' : i % 3 === 1 ? '#4a8c3f' : '#2d6a35'} transform={`translate(${x} ${y}) rotate(${r}) scale(${s})`} />
+          ))}
+          {/* 風鈴 */}
+          <g class="kisetsu__fuurin">
+            <path d="M436 108v14" stroke="#6b4a33" stroke-width="1.5" />
+            <path d="M420 140c0-12 7-19 16-19s16 7 16 19z" fill="#cfe9f1" stroke="#5b9ab0" stroke-width="2" />
+            <path d="M424 134c6 3 18 3 24 0" stroke="#e0607a" stroke-width="2" fill="none" />
+            <path d="M436 140v14" stroke="#6b4a33" stroke-width="1.2" />
+            <rect x="430" y="154" width="12" height="34" rx="1.5" fill="#fff" stroke="#5b9ab0" stroke-width="1.5" />
+          </g>
+        </g>
+      )}
+
+      {season === 'aki' && (
+        <g>
+          {momiji.map(([x, y, r, s, c]) => (
+            <path d="M0 0c6-14 24-16 36-2-10 14-28 14-36 2z" fill={c === 'a' ? '#c4532d' : c === 'b' ? '#e0a03a' : '#d97a35'} transform={`translate(${x} ${y}) rotate(${r}) scale(${s})`} />
+          ))}
+          {/* 柿 */}
+          {[[436, 126], [458, 112]].map(([x, y]) => (
+            <g transform={`translate(${x} ${y})`}>
+              <path d="M0-14v-10" stroke="#6b4a33" stroke-width="2" />
+              <ellipse rx="14" ry="12" fill="#e8822e" />
+              <path d="M-6-11c3 3 9 3 12 0-3-3-9-3-12 0z" fill="#5c7a3a" />
+            </g>
+          ))}
+        </g>
+      )}
+
+      {season === 'fuyu' && (
+        <g>
+          <path d="M436 108c2 10 0 18-2 24" stroke="#5c7a3a" stroke-width="2" fill="none" />
+          <g transform="translate(432 132)">
+            {nanten.map(([x, y]) => <circle cx={x} cy={y} r="5" fill="#c23a2e" />)}
+            {nanten.slice(0, 5).map(([x, y]) => <circle cx={x - 1.5} cy={y - 1.5} r="1.3" fill="#fff" opacity=".7" />)}
+          </g>
+          <path d="M452 104c8-10 24-10 30 0-8 8-22 8-30 0z" fill="#3f6f3a" />
+          <path d="M414 102c-10-8-24-6-28 4 10 6 22 4 28-4z" fill="#4f7f45" />
+        </g>
+      )}
+
+      {/* 小鳥。春はメジロ、夏はツバメ、秋と冬はスズメ */}
+      <g class="kisetsu__tori" transform="translate(260 62)">
+        <path d="M-16 2l-22-8 4 13z" class="tori-o" />
+        <ellipse cx="0" cy="0" rx="18" ry="14" class="tori-karada" />
+        <ellipse cx="2" cy="5" rx="12" ry="8" class="tori-hara" />
+        <circle cx="15" cy="-9" r="10" class="tori-karada" />
+        <path d="M-12-4c8-6 18-4 20 4-8 4-16 2-20-4z" class="tori-hane" />
+        <circle cx="18" cy="-11" r="4" class="tori-me-wa" />
+        <circle cx="18.5" cy="-11" r="1.9" fill="#2a2620" />
+        <path d="M24-10l9 2-9 3z" fill="#5a4630" />
+        <path d="M-3 13v7M5 13v7" stroke="#5a4630" stroke-width="1.6" />
+      </g>
+    </svg>
+    {fall.map((i) => <span class="kisetsu__mai" style={`--i:${i}`}></span>)}
+  </div>
+
+  <div class="kisetsu__kotoba">
+    <p class="kisetsu__tsuki">{kisetsu.label}</p>
+    <h1 class="kisetsu__aisatsu" id="kisetsu-aisatsu">
+      <span>{name} 様、</span><span>{kisetsu.greeting}。</span>
+    </h1>
+    <p class="kisetsu__hitokoto">{kisetsu.line}</p>
+  </div>
+</section>
+
+<style>
+  .kisetsu {
+    --sora: #eef3f6;
+    --sora-2: #f8fafb;
+    --mai: #fff;
+    position: relative;
+    overflow: hidden;
+    border-radius: var(--radius-lg);
+    background: linear-gradient(180deg, var(--sora) 0%, var(--sora-2) 100%);
+    border: 1px solid var(--color-line);
+    min-height: 250px;
+    display: flex;
+    align-items: flex-end;
+  }
+  .kisetsu--haru { --sora: #fbe9ec; --sora-2: #fdf6f1; --mai: #f3b4c3; }
+  .kisetsu--natsu { --sora: #cfe7ee; --sora-2: #eef7f4; }
+  .kisetsu--aki { --sora: #f7e3c4; --sora-2: #fbf3e4; --mai: #cf6a32; }
+  .kisetsu--fuyu { --sora: #dbe5ec; --sora-2: #f1f5f7; --mai: #fff; }
+
+  .kisetsu__e {
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+  }
+  .kisetsu__e svg {
+    position: absolute;
+    top: 0;
+    right: 0;
+    height: 100%;
+    width: auto;
+    max-width: none;
+  }
+
+  .kisetsu__kotoba {
+    position: relative;
+    padding: var(--space-6) var(--space-6) var(--space-5);
+    max-width: 23em;
+  }
+  .kisetsu__tsuki {
+    font-family: var(--font-hand);
+    font-size: 20px;
+    color: var(--color-terra-700);
+    margin: 0 0 var(--space-2);
+  }
+  .kisetsu__aisatsu {
+    font-family: var(--font-serif);
+    font-size: 30px;
+    font-weight: 600;
+    line-height: 1.5;
+    color: var(--color-green-900);
+    margin: 0 0 var(--space-3);
+  }
+  .kisetsu__aisatsu span { display: inline-block; }
+  .kisetsu__hitokoto {
+    margin: 0;
+    font-size: 16px;
+    line-height: 1.8;
+    color: var(--color-ink);
+  }
+
+  /* 小鳥の色 */
+  .tori-karada, .tori-o { fill: #8a6a48; }
+  .tori-hara { fill: #f2e6d2; }
+  .tori-hane { fill: #6b4f35; }
+  .tori-me-wa { fill: #f2e6d2; }
+  .kisetsu--haru .tori-karada, .kisetsu--haru .tori-o { fill: #9aa63c; }
+  .kisetsu--haru .tori-hara { fill: #ece9c8; }
+  .kisetsu--haru .tori-hane { fill: #7d8a2e; }
+  .kisetsu--haru .tori-me-wa { fill: #fff; }
+  .kisetsu--natsu .tori-karada, .kisetsu--natsu .tori-o, .kisetsu--natsu .tori-hane { fill: #27384f; }
+  .kisetsu--natsu .tori-hara { fill: #fff; }
+  .kisetsu--natsu .tori-me-wa { fill: #b8452f; }
+
+  /* 舞う花びら・落ち葉・雪 */
+  .kisetsu__mai {
+    position: absolute;
+    top: -14px;
+    left: calc(8% + var(--i) * 11.5%);
+    width: 9px;
+    height: 9px;
+    background: var(--mai);
+    border-radius: 80% 0 80% 0;
+    opacity: 0.85;
+    animation: kisetsu-mai calc(9s + var(--i) * 0.7s) linear infinite;
+    animation-delay: calc(var(--i) * -1.9s);
+  }
+  .kisetsu--aki .kisetsu__mai { width: 12px; height: 8px; }
+  .kisetsu--aki .kisetsu__mai:nth-child(odd) { background: #e0a03a; }
+  .kisetsu--fuyu .kisetsu__mai {
+    left: calc(3% + var(--i) * 7%);
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    box-shadow: 0 0 0 1px rgba(120, 140, 155, 0.18);
+  }
+  @keyframes kisetsu-mai {
+    0% { transform: translate(0, 0) rotate(0deg); }
+    50% { transform: translate(-26px, 140px) rotate(160deg); }
+    100% { transform: translate(8px, 290px) rotate(320deg); }
+  }
+  .kisetsu__fuurin {
+    transform-origin: 436px 108px;
+    animation: kisetsu-yure 4.5s ease-in-out infinite;
+  }
+  @keyframes kisetsu-yure {
+    0%, 100% { transform: rotate(-4deg); }
+    50% { transform: rotate(5deg); }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .kisetsu__mai, .kisetsu__fuurin { animation: none; }
+    .kisetsu__mai { top: calc(12% + var(--i) * 9%); }
+  }
+
+  @media (max-width: 640px) {
+    .kisetsu {
+      display: block;
+      min-height: 0;
+    }
+    .kisetsu__e {
+      position: relative;
+      inset: auto;
+      height: 170px;
+    }
+    .kisetsu__kotoba {
+      padding: var(--space-2) var(--space-5) var(--space-5);
+      max-width: none;
+    }
+    .kisetsu__ji { display: none; }
+    .kisetsu__aisatsu { font-size: 24px; }
+    .kisetsu__tsuki { font-size: 18px; }
+  }
+</style>
