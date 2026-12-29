@@ -7,22 +7,23 @@ import { site } from '../lib/site';
 // ニュースレター「巣箱」バックナンバー（新しい号から）。
 // 公開ページには最新号のみ掲載し、過去号は会員ページ（/members/newsletter/）限定。
 // PDF は public/pdfs/newsletter-archive/subako/ に、表紙画像は public/images/newsletter/ に配置。
-// 表紙は横長レイアウト（1241x800）。発行日は各号の表紙記載に基づく。
+// 表紙画像の大きさは号ごとに coverW・coverH に書く（15号までは横長 1241x800、16号は縦長 1000x1413）。
 const newsletters = [
-  { vol: 'vol.15', date: '2025年10月発行', file: '/pdfs/newsletter-archive/subako/subako15.pdf', cover: '/images/newsletter/subako-vol15-cover.jpg' },
+  { vol: 'vol.16', date: '2026年12月発行・創立20周年記念号', file: '/pdfs/newsletter-archive/subako/subako16.pdf', cover: '/images/newsletter/subako-vol16-cover.jpg', coverW: 1000, coverH: 1413 },
 ];
 const latest = newsletters[0];
 
-// 最新号（vol.15）の目次。号を更新したら、この内容も差し替える。
+// 最新号（vol.16、創立20周年記念号）の目次。号を更新したら、この内容も差し替える。
+// 16号の PDF は表紙を除いた中身（目次の頁から）なので、表紙画像には目次の頁を使っている。
 const latestIndex = [
-  { cat: '巻頭特集', name: 'つくることが「生きる力」になる ネストデザイン', desc: 'ひとりひとりの色が光る作品づくり。支援員の想い、新人メンバー紹介、メンバーへのQ&A、イラスト傘や卵パックの湿気とりまで。' },
-  { cat: '木町家', name: '今日も「暖かさ」が漂う キッチン&マルシェ木町家', desc: '手づくりの味、お弁当・オードブル。料理長と支援員が語る、創作現場のいま。' },
-  { cat: 'イベント', name: '木町家のにぎわい', desc: '木町家寄席（七代目 柳亭燕路さん）、木町家誕生祭、小さな音楽室。地域とつながる催しの記録。' },
-  { cat: 'B型', name: 'B型のあゆみ', desc: '新メンバーを迎える入所式と、災害の擬似体験で学ぶ防災研修＆ランチ。' },
-  { cat: 'コグトレ', name: '小さな一歩から、大きな実感へ', desc: '身体を使った認知トレーニング2年目。「楽しい！だから続く」取り組みの様子。' },
-  { cat: '現場実習', name: '「はたらくってたのしい！」を体感できる場', desc: '実習生・野口ミホさんの2週間の体験と、見守るご家族の声。' },
-  { cat: 'グループホーム', name: '暮らしと健康を支える、もうひとつの我が家', desc: '年間行事、入居者それぞれの日々、鉄道倶楽部の活動、健康管理と支援者の声。' },
-  { cat: '活動・編集後記', name: 'ネストがんばれバザール ／ 会員募集 ／「峠を越えて」', desc: '活動を支えるバザールのご案内、会員募集、理事長による編集後記。' },
+  { cat: '巻頭メッセージ', name: '20年目のはじまり これまでへの感謝 そして これから', desc: '理事長から、創立20周年のごあいさつ。' },
+  { cat: 'ご寄稿', name: 'いくつもの出会いに支えられて。', desc: '20年の節目に、大切なご縁のある方々から寄せられた言葉。' },
+  { cat: '20年という時間', name: 'あの日の一歩が、今日につながっている', desc: '2006年の設立から、1年ごとの出来事を写真とともにたどります。' },
+  { cat: 'nestという考え方', name: '20年間変わらなかったもの', desc: '「私たちは何をつくってきたのか」「支える人も、育てられている」と続く3編。' },
+  { cat: '人が育つ場所', name: '木町家 ／ ネストデザイン ／ グループホーム', desc: '仕事は人を育てる。表現は人を育てる。暮らしは人を育てる。それぞれの「できた」が、今日も誰かの自信になる。' },
+  { cat: '自主事業・余暇活動', name: 'もうひとつのnest ／ 人が集えば、何かが生まれる', desc: '鉄道倶楽部などの余暇活動と、木町家に人が集まる催しの記録。' },
+  { cat: '巣立ちプロジェクト', name: '巣立ちプロジェクト その先へ', desc: '自分で選ぶ。誰かを頼る。そして自分らしく生きていく。' },
+  { cat: 'みんなの声・これから', name: 'みんなの中にnestがある。 ／ この先を、一緒に', desc: '利用者、家族、スタッフ、支えてくださった方々の声。ホームページとインスタグラムの案内、編集後記。' },
 ];
 ---
 
@@ -196,7 +197,7 @@ const latestIndex = [
         <article class="pdf-card nl-layout__cover reveal">
           <a class="pdf-card__cover js-pdf-view" href={latest.file} target="_blank" rel="noopener"
              data-title={`ニュースレター巣箱 ${latest.vol}`} aria-label={`巣箱 ${latest.vol}（PDF）を開いて読む`}>
-            <img src={latest.cover} alt={`巣箱 ${latest.vol} の表紙`} width="1241" height="800" loading="lazy" />
+            <img src={latest.cover} alt={`巣箱 ${latest.vol} の目次のページ`} width={latest.coverW} height={latest.coverH} loading="lazy" />
             <span class="pdf-card__hint" aria-hidden="true">クリックで読む</span>
           </a>
           <div class="pdf-card__body">
