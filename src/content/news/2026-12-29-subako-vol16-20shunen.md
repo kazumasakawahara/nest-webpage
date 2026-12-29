@@ -8,7 +8,7 @@ image: /images/newsletter/subako-vol16-cover.jpg
 
 <div style="display:flex;flex-wrap:wrap;gap:1.75rem;align-items:flex-start;margin:0 0 2.5rem;">
 <a href="/pdfs/newsletter-archive/subako/subako16.pdf" target="_blank" rel="noopener" style="flex:1 1 240px;max-width:340px;margin:0 auto;display:block;border:0;text-decoration:none;background:none;">
-<img src="/images/newsletter/subako-vol16-cover.jpg" alt="『巣箱』第16号の表紙。「人は、人の中で育つ。」の題の下に、数字の20をかたどった色あざやかな絵がある" width="688" height="966" style="display:block;width:100%;height:auto;margin:0;border:1px solid #e0d8c8;border-radius:10px;box-shadow:0 6px 18px rgba(60,45,30,.12);" />
+<img src="/images/newsletter/subako-vol16-cover.jpg" alt="『巣箱』第16号の表紙。「人は、人の中で育つ。」の題の下に、数字の20をかたどった色あざやかな絵がある" width="1000" height="1413" style="display:block;width:100%;height:auto;margin:0;border:1px solid #e0d8c8;border-radius:10px;box-shadow:0 6px 18px rgba(60,45,30,.12);" />
 </a>
 <div style="flex:1 1 280px;min-width:0;">
 <p style="margin-top:0;">nest の広報誌『巣箱』の第16号ができました。創立20周年の記念号で、いつもの号よりずっと厚い44ページです。</p>
@@ -36,7 +36,7 @@ image: /images/newsletter/subako-vol16-cover.jpg
 
 ## 読み方
 
-上の表紙か「『巣箱』第16号を読む」を押すと、PDF が開きます。見開きのまま載せていますので、スマホでは横向きにすると読みやすくなります。[nestについて](/about/)のページにも同じものを置きました。
+上の表紙か「『巣箱』第16号を読む」を押すと、PDF が開きます。中のページは見開きのまま載せていますので、スマホでは横向きにすると読みやすくなります。[nestについて](/about/)のページにも同じものを置きました。
 
 会員の方は、[会員ページ](/members/)の「機関誌『巣箱』を読む」からも開けます。これまでの号も、そちらにそろっています。
 
