@@ -28,9 +28,13 @@ export const GET: APIRoute = async ({ params, request, locals, url }) => {
     return new Response('Not Found', { status: 404 });
   }
 
-  const signedUrl = await createSignedPdfUrl('newsletters', newsletter.pdf_path, {
-    download: !inline,
-  });
+  // pdf_path が「/pdfs/」で始まる号は、公開ページ（/about/）にも載せている最新号。
+  // Supabase Storage ではなく、サイトに置いた PDF をそのまま開く（保存はブラウザの保存ボタンから）。
+  // 次の号が出て公開ページから外すときは、PDF を newsletters バケットに移し、pdf_path をバケット内のパスに書き換える。
+  const isPublicPdf = /^\/pdfs\/[\w\-./]+\.pdf$/.test(newsletter.pdf_path) && !newsletter.pdf_path.includes('..');
+  const targetUrl = isPublicPdf
+    ? new URL(newsletter.pdf_path, url.origin).toString()
+    : await createSignedPdfUrl('newsletters', newsletter.pdf_path, { download: !inline });
 
   await recordAudit({
     memberId: member.id,
@@ -40,5 +44,5 @@ export const GET: APIRoute = async ({ params, request, locals, url }) => {
     userAgent: request.headers.get('user-agent'),
   });
 
-  return Response.redirect(signedUrl, 302);
+  return Response.redirect(targetUrl, 302);
 };
