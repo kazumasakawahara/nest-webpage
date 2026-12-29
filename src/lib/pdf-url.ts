@@ -8,7 +8,7 @@ const PDF_URL_TTL_SECONDS = 5 * 60;
  * download: true でダウンロード（添付）、false でブラウザ内インライン閲覧。
  */
 export async function createSignedPdfUrl(
-  bucket: 'newsletters' | 'family-minutes',
+  bucket: 'newsletters' | 'family-minutes' | 'assembly-docs',
   path: string,
   { download = true }: { download?: boolean } = {},
 ): Promise<string> {

@@ -28,7 +28,7 @@ declare namespace App {
       id: string;
       email: string;
       display_name: string | null;
-      role: 'member' | 'family';
+      role: 'member' | 'family' | 'supporter' | 'sanjo';
       is_staff: boolean;
     };
   }

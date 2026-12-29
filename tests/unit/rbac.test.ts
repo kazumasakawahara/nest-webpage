@@ -63,4 +63,22 @@ describe('canAccessRoute', () => {
     expect(canAccessRoute(familyMember, '/members/family/')).toBe(true);
     expect(canAccessRoute(familyMember, '/members/family/minutes/x')).toBe(true);
   });
+
+  it('総会の資料は、正会員（家族・支援者）とスタッフだけ', () => {
+    const supporter: Member = { ...memberOnly, role: 'supporter' };
+    const sanjo: Member = { ...memberOnly, role: 'sanjo' };
+    expect(canAccessRoute(familyMember, '/members/assembly/')).toBe(true);
+    expect(canAccessRoute(supporter, '/members/assembly/')).toBe(true);
+    expect(canAccessRoute(sanjo, '/members/assembly/')).toBe(false);
+    expect(canAccessRoute(memberOnly, '/members/assembly/')).toBe(false);
+    expect(canAccessRoute(staffMember, '/members/assembly/abc/download')).toBe(true);
+  });
+
+  it('家族の部屋は、支援者と賛助会員には開かない', () => {
+    const supporter: Member = { ...memberOnly, role: 'supporter' };
+    const sanjo: Member = { ...memberOnly, role: 'sanjo' };
+    expect(canAccessRoute(supporter, '/members/family/')).toBe(false);
+    expect(canAccessRoute(sanjo, '/members/family/')).toBe(false);
+    expect(canAccessRoute(sanjo, '/members/report/')).toBe(true);
+  });
 });

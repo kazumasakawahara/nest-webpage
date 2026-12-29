@@ -13,6 +13,8 @@ const { count: newsletterCount } = await supabase
   .from('newsletters').select('id', { count: 'exact', head: true });
 const { count: meetingCount } = await supabase
   .from('family_meetings').select('id', { count: 'exact', head: true });
+const { count: assemblyCount } = await supabase
+  .from('assembly_docs').select('id', { count: 'exact', head: true });
 ---
 
 <MembersLayout title="管理">
@@ -25,6 +27,7 @@ const { count: meetingCount } = await supabase
         <li><a href="/members/admin/members">会員管理（{memberCount ?? 0} 名）</a></li>
         <li><a href="/members/admin/newsletters">機関誌管理（{newsletterCount ?? 0} 号）</a></li>
         <li><a href="/members/admin/family">家族会管理（{meetingCount ?? 0} 件）</a></li>
+        <li><a href="/members/admin/assembly">総会の資料の管理（{assemblyCount ?? 0} 件）</a></li>
         <li><a href="/members/admin/announcements">お知らせ管理</a></li>
       </ul>
     </div>
