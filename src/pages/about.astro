@@ -14,7 +14,7 @@ const newsletters = [
 const latest = newsletters[0];
 
 // 最新号（vol.16、創立20周年記念号）の目次。号を更新したら、この内容も差し替える。
-// 16号の PDF は表紙を除いた中身（目次の頁から）なので、表紙画像には目次の頁を使っている。
+// 16号の PDF は、表紙（1枚）と中身（見開き、目次の頁から）を別々に受け取り、1つにつないだもの。
 const latestIndex = [
   { cat: '巻頭メッセージ', name: '20年目のはじまり これまでへの感謝 そして これから', desc: '理事長から、創立20周年のごあいさつ。' },
   { cat: 'ご寄稿', name: 'いくつもの出会いに支えられて。', desc: '20年の節目に、大切なご縁のある方々から寄せられた言葉。' },
@@ -197,7 +197,7 @@ const latestIndex = [
         <article class="pdf-card nl-layout__cover reveal">
           <a class="pdf-card__cover js-pdf-view" href={latest.file} target="_blank" rel="noopener"
              data-title={`ニュースレター巣箱 ${latest.vol}`} aria-label={`巣箱 ${latest.vol}（PDF）を開いて読む`}>
-            <img src={latest.cover} alt={`巣箱 ${latest.vol} の目次のページ`} width={latest.coverW} height={latest.coverH} loading="lazy" />
+            <img src={latest.cover} alt={`巣箱 ${latest.vol} の表紙`} width={latest.coverW} height={latest.coverH} loading="lazy" />
             <span class="pdf-card__hint" aria-hidden="true">クリックで読む</span>
           </a>
           <div class="pdf-card__body">
