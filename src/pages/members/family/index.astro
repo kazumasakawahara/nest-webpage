@@ -38,31 +38,36 @@ const { data: past } = await supabase
         </article>
       )}
 
-      {!upcoming && (
+      {!upcoming && (!past || past.length === 0) && (
+        <p class="junbi">家族会のページは、現在準備中です。</p>
+      )}
+
+      {!upcoming && past && past.length > 0 && (
         <p class="text-soft">次回の家族会は未定です。決まり次第お知らせします。</p>
       )}
 
-      <h2 class="section__title section__title--sub">過去の議事録</h2>
-      {(!past || past.length === 0) ? (
-        <p class="text-soft">議事録はまだありません。</p>
-      ) : (
-        <ul class="minutes">
-          {past.map(m => (
-            <li class="minutes__item">
-              <span class="minutes__date">{new Date(m.held_on).toLocaleDateString('ja-JP')}</span>
-              <span class="minutes__title">{m.title}</span>
-              {m.minutes_pdf_path && (
-                <a href={`/members/family/minutes/${m.id}/download`} class="btn btn--outline btn--sm">議事録PDF</a>
-              )}
-            </li>
-          ))}
-        </ul>
+      {past && past.length > 0 && (
+        <>
+          <h2 class="section__title section__title--sub">過去の議事録</h2>
+          <ul class="minutes">
+            {past.map(m => (
+              <li class="minutes__item">
+                <span class="minutes__date">{new Date(m.held_on).toLocaleDateString('ja-JP')}</span>
+                <span class="minutes__title">{m.title}</span>
+                {m.minutes_pdf_path && (
+                  <a href={`/members/family/minutes/${m.id}/download`} class="btn btn--outline btn--sm">議事録PDF</a>
+                )}
+              </li>
+            ))}
+          </ul>
+        </>
       )}
     </div>
   </section>
 </MembersLayout>
 
 <style>
+  .junbi { background: var(--color-cream); padding: var(--space-5); border-radius: var(--radius-lg); text-align: center; font-size: 1.1rem; }
   .mcard { background: var(--color-cream); padding: var(--space-5); border-radius: var(--radius-lg); box-shadow: var(--shadow-soft); margin-block: var(--space-4); }
   .mcard__title { font-family: var(--font-heading); margin-top: 0; }
   .minutes { list-style: none; padding: 0; }

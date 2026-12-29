@@ -129,9 +129,11 @@ const fmtJst = (iso: string) =>
             <p class="fuda__body">
               {upcomingMeeting
                 ? <>次回は <strong>{fmtJst(upcomingMeeting.held_on)}</strong>、「{upcomingMeeting.title}」です。{upcomingMeeting.location && <>場所は{upcomingMeeting.location}です。</>}</>
-                : <>次回の日取りが決まりましたら、ここでお知らせします。これまでの記録も読めます。</>}
+                : <>家族会のページは、現在準備中です。</>}
             </p>
-            <a href="/members/family/" class="btn btn--primary">家族会のページを開く</a>
+            {upcomingMeeting
+              ? <a href="/members/family/" class="btn btn--primary">家族会のページを開く</a>
+              : <span class="fuda__junbi">現在準備中</span>}
           </li>
         )}
 
@@ -254,6 +256,14 @@ const fmtJst = (iso: string) =>
   .fuda--kazoku { --iro: #b9785a; }
   .fuda--kizuki { --iro: #d9a92a; }
   .fuda .btn { padding: 11px 22px; }
+  .fuda__junbi {
+    align-self: flex-start;
+    padding: 9px 20px;
+    border: 1px dashed var(--color-ink-mute);
+    border-radius: 999px;
+    color: var(--color-ink-soft, var(--color-ink-mute));
+    font-size: 0.95rem;
+  }
   .fuda__e { width: 44px; height: 44px; margin-bottom: var(--space-2); }
   .fuda__title {
     font-family: var(--font-serif);
