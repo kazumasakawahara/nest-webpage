@@ -75,6 +75,11 @@ const fmtDate = (d: Date) => `${d.getFullYear()}年${d.getMonth() + 1}月${d.get
 // eventDate は YYYY-MM-DD を UTC の 0 時として読んだもの
 const WEEK = ['日', '月', '火', '水', '木', '金', '土'];
 const fmtEvent = (d: Date) => `${d.getUTCMonth() + 1}月${d.getUTCDate()}日（${WEEK[d.getUTCDay()]}）`;
+// 『巣箱』の発行の時期は月までを出す（「◯年◯月発行」としか書かれていない号があるため）。
+const fmtIssueMonth = (ymd: string) => {
+  const [y, m] = ymd.split('-');
+  return `${Number(y)}年${Number(m)}月発行`;
+};
 const fmtJst = (iso: string) =>
   new Date(iso).toLocaleDateString('ja-JP', { timeZone: 'Asia/Tokyo', year: 'numeric', month: 'long', day: 'numeric' });
 ---
@@ -120,7 +125,7 @@ const fmtJst = (iso: string) =>
           <h3 class="fuda__title">機関誌「巣箱」を読む</h3>
           <p class="fuda__body">
             {latestNewsletter
-              ? <>いちばん新しい号は「{latestNewsletter.title}」（{fmtJst(latestNewsletter.published_on)}）です。これまでの号も読めます。</>
+              ? <>いちばん新しい号は「{latestNewsletter.title}」（{fmtIssueMonth(latestNewsletter.published_on)}）です。これまでの号も読めます。</>
               : <>これまでの号をまとめて読めます。</>}
           </p>
           <a href="/members/newsletter/" class="btn btn--primary">巣箱の一覧を開く</a>

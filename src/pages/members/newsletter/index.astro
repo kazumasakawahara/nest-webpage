@@ -12,6 +12,12 @@ const { data: newsletters } = await supabase
   .eq('visible', true)
   .order('sort_order', { ascending: false })
   .order('published_on', { ascending: false });
+
+// 『巣箱』は「◯年◯月発行」としか書かれていない号があるので、発行の時期は月までを出す（日は出さない）。
+const fmtIssueMonth = (ymd: string) => {
+  const [y, m] = ymd.split('-');
+  return `${Number(y)}年${Number(m)}月発行`;
+};
 ---
 
 <MembersLayout title="機関誌「巣箱」バックナンバー">
@@ -28,7 +34,7 @@ const { data: newsletters } = await supabase
         {newsletters?.map(n => (
           <PdfCard
             title={n.title}
-            subtitle={new Date(n.published_on).toLocaleDateString('ja-JP', { year: 'numeric', month: 'long', day: 'numeric' })}
+            subtitle={fmtIssueMonth(n.published_on)}
             thumbnailUrl={n.cover_path}
             viewHref={`/members/newsletter/${n.id}/download?inline=1`}
             downloadHref={`/members/newsletter/${n.id}/download`}
